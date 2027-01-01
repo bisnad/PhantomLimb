@@ -122,6 +122,29 @@ TEST_CASE("abs2rel and rel2abs are inverses")
     }
 }
 
+TEST_CASE("the rotation is the shortest one, for any length and close to -X")
+{
+    for (float x : { -1.0f, -0.5f, 0.0f, 1.0f })
+    {
+        for (float y : { 0.0f, 0.01f, -0.1f, 1.0f })
+        {
+            for (float z : { 0.02f, -0.3f, 3.0f })
+            {
+                CAPTURE(x);
+                CAPTURE(y);
+                CAPTURE(z);
+                const Vectorf<3> dir(x, y, z);
+                const Eigen::Matrix3f rotation = MathTools::refToDirection(dir);
+                const Eigen::Matrix3d expected = Eigen::Quaterniond::FromTwoVectors(Eigen::Vector3d::UnitX(), dir.cast<double>()).toRotationMatrix();
+
+                CHECK((rotation.cast<double>() - expected).norm() < 2e-6);
+            }
+        }
+    }
+
+    CHECK(MathTools::refToDirection(Vectorf<3>::Zero()) == Eigen::Matrix3f::Identity());
+}
+
 TEST_CASE("planar rotations always turn around the z axis, and are accurate near -X too")
 {
     for (float y : { 0.0f, 1e-6f, -1e-6f, 1e-3f, -3e-3f, 4e-3f, 0.1f, -1.0f, 5.0f })
@@ -131,10 +154,10 @@ TEST_CASE("planar rotations always turn around the z axis, and are accurate near
             CAPTURE(x);
             CAPTURE(y);
             const Vectorf<3> dir(x, y, 0.0f);
-            const Eigen::Quaternionf rotation = MathTools::refToPlanarDirection(dir);
+            const Eigen::Matrix3f rotation = MathTools::refToPlanarDirection(dir);
 
-            CHECK(rotation.x() == 0.0f);
-            CHECK(rotation.y() == 0.0f);
+            CHECK(rotation * Vectorf<3>::UnitZ() == Vectorf<3>::UnitZ());
+            CHECK(rotation.determinant() == doctest::Approx(1.0f));
             CHECK(distance(rotation * MathTools::refDir(), dir.normalized()) < 1e-6f);
         }
     }

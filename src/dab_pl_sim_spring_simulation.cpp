@@ -123,11 +123,6 @@ SpringSimulation::updateDir()
     // The preferred direction is held by four levers of length 1. They stand at the hinge,
     // perpendicular to the preferred direction. Each one pushes or pulls the tip until its
     // distance to the tip is the same as if the spring had its preferred direction.
-    const Vectorf<3> leverDirs[] =
-    {
-        Vectorf<3>::UnitY(), -Vectorf<3>::UnitY(),
-        Vectorf<3>::UnitZ(), -Vectorf<3>::UnitZ()
-    };
     const float leverForceScale = 0.25f;
     const float tipForceScale = 0.5f;
     const float rootForceScale = 0.5f;
@@ -147,19 +142,20 @@ SpringSimulation::updateDir()
         const Vectorf<3> prefTipPos = hingePos + spring->worldRestDir() * spring->length();
 
         // levers
-        const Eigen::Quaternionf prefRotation = spring->refToDirection(spring->worldRestDir());
-        const Vectorf<3> dampingForce = (hinge->velocity() - tip->velocity()) * spring->damping();
+        const Eigen::Matrix3f prefRotation = spring->refToDirection(spring->worldRestDir());
+        const Vectorf<3> leverDirs[] = { prefRotation.col(1), -prefRotation.col(1), prefRotation.col(2), -prefRotation.col(2) };
+        const Vectorf<3> hingeToTip = tipPos - hingePos;
+        const float prefDistance = std::sqrt(1.0f + spring->length() * spring->length()); // the same for all levers
         Vectorf<3> force = Vectorf<3>::Zero();
 
         for (const Vectorf<3>& leverDir : leverDirs)
         {
-            const Vectorf<3> leverPos = hingePos + prefRotation * leverDir;
-            const Vectorf<3> leverToTip = tipPos - leverPos;
-            const float prefDistance = (prefTipPos - leverPos).norm();
-
-            force += leverToTip.normalized() * spring->dirStiffness() * (prefDistance - leverToTip.norm()) * leverForceScale;
-            force += dampingForce * leverForceScale;
+            const Vectorf<3> leverToTip = hingeToTip - leverDir;
+            const float distance = leverToTip.norm();
+            if (distance > 0.0f) force += leverToTip * ((prefDistance - distance) / distance);
         }
+        force *= spring->dirStiffness() * leverForceScale;
+        force += (hinge->velocity() - tip->velocity()) * spring->damping();
 
         // pull the tip towards its preferred position
         force += (prefTipPos - tipPos) * spring->dirStiffness() * tipForceScale;
@@ -243,7 +239,8 @@ void
 SpringSimulation::updatePropulsion()
 {
     const float minSpeed = 0.0001f;
-    std::vector<MassPoint*> propelledPoints;
+
+    for (Spring* spring : mSprings) spring->massPoint1()->mPropelled = false;
 
     for (Spring* spring : mSprings)
     {
@@ -251,25 +248,28 @@ SpringSimulation::updatePropulsion()
         const MassPoint* point2 = spring->massPoint2();
 
         // each point is propelled only by the first spring that starts there
-        if (std::find(propelledPoints.begin(), propelledPoints.end(), point1) != propelledPoints.end()) continue;
-        propelledPoints.push_back(point1);
+        if (point1->mPropelled) continue;
+        point1->mPropelled = true;
 
         const Vectorf<3>& velocity = point1->velocity();
         const Vectorf<3> velocityDiff = velocity - point2->velocity();
         const Vectorf<3> velocitySum = velocity + point2->velocity();
-        if (velocityDiff.norm() < minSpeed || velocitySum.norm() < minSpeed) continue;
+        const float sumSpeed = velocitySum.norm();
+        if (velocityDiff.norm() < minSpeed || sumSpeed < minSpeed) continue;
 
         // The forces do not depend on the spring length, as in the original software.
         const Vectorf<3>& dir = spring->direction();
 
         // propulsion: sideways movement relative to the other point pushes the point along the spring
-        Vectorf<3> normal = dir.cross(velocityDiff.normalized()).normalized().cross(dir).normalized();
-        const Vectorf<3> propulsionForce = dir * -std::abs(velocityDiff.dot(normal)) * mPropulsionScale;
+        const float sidewaysDiff = (velocityDiff - dir * dir.dot(velocityDiff)).norm();
+        const Vectorf<3> propulsionForce = dir * -sidewaysDiff * mPropulsionScale;
 
         // viscosity: slows down sideways movement
-        normal = dir.cross(velocity.normalized()).normalized().cross(dir).normalized();
-        Vectorf<3> viscosityForce = normal * std::abs(velocitySum.normalized().dot(normal)) * velocity.norm() * mViscosityScale;
-        viscosityForce += dir * std::abs(velocity.dot(normal)) * mViscosityScale;
+        Vectorf<3> normal = velocity - dir * dir.dot(velocity);
+        const float sidewaysSpeed = normal.norm();
+        if (sidewaysSpeed > 0.0f) normal /= sidewaysSpeed;
+        Vectorf<3> viscosityForce = normal * std::abs(velocitySum.dot(normal)) / sumSpeed * velocity.norm() * mViscosityScale;
+        viscosityForce += dir * sidewaysSpeed * mViscosityScale;
 
         point1->addForce(propulsionForce - viscosityForce);
     }

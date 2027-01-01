@@ -106,7 +106,7 @@ Spring::setSpace(SimulationSpace pSpace)
     update();
 }
 
-Eigen::Quaternionf
+Eigen::Matrix3f
 Spring::refToDirection(const Vectorf<3>& pDirection) const
 {
     return mSpace == SimulationSpace::Planar ? MathTools::refToPlanarDirection(pDirection) : MathTools::refToDirection(pDirection);
@@ -139,7 +139,7 @@ Spring::update()
 
     mDirection = position2 - position1;
     mLength = mDirection.norm();
-    mDirection.normalize();
+    if (mLength > 0.0f) mDirection /= mLength;
 }
 
 void

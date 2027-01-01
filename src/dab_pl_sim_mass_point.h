@@ -21,6 +21,7 @@ class MassPoint
 {
 public:
     friend class Spring;
+    friend class SpringSimulation;
 
     MassPoint();
     MassPoint(float pMass, const Vectorf<3>& pPosition);
@@ -62,6 +63,9 @@ protected:
     Vectorf<3> mBackupVelocity;
     Vectorf<3> mForce;
     std::vector<Spring*> mSprings;
+
+private:
+    bool mPropelled = false; ///< only used within SpringSimulation::updatePropulsion()
 };
 
 using MassPoint3D = MassPoint;

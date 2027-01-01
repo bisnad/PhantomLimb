@@ -74,8 +74,8 @@ AngledSpring::update()
 {
     Spring::update();
 
-    const Eigen::Quaternionf rotation = refToDirection(prevDirection());
-    const Vectorf<3> localDir = rotation.conjugate() * mDirection;
+    const Eigen::Matrix3f rotation = refToDirection(prevDirection());
+    const Vectorf<3> localDir = rotation.transpose() * mDirection;
     mAngle1 = std::atan2(localDir.y(), localDir.x());
     mAngle2 = std::asin(std::max(-1.0f, std::min(1.0f, localDir.z())));
 

@@ -23,10 +23,10 @@ public:
 
     /// Rotation that takes the reference direction to pDirection.
     /// Roll is arbitrary, and unstable if pDirection is close to -refDir().
-    static Eigen::Quaternionf refToDirection(const Vectorf<3>& pDirection);
+    static Eigen::Matrix3f refToDirection(const Vectorf<3>& pDirection);
 
     /// The same for directions in the XY plane. Always turns around the z axis, and is stable everywhere.
-    static Eigen::Quaternionf refToPlanarDirection(const Vectorf<3>& pDirection);
+    static Eigen::Matrix3f refToPlanarDirection(const Vectorf<3>& pDirection);
 
     /// Rotate pDirection from the frame of the previous direction into world space.
     /// Roll is arbitrary, and unstable if pPrevDirection is close to -refDir().

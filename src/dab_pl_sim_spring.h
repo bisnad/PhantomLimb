@@ -48,7 +48,7 @@ public:
     void setSpace(SimulationSpace pSpace);
 
     /// Rotation that takes the reference direction to pDirection, depending on the space.
-    Eigen::Quaternionf refToDirection(const Vectorf<3>& pDirection) const;
+    Eigen::Matrix3f refToDirection(const Vectorf<3>& pDirection) const;
 
     float length() const { return mLength; }
     const Vectorf<3>& direction() const { return mDirection; } ///< from mass point 1 to 2, normalised

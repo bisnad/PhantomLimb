@@ -35,7 +35,7 @@ DirSpring::update()
 {
     Spring::update();
 
-    const Eigen::Quaternionf rotation = refToDirection(prevDirection());
+    const Eigen::Matrix3f rotation = refToDirection(prevDirection());
     Vectorf<3> restDir = mRestDir;
 
     if (mSpace == SimulationSpace::Planar)
@@ -45,5 +45,5 @@ DirSpring::update()
     }
 
     mWorldRestDir = (rotation * restDir).normalized();
-    mLocalDir = rotation.conjugate() * mDirection;
+    mLocalDir = rotation.transpose() * mDirection;
 }
