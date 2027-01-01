@@ -65,9 +65,34 @@ public:
     float groundContact() const { return mStepCount > 0 ? static_cast<float>(mContact / mStepCount) : 0.0f; }
 
 protected:
+    virtual float distance() const;
+
     float mStrictness;
     double mContact = 0.0;
     int mStepCount = 0;
+};
+
+/// Length of the path along the ground, for creatures that walk around, for example within a box. As with the
+/// WalkingFitness, hopping is not rewarded.
+///
+/// The path consists of straight lines between the positions after each interval. So rocking to and fro, or pushing
+/// against a wall, has little effect. Default: 66 steps, which are 2 seconds.
+class WalkingPathFitness : public WalkingFitness
+{
+public:
+    explicit WalkingPathFitness(float pStrictness = 4.0f, int pIntervalSteps = 66) : WalkingFitness(pStrictness), mIntervalSteps(pIntervalSteps) {}
+
+    std::string name() const override { return "walking path"; }
+    void start(const Creature& pCreature) override;
+    void update(const Creature& pCreature) override;
+
+protected:
+    float distance() const override;
+
+    int mIntervalSteps;
+    int mIntervalStep = 0;
+    float mPathLength = 0.0f; ///< of the complete intervals
+    Vectorf<3> mIntervalStart = Vectorf<3>::Zero();
 };
 
 /// Length of the path, which doesn't have to lead anywhere.

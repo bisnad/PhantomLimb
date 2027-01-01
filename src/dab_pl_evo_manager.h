@@ -94,6 +94,7 @@ public:
 
     int generation() const { return mGeneration; }
     int individual() const { return mIndividual; } ///< the genotype that is tried out at the moment
+    int direction() const { return mDirection; } ///< see EvolutionSettings::mDirectionCount
     const Population& population() const { return mPopulation; }
     const std::vector<GenerationResult>& results() const { return mResults; } ///< since the start
 
@@ -107,6 +108,8 @@ public:
 protected:
     void start(const std::string& pSegmentName, const Population& pPopulation, int pGeneration);
     void startIndividual();
+    void startDirection();
+    void finishDirection(float pFitness);
     void finishIndividual(float pFitness);
     void finishGeneration();
     void end(const std::string& pError);
@@ -132,6 +135,8 @@ protected:
     float mBestFitness = Population::sWorstFitness;
     int mGeneration = 0;
     int mIndividual = 0;
+    int mDirection = 0;
+    float mFitnessSum = 0.0f; ///< of the directions so far
     int mStep = 0;
     float mAngle = 0.0f;
 };

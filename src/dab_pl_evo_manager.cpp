@@ -92,6 +92,7 @@ EvolutionManager::stop()
     if (mPopulation.fitness(best) > mBestFitness) mBestGenotype = mPopulation.genotype(best);
 
     mAngle = 0.0f;
+    mDirection = 0;
     if (mPhenotype->creature().exists()) reset(mBestGenotype);
 }
 
@@ -99,7 +100,7 @@ void
 EvolutionManager::reset(const Genotype& pGenotype)
 {
     mPhenotype->build(pGenotype);
-    mPhenotype->creature().reset(mAngle);
+    mPhenotype->creature().reset(mAngle + 2.0f * sPi * mDirection / std::max(mSettings.mDirectionCount, 1), mSettings.mDirectionAxis);
 }
 
 // evaluation
@@ -119,7 +120,7 @@ EvolutionManager::update()
     if (mStep > mSettings.mOffsetSteps) mFitness.update(creature);
 
     if (!(creature.stretch() <= mSettings.mMaxStretch)) finishIndividual(Population::sWorstFitness);
-    else if (mStep >= mSettings.mOffsetSteps + std::max(mSettings.mDurationSteps, 1)) finishIndividual(mFitness.value());
+    else if (mStep >= mSettings.mOffsetSteps + std::max(mSettings.mDurationSteps, 1)) finishDirection(mFitness.value());
     else
     {
         if (mStep == mSettings.mOffsetSteps) mFitness.start(creature);
@@ -136,6 +137,36 @@ EvolutionManager::end(const std::string& pError)
 
 void
 EvolutionManager::startIndividual()
+{
+    mDirection = 0;
+    mFitnessSum = 0.0f;
+    startDirection();
+}
+
+void
+EvolutionManager::finishDirection(float pFitness)
+{
+    mFitnessSum += pFitness;
+    ++mDirection;
+
+    if (mDirection >= mSettings.mDirectionCount)
+    {
+        finishIndividual(mFitnessSum / mDirection);
+        return;
+    }
+
+    try
+    {
+        startDirection();
+    }
+    catch (const EvolutionException& exception)
+    {
+        end(exception.what()); // the creature or a part of its network has been removed
+    }
+}
+
+void
+EvolutionManager::startDirection()
 {
     mStep = 0;
     reset(mPopulation.genotype(mIndividual));
@@ -161,6 +192,7 @@ EvolutionManager::finishIndividual(float pFitness)
 {
     mPopulation.setFitness(mIndividual, pFitness);
     ++mIndividual;
+    mDirection = 0;
 
     try
     {

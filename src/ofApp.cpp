@@ -405,7 +405,7 @@ void ofApp::openWalker()
 	mCamera.setTarget(glm::vec3(0.0f, 0.0f, 0.0f));
 	mCamera.setPosition(0.25f, 0.2f, 0.4f);
 	mCamera.lookAt(glm::vec3(0.0f, 0.0f, 0.0f));
-	mMessage = "this body walks in a box with a simple gait. Press v to let it evolve, and m before that for the walking fitness.";
+	mMessage = "this body walks in a box with a simple gait. Press v to let it evolve, and m before that for the walking fitness or the walking path.";
 }
 
 //--------------------------------------------------------------
@@ -497,6 +497,16 @@ void ofApp::toggleEvolution()
 		networkSettings.mTouchSensors = WalkingFitness::groundExists();
 		if (!hasNetwork) NetworkBuilder::build(creature, networkSettings);
 
+		// creatures on a ground turn around the vertical axis
+		const EvolutionSettings defaults;
+		EvolutionSettings& settings = evolution.settings();
+		settings.mDirectionAxis = WalkingFitness::groundExists() ? Vectorf<3>(0.0f, 1.0f, 0.0f) : defaults.mDirectionAxis;
+		// enough time to reach a wall, from different sides
+		const bool walksAround = mFitnessIndex == 4;
+		settings.mDirectionCount = walksAround ? 3 : defaults.mDirectionCount;
+		settings.mRandomDirection = walksAround || defaults.mRandomDirection;
+		settings.mDurationSteps = walksAround ? 660 : defaults.mDurationSteps;
+
 		// a creature that can move already starts with small variations
 		evolution.start(segmentName, hasNetwork ? Population::Start::Variations : Population::Start::Random);
 		mMessage = "results are saved in data/" + folder;
@@ -511,7 +521,7 @@ void ofApp::toggleEvolution()
 void ofApp::selectFitness(int index)
 {
 	Fitness& fitness = EvolutionManager::get().fitness();
-	mFitnessIndex = index % 5;
+	mFitnessIndex = index % 6;
 	fitness.clear();
 
 	// add your own fitness functions here. Several of them can be combined.
@@ -519,6 +529,7 @@ void ofApp::selectFitness(int index)
 	else if (mFitnessIndex == 1) fitness.add(std::make_unique<DirectionFitness>(Vectorf<3>(0.0f, 1.0f, 0.0f)));
 	else if (mFitnessIndex == 2) fitness.add(std::make_unique<ActivityFitness>());
 	else if (mFitnessIndex == 3) fitness.add(std::make_unique<WalkingFitness>()); // doesn't reward hopping
+	else if (mFitnessIndex == 4) fitness.add(std::make_unique<WalkingPathFitness>()); // walks around in the box
 	else
 	{
 		// moves on the spot
@@ -535,6 +546,7 @@ std::string ofApp::evolutionText() const
 	if (evolution.active())
 	{
 		text += "\ngeneration " + ofToString(evolution.generation()) + "   individual " + ofToString(evolution.individual() + 1) + " of " + ofToString(evolution.population().size());
+		if (evolution.settings().mDirectionCount > 1) text += "   direction " + ofToString(evolution.direction() + 1) + " of " + ofToString(evolution.settings().mDirectionCount);
 		if (!evolution.results().empty()) text += "   last generation: best " + ofToString(evolution.results().back().mBestFitness, 4) + ", average " + ofToString(evolution.results().back().mAverageFitness, 4);
 	}
 	if (!evolution.error().empty()) text += "\nevolution: " + evolution.error();

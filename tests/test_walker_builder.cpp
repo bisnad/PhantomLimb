@@ -374,6 +374,72 @@ TEST_CASE("the walking fitness rewards walking, but not hopping")
     CHECK_NOTHROW(walking.check());
 }
 
+TEST_CASE("the walking path counts walking around, but not staying at a wall")
+{
+    WalkerWorld world;
+    world.springs.ground().setActive(false);
+    WalkerBuilder::buildGait("creature0_");
+    world.body.addBoundary(WalkerBuilder::box("box", 0.0f));
+    world.body.addBoundaryAssignment("box");
+    const Creature creature("creature0_segment0");
+    const auto measure = [&](int pSteps, FitnessFunction& pFunction)
+    {
+        pFunction.start(creature);
+        for (int i = 0; i < pSteps; ++i)
+        {
+            world.run(1);
+            pFunction.update(creature);
+        }
+        return pFunction.value();
+    };
+
+    WalkingPathFitness path;
+    world.run(132);
+    const Vec3 start = world.center();
+    const float free = measure(300, path); // not a multiple of the interval
+    CHECK(free == doctest::Approx((world.center() - start).norm()).epsilon(0.05));
+    CHECK(free > 0.4f);
+
+    world.run(600);
+    REQUIRE(world.center().x() > 0.8f);
+    CHECK(measure(300, path) < 0.1f * free);
+    PathFitness everything;
+    CHECK(measure(300, everything) > 0.1f * free); // it still moves its legs
+
+    // a path to and fro counts in both directions, unlike the distance
+    WalkingPathFitness toAndFro(0.0f, 2);
+    WalkingFitness distance(0.0f);
+    toAndFro.start(creature);
+    distance.start(creature);
+    for (int i = 0; i < 8; ++i)
+    {
+        for (MassPoint* point : creature.massPoints()) point->setPosition(point->position() + Vec3(i < 4 ? -0.1f : 0.1f, 0.0f, 0.0f));
+        toAndFro.update(creature);
+        distance.update(creature);
+    }
+    CHECK(toAndFro.value() == doctest::Approx(0.8f));
+    CHECK(distance.value() < 1e-4f);
+}
+
+TEST_CASE("it walks in the same way in all directions")
+{
+    WalkerWorld world;
+    WalkerBuilder::buildGait("creature0_");
+    const Creature creature("creature0_segment0");
+    const std::string text = SerializeTools::get().serializeCreature("creature0_segment0");
+    const float distance = world.walk().norm();
+    for (const float angle : { 1.57079633f, 2.5f })
+    {
+        CAPTURE(angle);
+        world.clear();
+        SerializeTools::get().deserializeCreature(text);
+        creature.reset(angle, Vec3::UnitY());
+        const Vec3 movement = world.walk();
+        const Vec3 forward(std::cos(angle), 0.0f, -std::sin(angle));
+        CHECK(movement.dot(forward) > 0.9f * distance);
+    }
+}
+
 TEST_CASE("the gait needs the right body")
 {
     WalkerWorld world;

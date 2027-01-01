@@ -3,6 +3,8 @@
 
 #pragma once
 
+#include "dab_pl_math_tools.h"
+
 namespace dab
 {
 
@@ -23,7 +25,15 @@ struct EvolutionSettings
     int mOffsetSteps = 132; ///< before the fitness is measured, so that the creature can start to move
     int mDurationSteps = 264; ///< during which the fitness is measured
 
-    /// Turns the creature to a random direction in the XY plane. The direction changes with each generation,
+    /// Each genotype is tried out this many times, in directions that are evenly distributed over a full turn. The
+    /// fitness is the average. For creatures that react to walls: with one direction, they could learn when to turn
+    /// instead of feeling the wall. An evolution takes this many times longer.
+    int mDirectionCount = 1;
+
+    /// The creature is turned around this axis. Z: within the XY plane. Use Y for creatures that stand on a ground.
+    Vectorf<3> mDirectionAxis = Vectorf<3>(0.0f, 0.0f, 1.0f);
+
+    /// Turns the creature to a random direction. The direction changes with each generation,
     /// but it is the same for all genotypes of a generation. Motors at the first spring pull it back.
     bool mRandomDirection = false;
 

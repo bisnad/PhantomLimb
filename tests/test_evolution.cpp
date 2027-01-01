@@ -1164,6 +1164,55 @@ TEST_CASE("the direction changes with each generation if this is wanted")
     CHECK(world.positions() == original);
 }
 
+TEST_CASE("each individual can be tried out in several directions")
+{
+    World world;
+    EvolutionManager& evolution = world.evolution;
+    buildSmallNetwork();
+    evolution.settings().mDirectionCount = 4;
+    evolution.settings().mDirectionAxis = Vec3(0.0f, 2.0f, 0.0f);
+
+    // the values of all directions are collected
+    std::vector<float> values;
+    std::vector<Vec3> directions;
+    evolution.fitness().clear();
+    evolution.fitness().add(fitness<CustomFitness>("test", [&](const Creature&)
+    {
+        values.push_back(static_cast<float>(values.size() * values.size()));
+        return values.back();
+    }));
+    evolution.settings().mOffsetSteps = 0;
+    evolution.settings().mDurationSteps = 1;
+    const std::vector<Vec3> original = world.positions();
+
+    evolution.start("creature0_body");
+    for (int i = 0; i < 4; ++i)
+    {
+        CHECK(evolution.individual() == 0);
+        CHECK(evolution.direction() == i);
+        const std::vector<Vec3> positions = world.positions();
+        directions.push_back(positions[1] - positions[0]);
+        CHECK(directions.back().y() == doctest::Approx(original[1].y() - original[0].y()));
+        world.step();
+    }
+    CHECK(evolution.individual() == 1);
+    CHECK(evolution.direction() == 0);
+    CHECK(evolution.population().fitness(0) == doctest::Approx((0.0f + 1.0f + 4.0f + 9.0f) / 4.0f));
+    CHECK(directions[0].isApprox(original[1] - original[0], 1e-4f));
+    for (int i = 0; i < 4; ++i) CHECK(std::abs(directions[i].dot(directions[(i + 1) % 4])) < 1e-6f); // 90 degrees
+    CHECK(directions[2].isApprox(-directions[0], 1e-3f));
+
+    world.step();
+    evolution.skipIndividual(); // all its directions
+    CHECK(evolution.individual() == 2);
+    CHECK(evolution.direction() == 0);
+    CHECK(evolution.population().fitness(1) == Population::sWorstFitness);
+
+    world.step();
+    evolution.stop();
+    CHECK(world.positions() == original);
+}
+
 TEST_CASE("the skeleton moves in the same way for each individual")
 {
     World world;

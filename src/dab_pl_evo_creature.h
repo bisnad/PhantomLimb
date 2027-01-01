@@ -61,8 +61,9 @@ public:
     /// Original rest angles of an angled spring: angle 1, angle 2 and twist. Zero for other springs.
     Vectorf<3> restAngles(const DirSpring* pSpring) const;
 
-    /// Back to the original shape and position, and turned around the Z axis. Neurons are not affected.
-    void reset(float pAngle = 0.0f) const;
+    /// Back to the original shape and position, and turned around its center. Neurons are not affected.
+    /// The axis doesn't need to be normalised. If it is zero, the Z axis is used.
+    void reset(float pAngle = 0.0f, const Vectorf<3>& pAxis = Vectorf<3>::UnitZ()) const;
 
     // state of the body, for measuring the fitness
 

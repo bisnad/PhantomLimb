@@ -14,6 +14,13 @@
 using namespace dab;
 using namespace dab::pl;
 
+namespace
+{
+
+float horizontalDistance(const Vectorf<3>& pStart, const Vectorf<3>& pEnd) { return std::hypot(pEnd.x() - pStart.x(), pEnd.z() - pStart.z()); }
+
+} // namespace
+
 void
 DistanceFitness::start(const Creature& pCreature)
 {
@@ -77,9 +84,39 @@ WalkingFitness::update(const Creature& pCreature)
 float
 WalkingFitness::value() const
 {
-    const Vectorf<3> movement = mEnd - mStart;
+    return distance() * std::pow(groundContact(), mStrictness);
+}
 
-    return std::hypot(movement.x(), movement.z()) * std::pow(groundContact(), mStrictness);
+float
+WalkingFitness::distance() const
+{
+    return horizontalDistance(mStart, mEnd);
+}
+
+void
+WalkingPathFitness::start(const Creature& pCreature)
+{
+    WalkingFitness::start(pCreature);
+    mIntervalStep = 0;
+    mPathLength = 0.0f;
+    mIntervalStart = mStart;
+}
+
+void
+WalkingPathFitness::update(const Creature& pCreature)
+{
+    WalkingFitness::update(pCreature);
+    if (++mIntervalStep < mIntervalSteps) return;
+
+    mPathLength += horizontalDistance(mIntervalStart, mEnd);
+    mIntervalStart = mEnd;
+    mIntervalStep = 0;
+}
+
+float
+WalkingPathFitness::distance() const
+{
+    return mPathLength + horizontalDistance(mIntervalStart, mEnd);
 }
 
 void

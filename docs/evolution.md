@@ -38,6 +38,7 @@ and let it evolve further.
 | DistanceFitness | moves as far away as possible (used last in the original software) |
 | DirectionFitness | moves in one direction, and not to the side |
 | WalkingFitness | moves far along the ground without hopping (needs the ground or a boundary with friction) |
+| WalkingPathFitness | walks around a lot without hopping, for example in a box. Rocking on the spot or pushing against a wall doesn't count (also needs the ground or a boundary with friction) |
 | PathFitness | moves along a long path, which doesn't have to lead anywhere |
 | ActivityFitness | moves its body a lot, also on the spot |
 | SkeletonSensorFitness | has sensors that are as active as those of a tracked person |
@@ -121,6 +122,21 @@ to this side. The feet have touch sensors, and so have the
 two antennae at its front, which feel walls but not the floor. They have no effect on the gait until evolution finds a
 use for them. Key `v` starts an evolution with variations of this gait. See
 `WalkerBuilder` in the source code.
+
+### Walking around in the box
+
+With the fitness function "walking path" (key `m`), the walker has to turn when it gets to a wall. In the app, each network
+is then tried out in three directions for 24 seconds each, and the average counts. The directions change with each
+generation, so that it can't learn by heart when to turn. This takes about 6 times longer than the other fitness
+functions. In your own programs:
+
+```cpp
+EvolutionSettings& settings = EvolutionManager::get().settings();
+settings.mDirectionCount = 3;
+settings.mDirectionAxis = Vectorf<3>::UnitY(); // creatures on a ground turn around the vertical axis
+settings.mRandomDirection = true;
+settings.mDurationSteps = 660;
+```
 
 ## Two kinds of evolution
 

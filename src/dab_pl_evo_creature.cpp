@@ -233,9 +233,10 @@ Creature::restAngles(const DirSpring* pSpring) const
 }
 
 void
-Creature::reset(float pAngle) const
+Creature::reset(float pAngle, const Vectorf<3>& pAxis) const
 {
-    const Eigen::Matrix3f rotation = Eigen::AngleAxisf(pAngle, Vectorf<3>::UnitZ()).toRotationMatrix();
+    const Vectorf<3> axis = pAxis.norm() > 0.0f ? Vectorf<3>(pAxis.normalized()) : Vectorf<3>(Vectorf<3>::UnitZ());
+    const Eigen::Matrix3f rotation = Eigen::AngleAxisf(pAngle, axis).toRotationMatrix();
     const std::vector<BodySegment*> bodySegments = segments();
 
     for (size_t sI = 0; sI < mShapes.size(); ++sI)

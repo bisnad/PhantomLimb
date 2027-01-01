@@ -416,6 +416,8 @@ TEST_CASE("an evolution can be saved and loaded")
     data.mSettings.mOffsetSteps = 5;
     data.mSettings.mDurationSteps = 6;
     data.mSettings.mRandomDirection = true;
+    data.mSettings.mDirectionCount = 3;
+    data.mSettings.mDirectionAxis = Vectorf<3>(0.0f, 1.0f, 0.0f);
     data.mSettings.mMaxStretch = 2.5f;
     for (int gI = 0; gI < 3; ++gI)
     {
@@ -438,6 +440,15 @@ TEST_CASE("an evolution can be saved and loaded")
     CHECK(loaded.mSettings.mOffsetSteps == 5);
     CHECK(loaded.mSettings.mDurationSteps == 6);
     CHECK(loaded.mSettings.mRandomDirection);
+    CHECK(loaded.mSettings.mDirectionCount == 3);
+    CHECK(loaded.mSettings.mDirectionAxis == Vectorf<3>(0.0f, 1.0f, 0.0f));
+
+    // files of earlier versions
+    std::string text = EvolutionFormat::write(data);
+    text.replace(text.find("DirectionCount"), 14, "Unknown1");
+    text.replace(text.find("DirectionAxis"), 13, "Unknown2");
+    CHECK(EvolutionFormat::read(text).mSettings.mDirectionCount == 1);
+    CHECK(EvolutionFormat::read(text).mSettings.mDirectionAxis == Vectorf<3>(0.0f, 0.0f, 1.0f));
     CHECK(loaded.mSettings.mMaxStretch == 2.5f);
 
     REQUIRE(loaded.mGenotypes.size() == 3);

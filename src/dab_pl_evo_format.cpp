@@ -88,6 +88,8 @@ writeSettings(const EvolutionSettings& pSettings)
         { "RecombinationProbability", pSettings.mRecombinationProbability },
         { "OffsetSteps", pSettings.mOffsetSteps },
         { "DurationSteps", pSettings.mDurationSteps },
+        { "DirectionCount", pSettings.mDirectionCount },
+        { "DirectionAxis", { pSettings.mDirectionAxis.x(), pSettings.mDirectionAxis.y(), pSettings.mDirectionAxis.z() } },
         { "RandomDirection", pSettings.mRandomDirection },
         { "MaxStretch", pSettings.mMaxStretch } };
 }
@@ -102,6 +104,8 @@ readSettings(const JsonReader& pReader)
     settings.mRecombinationProbability = pReader.get<float>("RecombinationProbability");
     settings.mOffsetSteps = pReader.get<int>("OffsetSteps");
     settings.mDurationSteps = pReader.get<int>("DurationSteps");
+    settings.mDirectionCount = pReader.get<int>("DirectionCount", settings.mDirectionCount); // not in older files
+    if (pReader.has("DirectionAxis")) settings.mDirectionAxis = pReader.vector<3>("DirectionAxis");
     settings.mRandomDirection = pReader.get<bool>("RandomDirection");
     settings.mMaxStretch = pReader.get<float>("MaxStretch");
 
