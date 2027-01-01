@@ -55,12 +55,12 @@ struct TwistBody : public TestSimulation
     {
         Vec3 sum = Vec3::Zero();
         for (const MassPoint3D* point : points) sum += point->mass() * point->position().cross(point->velocity());
-        for (const AngledSpring3D* spring : angled) sum += spring->rollInertia() * spring->rollSpeed() * spring->direction();
+        for (const AngleSpring3D* spring : angled) sum += spring->rollInertia() * spring->rollSpeed() * spring->direction();
         return sum;
     }
 
     std::vector<MassPoint3D*> points;
-    std::vector<AngledSpring3D*> angled;
+    std::vector<AngleSpring3D*> angled;
 };
 
 /// A creature in the simulation: a trunk with four springs, and two bent legs that leave the plane.
@@ -82,7 +82,7 @@ struct TwistCreature
 
     ~TwistCreature() { BodySimulation::get().removeBodySegments(); }
 
-    static std::vector<AngledSpring*>& springs() { return SpringSimulation::get().angledSprings(); }
+    static std::vector<AngleSpring*>& springs() { return SpringSimulation::get().angleSprings(); }
 
     static void run(int pCount)
     {
@@ -119,9 +119,9 @@ TEST_CASE("the joint twists to its rest twist")
 TEST_CASE("a rolling spring turns the next springs, and these turn it")
 {
     TestSimulation t;
-    AngledSpring3D* trunk = t.addAngled(new MassPoint3D(sMass, Vec3::Zero()), new MassPoint3D(sMass, Vec3(sLength, 0, 0)), 0.0f);
+    AngleSpring3D* trunk = t.addAngled(new MassPoint3D(sMass, Vec3::Zero()), new MassPoint3D(sMass, Vec3(sLength, 0, 0)), 0.0f);
     MassPoint3D* foot = new MassPoint3D(sMass, Vec3(sLength, sLength, 0));
-    AngledSpring3D* leg = t.addAngled(trunk->massPoint2(), foot, 1.5707963f);
+    AngleSpring3D* leg = t.addAngled(trunk->massPoint2(), foot, 1.5707963f);
 
     SUBCASE("rolling")
     {
@@ -162,7 +162,7 @@ TEST_CASE("the joints do not push or turn the body as a whole")
         force += point->force();
         torque += point->position().cross(point->force());
     }
-    for (const AngledSpring3D* spring : body.angled) rollTorque += spring->direction() * spring->rollTorque();
+    for (const AngleSpring3D* spring : body.angled) rollTorque += spring->direction() * spring->rollTorque();
 
     CHECK(maxForce > 1e-3f);
     CHECK(rollTorque.norm() > 1e-5f);
@@ -221,7 +221,7 @@ TEST_CASE("all solvers roll in the same way")
 TEST_CASE("the medium stops a rolling spring")
 {
     TestSimulation t;
-    AngledSpring3D* spring = t.addAngled(new MassPoint3D(sMass, Vec3::Zero()), new MassPoint3D(sMass, Vec3(sLength, 0, 0)), 0.0f);
+    AngleSpring3D* spring = t.addAngled(new MassPoint3D(sMass, Vec3::Zero()), new MassPoint3D(sMass, Vec3(sLength, 0, 0)), 0.0f);
     SUBCASE("with damping") {}
     SUBCASE("with viscosity") { t.sim.setDamping(0.0f); }
 
@@ -236,8 +236,8 @@ TEST_CASE("a bent joint has no flip if the previous spring points near -X")
     TestSimulation t;
     MassPoint3D* root = new MassPoint3D(0.0f, Vec3(1.0f, -0.01f, 0.0f).normalized() * sLength);
     MassPoint3D* hinge = new MassPoint3D(0.0f, Vec3::Zero());
-    AngledSpring3D* prev = t.addAngled(root, hinge, 0.0f);
-    AngledSpring3D* spring = t.addAngled(hinge, new MassPoint3D(sMass, Vec3(0, -sLength, 0)), 1.5707963f);
+    AngleSpring3D* prev = t.addAngled(root, hinge, 0.0f);
+    AngleSpring3D* spring = t.addAngled(hinge, new MassPoint3D(sMass, Vec3(0, -sLength, 0)), 1.5707963f);
 
     // passes -X, just like the test of DirSpring
     const Vec3 before = spring->worldRestDir();
@@ -256,7 +256,7 @@ TEST_CASE("there is no roll in flat creatures")
     TestSimulation t;
     if (planar) t.sim.setSpace(SimulationSpace::Planar);
     MassPoint3D* point = new MassPoint3D(sMass, Vec3::Zero());
-    std::vector<AngledSpring3D*> springs;
+    std::vector<AngleSpring3D*> springs;
     for (int i = 0; i < 12; ++i)
     {
         // a closed ring, so some of them point near -X
@@ -266,7 +266,7 @@ TEST_CASE("there is no roll in flat creatures")
     }
     for (int i = 0; i < 2000; ++i) t.step();
 
-    for (const AngledSpring3D* spring : springs)
+    for (const AngleSpring3D* spring : springs)
     {
         CHECK(spring->rollSpeed() == 0.0f);
         CHECK(spring->frame().col(2).head<2>().norm() == 0.0f);
@@ -278,7 +278,7 @@ TEST_CASE("there is no roll in flat creatures")
 TEST_CASE("new springs are not twisted")
 {
     TwistCreature creature;
-    for (const AngledSpring* spring : creature.springs())
+    for (const AngleSpring* spring : creature.springs())
     {
         CHECK(std::abs(spring->twist()) < 1e-3f);
         CHECK((spring->direction() - spring->worldRestDir()).norm() < 1e-3f);
@@ -286,20 +286,20 @@ TEST_CASE("new springs are not twisted")
 
     creature.trunk->setSpringTwistStiffness(-1, 0.4f);
     creature.trunk->extend(Vec3(0.03f, 0, 0));
-    CHECK(static_cast<AngledSpring*>(creature.trunk->springs().back())->twistStiffness() == 0.4f);
+    CHECK(static_cast<AngleSpring*>(creature.trunk->springs().back())->twistStiffness() == 0.4f);
 }
 
 TEST_CASE("splitting and joining keeps the preferred shape in space")
 {
     TwistCreature creature;
-    AngledSpring* spring = static_cast<AngledSpring*>(creature.trunk->spring(1));
+    AngleSpring* spring = static_cast<AngleSpring*>(creature.trunk->spring(1));
     spring->setRestTwist(0.7f);
-    for (AngledSpring* other : creature.springs()) other->setRollSpeed(0.5f);
+    for (AngleSpring* other : creature.springs()) other->setRollSpeed(0.5f);
     creature.run(20);
 
     std::vector<Eigen::Matrix3f> before;
-    for (const AngledSpring* other : creature.springs()) before.push_back(other->worldRestFrame());
-    const std::vector<AngledSpring*> springs = creature.springs();
+    for (const AngleSpring* other : creature.springs()) before.push_back(other->worldRestFrame());
+    const std::vector<AngleSpring*> springs = creature.springs();
 
     BodySegment* tail = creature.trunk->fracture(1, "creature0_tail");
     for (size_t sI = 0; sI < springs.size(); ++sI) CHECK((springs[sI]->worldRestFrame() - before[sI]).norm() < 1e-4f);
@@ -312,7 +312,7 @@ TEST_CASE("splitting and joining keeps the preferred shape in space")
 TEST_CASE("files contain the roll, and the creature moves on in the same way")
 {
     TwistCreature creature;
-    static_cast<AngledSpring*>(creature.trunk->spring(2))->setRestTwist(1.0f);
+    static_cast<AngleSpring*>(creature.trunk->spring(2))->setRestTwist(1.0f);
     creature.trunk->setSpringTwistStiffness(-1, 0.2f);
     creature.springs()[1]->setRollSpeed(0.4f);
     creature.run(5);
@@ -346,7 +346,7 @@ TEST_CASE("files from before springs could roll start without a twisting torque"
     SerializeTools::get().deserializeSimulation(file);
 
     REQUIRE(creature.springs().size() == 8);
-    for (const AngledSpring* spring : creature.springs()) CHECK(std::abs(spring->relTwist()) < 1e-3f);
+    for (const AngleSpring* spring : creature.springs()) CHECK(std::abs(spring->relTwist()) < 1e-3f);
 }
 
 TEST_CASE("a creature goes back to its original twist")
@@ -355,9 +355,9 @@ TEST_CASE("a creature goes back to its original twist")
     world.run(100);
     const Creature creature("creature0_trunk");
     std::vector<Vec3> normals;
-    for (const AngledSpring* spring : world.springs()) normals.push_back(spring->normal());
+    for (const AngleSpring* spring : world.springs()) normals.push_back(spring->normal());
 
-    for (AngledSpring* spring : world.springs())
+    for (AngleSpring* spring : world.springs())
     {
         spring->setRestTwist(0.5f);
         spring->setRollSpeed(1.0f);

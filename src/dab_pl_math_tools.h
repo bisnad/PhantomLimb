@@ -21,6 +21,9 @@ public:
     /// Direction that relative directions are expressed against.
     static Vectorf<3> refDir() { return Vectorf<3>::UnitX(); }
 
+    /// The same angle in the range -pi to pi.
+    static float wrapAngle(float pAngle);
+
     /// Rotation that takes the reference direction to pDirection.
     /// Roll is arbitrary, and unstable if pDirection is close to -refDir().
     static Eigen::Matrix3f refToDirection(const Vectorf<3>& pDirection);

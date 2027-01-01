@@ -63,6 +63,10 @@ NetworkBuilder::build(Creature("creature0_segment0")); // only if the creature h
 EvolutionManager::get().start("creature0_segment0");
 ```
 
+Directed springs get direction motors and sensors, and angled springs get angle motors and sensors, which can also
+twist the springs of a creature that is not flat. New networks start without twist, and evolution adds it where it
+helps. To start with twist, set `NetworkBuilderSettings::mTwistRange`. Creatures that have a network already keep the motors they have.
+
 **New network**: evolution also decides which neurons are connected, and which springs get sensors and motors.
 
 ```cpp

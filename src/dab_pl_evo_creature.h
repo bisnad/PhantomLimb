@@ -58,6 +58,9 @@ public:
     /// Original rest length of a spring. Never zero.
     float restLength(const DirSpring* pSpring) const;
 
+    /// Original rest angles of an angled spring: angle 1, angle 2 and twist. Zero for other springs.
+    Vectorf<3> restAngles(const DirSpring* pSpring) const;
+
     /// Back to the original shape and position, and turned around the Z axis. Neurons are not affected.
     void reset(float pAngle = 0.0f) const;
 
@@ -78,7 +81,7 @@ protected:
         Vectorf<3> mRestDir;
 
         // only for angled springs
-        float mRestTwist;
+        Vectorf<3> mRestAngles;
         Vectorf<3> mNormal;
     };
 
@@ -88,6 +91,8 @@ protected:
         std::vector<SpringShape> mSprings;
         std::vector<Vectorf<3>> mPositions;
     };
+
+    const SpringShape& springShape(const DirSpring* pSpring) const;
 
     BodySegment* findSegment(const SegmentShape& pShape) const; ///< nullptr if it has changed
 

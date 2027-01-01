@@ -1,4 +1,4 @@
-/** \file dab_pl_sim_angled_spring.h
+/** \file dab_pl_sim_angle_spring.h
 */
 
 #pragma once
@@ -26,15 +26,16 @@ namespace pl
 /// because it can't roll. And the damping of the length, which is the same for all springs, also slows down
 /// sideways movements, which can turn a creature a little.
 ///
-/// Everything that works with a DirSpring also works with this one, such as body segments, motors and sensors.
-/// The rest angles and restDir() describe the same direction.
-class AngledSpring : public DirSpring
+/// Motors and sensors: see AngleMotor and AngleSensor, which use all three angles. Everything that works with a
+/// DirSpring also works with this spring, such as body segments. Angle 1 and 2 at rest and restDir() describe the
+/// same direction.
+class AngleSpring : public DirSpring
 {
 public:
-    AngledSpring(MassPoint* pMassPoint1, MassPoint* pMassPoint2);
-    AngledSpring(MassPoint* pMassPoint1, MassPoint* pMassPoint2, float pRestLength, float pStiffness, float pRestAngle1, float pAngleStiffness, float pDamping);
-    AngledSpring(MassPoint* pMassPoint1, MassPoint* pMassPoint2, float pRestLength, float pStiffness, float pRestAngle1, float pRestAngle2, float pAngleStiffness, float pDamping);
-    AngledSpring(MassPoint* pMassPoint1, MassPoint* pMassPoint2, float pRestLength, float pStiffness, const Vectorf<3>& pRestDir, float pAngleStiffness, float pDamping);
+    AngleSpring(MassPoint* pMassPoint1, MassPoint* pMassPoint2);
+    AngleSpring(MassPoint* pMassPoint1, MassPoint* pMassPoint2, float pRestLength, float pStiffness, float pRestAngle1, float pAngleStiffness, float pDamping);
+    AngleSpring(MassPoint* pMassPoint1, MassPoint* pMassPoint2, float pRestLength, float pStiffness, float pRestAngle1, float pRestAngle2, float pAngleStiffness, float pDamping);
+    AngleSpring(MassPoint* pMassPoint1, MassPoint* pMassPoint2, float pRestLength, float pStiffness, const Vectorf<3>& pRestDir, float pAngleStiffness, float pDamping);
 
     SpringType type() const override { return SpringType::Angled; }
 
@@ -42,6 +43,12 @@ public:
 
     float angle1() const; ///< -pi to pi
     float angle2() const; ///< -pi/2 to pi/2
+
+    /// Angle 1, angle 2 and twist. The functions below change or return only one of them.
+    Vectorf<3> angles() const { return Vectorf<3>(angle1(), angle2(), twist()); }
+    Vectorf<3> restAngles() const { return Vectorf<3>(mRestAngle1, mRestAngle2, mRestTwist); }
+    void setRestAngles(const Vectorf<3>& pRestAngles); ///< angle 2 is limited to -pi/2 to pi/2
+    Vectorf<3> relAngles() const; ///< current angles minus rest angles
 
     float restAngle1() const { return mRestAngle1; }
     void setRestAngle1(float pRestAngle1);
@@ -128,7 +135,7 @@ protected:
     Vectorf<3> mKeptNormal;
 };
 
-using AngledSpring3D = AngledSpring;
+using AngleSpring3D = AngleSpring;
 
 } // namespace pl
 

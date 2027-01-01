@@ -94,6 +94,12 @@ writeActuator(const ActuatorData& pActuator, bool pMotor)
         data["MinDirection"] = toJson(pActuator.mMinDirection);
         data["MaxDirection"] = toJson(pActuator.mMaxDirection);
     }
+    else if (pActuator.mType == ActuatorData::Type::Angle)
+    {
+        data["Type"] = "Angle" + type;
+        data["MinAngles"] = toJson(pActuator.mMinAngles);
+        data["MaxAngles"] = toJson(pActuator.mMaxAngles);
+    }
     else
     {
         data["Type"] = "Length" + type;
@@ -369,6 +375,12 @@ readActuators(const JsonReader& pData, const std::string& pListKey, const std::s
             actuator.mType = ActuatorData::Type::Direction;
             actuator.mMinDirection = data.vector<3>("MinDirection");
             actuator.mMaxDirection = data.vector<3>("MaxDirection");
+        }
+        else if (type == (pMotors ? "AngleMotor" : "AngleSensor"))
+        {
+            actuator.mType = ActuatorData::Type::Angle;
+            actuator.mMinAngles = data.vector<3>("MinAngles");
+            actuator.mMaxAngles = data.vector<3>("MaxAngles");
         }
         else if (type == (pMotors ? "LengthMotor" : "LengthSensor"))
         {

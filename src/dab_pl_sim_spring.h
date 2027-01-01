@@ -21,7 +21,7 @@ enum class SimulationSpace
 enum class SpringType
 {
     Directed, ///< DirSpring, as in the original creatures
-    Angled    ///< AngledSpring
+    Angled    ///< AngleSpring
 };
 
 /// Connects two mass points and tries to keep them at a given distance.

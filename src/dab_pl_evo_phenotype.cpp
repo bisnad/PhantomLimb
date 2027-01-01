@@ -4,6 +4,8 @@
 #include "dab_pl_evo_phenotype.h"
 #include "dab_pl_evo_exception.h"
 #include "dab_pl_evo_genotype.h"
+#include "dab_pl_sim_angle_motor.h"
+#include "dab_pl_sim_angle_sensor.h"
 #include "dab_pl_sim_body_segment.h"
 #include "dab_pl_sim_body_simulation.h"
 #include "dab_pl_sim_dir_motor.h"
@@ -28,15 +30,26 @@ direction(const Chromosome& pChromosome, size_t pGeneIndex, const std::string& p
     return Vectorf<3>(pChromosome.value(pGeneIndex, pName + "X"), pChromosome.value(pGeneIndex, pName + "Y"), pChromosome.value(pGeneIndex, pName + "Z"));
 }
 
-/// For sensors and motors.
-template<typename DirType, typename LengthType, typename Type>
+Vectorf<3>
+angles(const Chromosome& pChromosome, size_t pGeneIndex, const std::string& pName)
+{
+    return Vectorf<3>(pChromosome.value(pGeneIndex, pName + "Angle1"), pChromosome.value(pGeneIndex, pName + "Angle2"), pChromosome.value(pGeneIndex, pName + "Twist"));
+}
+
+/// For sensors and motors. pAngles: what the angles of the genes are relative to.
+template<typename DirType, typename AngleType, typename LengthType, typename Type>
 void
-setLimits(Type* pObject, const Chromosome& pChromosome, size_t pGeneIndex, float pRestLength)
+setLimits(Type* pObject, const Chromosome& pChromosome, size_t pGeneIndex, float pRestLength, const Vectorf<3>& pAngles)
 {
     if (DirType* dirObject = dynamic_cast<DirType*>(pObject))
     {
         dirObject->setMinDirection(direction(pChromosome, pGeneIndex, "min"));
         dirObject->setMaxDirection(direction(pChromosome, pGeneIndex, "max"));
+    }
+    else if (AngleType* angleObject = dynamic_cast<AngleType*>(pObject))
+    {
+        angleObject->setMinAngles(pAngles + angles(pChromosome, pGeneIndex, "min"));
+        angleObject->setMaxAngles(pAngles + angles(pChromosome, pGeneIndex, "max"));
     }
     else if (LengthType* lengthObject = dynamic_cast<LengthType*>(pObject))
     {
@@ -110,8 +123,10 @@ Phenotype::changeNetwork(const Genotype& pGenotype) const
     const auto motors = findObjects<MotorNeuron>(motorGenes, "motor", [&](const std::string& pName) { return body.motorNeuron(pName); });
 
     std::vector<float> sensorLengths, motorLengths;
+    std::vector<Vectorf<3>> motorAngles;
     for (const SensorNeuron* sensor : sensors) sensorLengths.push_back(mCreature.restLength(sensor->spring()));
     for (const MotorNeuron* motor : motors) motorLengths.push_back(mCreature.restLength(motor->spring()));
+    for (const MotorNeuron* motor : motors) motorAngles.push_back(mCreature.restAngles(motor->spring()));
 
     for (size_t gI = 0; gI < neurons.size(); ++gI) setValues(neurons[gI], neuronGenes, gI);
 
@@ -122,8 +137,8 @@ Phenotype::changeNetwork(const Genotype& pGenotype) const
         connections[gI]->clearQueue();
     }
 
-    for (size_t gI = 0; gI < sensors.size(); ++gI) setLimits<DirSensor, LengthSensor>(sensors[gI], sensorGenes, gI, sensorLengths[gI]);
-    for (size_t gI = 0; gI < motors.size(); ++gI) setLimits<DirMotor, LengthMotor>(motors[gI], motorGenes, gI, motorLengths[gI]);
+    for (size_t gI = 0; gI < sensors.size(); ++gI) setLimits<DirSensor, AngleSensor, LengthSensor>(sensors[gI], sensorGenes, gI, sensorLengths[gI], Vectorf<3>::Zero());
+    for (size_t gI = 0; gI < motors.size(); ++gI) setLimits<DirMotor, AngleMotor, LengthMotor>(motors[gI], motorGenes, gI, motorLengths[gI], motorAngles[gI]);
 }
 
 void
@@ -165,6 +180,8 @@ Phenotype::createNetwork(const Genotype& pGenotype) const
         sources[index1]->connect(neurons[index2], connectionGenes.value(gI, "scale"), static_cast<int>(connectionGenes.value(gI, "delay")));
     }
 
+    const auto isAngled = [](const std::pair<std::string, int>& pSpring) { return BodySimulation::get().bodySegment(pSpring.first)->spring(pSpring.second)->type() == SpringType::Angled; };
+
     const auto forEachExpressed = [&](const Chromosome& pChromosome, const auto& pFunction)
     {
         for (size_t gI = 0; gI < pChromosome.geneCount(); ++gI)
@@ -179,9 +196,10 @@ Phenotype::createNetwork(const Genotype& pGenotype) const
     {
         SensorNeuron* sensor;
         if (pLength) sensor = new LengthSensor(pName, pNeuron, pSpring.first, pSpring.second);
+        else if (isAngled(pSpring)) sensor = new AngleSensor(pName, pNeuron, pSpring.first, pSpring.second);
         else sensor = new DirSensor(pName, pNeuron, pSpring.first, pSpring.second);
 
-        setLimits<DirSensor, LengthSensor>(sensor, pGenotype.sensors(), pGeneIndex, mCreature.restLength(sensor->spring()));
+        setLimits<DirSensor, AngleSensor, LengthSensor>(sensor, pGenotype.sensors(), pGeneIndex, mCreature.restLength(sensor->spring()), Vectorf<3>::Zero());
     });
 
     forEachExpressed(pGenotype.motors(), [&](size_t pGeneIndex, const std::string& pName, const std::string& pNeuron, const std::pair<std::string, int>& pSpring, bool pLength)
@@ -190,9 +208,10 @@ Phenotype::createNetwork(const Genotype& pGenotype) const
 
         MotorNeuron* motor;
         if (pLength) motor = new LengthMotor(pName, pNeuron, pSpring.first, pSpring.second);
+        else if (isAngled(pSpring)) motor = new AngleMotor(pName, pNeuron, pSpring.first, pSpring.second);
         else motor = new DirMotor(pName, pNeuron, pSpring.first, pSpring.second);
 
-        setLimits<DirMotor, LengthMotor>(motor, pGenotype.motors(), pGeneIndex, mCreature.restLength(motor->spring()));
+        setLimits<DirMotor, AngleMotor, LengthMotor>(motor, pGenotype.motors(), pGeneIndex, mCreature.restLength(motor->spring()), mCreature.restAngles(motor->spring()));
     });
 }
 

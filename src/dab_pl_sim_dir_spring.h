@@ -11,7 +11,7 @@ namespace dab
 namespace pl
 {
 
-/// A spring that also tries to keep a direction relative to the previous spring. See also AngledSpring, which
+/// A spring that also tries to keep a direction relative to the previous spring. See also AngleSpring, which
 /// does the same with other forces.
 class DirSpring : public Spring
 {

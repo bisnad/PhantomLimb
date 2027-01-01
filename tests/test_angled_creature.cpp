@@ -50,7 +50,7 @@ struct AngledWorld
     {
         clear();
         CHECK(springs.springs().empty());
-        CHECK(springs.angledSprings().empty());
+        CHECK(springs.angleSprings().empty());
         CHECK(springs.massPoints().empty());
     }
 
@@ -73,14 +73,14 @@ TEST_SUITE("Creatures with angled springs")
 TEST_CASE("segments create angled springs, and keep the type")
 {
     AngledWorld world;
-    CHECK(world.springs.angledSprings().size() == 8);
+    CHECK(world.springs.angleSprings().size() == 8);
     CHECK_MESSAGE(world.springs.dirSprings().empty(), "the forces of both types must not be added up");
 
     BodySegment* tail = world.trunk->fracture(2, "creature0_tail");
     tail->extend(Vec3(0.03f, 0, 0));
     CHECK(tail->springs().back()->type() == SpringType::Angled);
     world.trunk->join(tail);
-    CHECK(world.springs.angledSprings().size() == 9);
+    CHECK(world.springs.angleSprings().size() == 9);
     CHECK(world.springs.dirSprings().empty());
 
     // both types in one segment
@@ -90,13 +90,13 @@ TEST_CASE("segments create angled springs, and keep the type")
     world.trunk->shorten();
     world.trunk->shorten();
     CHECK(world.springs.dirSprings().empty());
-    CHECK(world.springs.angledSprings().size() == 8);
+    CHECK(world.springs.angleSprings().size() == 8);
 }
 
 TEST_CASE("rest direction and rest angles are the same")
 {
     AngledWorld world;
-    AngledSpring* spring = dynamic_cast<AngledSpring*>(world.trunk->spring(1));
+    AngleSpring* spring = dynamic_cast<AngleSpring*>(world.trunk->spring(1));
     REQUIRE(spring != nullptr);
 
     spring->setRestDir(Vec3(1, 1, std::sqrt(2.0f)));
@@ -117,9 +117,9 @@ TEST_CASE("motors bend the joints to their target")
     motor->setMaxDirection(Vec3(1, 1, 0));
     for (int i = 0; i < 500; ++i) world.body.update();
 
-    const AngledSpring* spring = dynamic_cast<const AngledSpring*>(world.trunk->spring(2));
+    const AngleSpring* spring = dynamic_cast<const AngleSpring*>(world.trunk->spring(2));
     CHECK(spring->angle1() == doctest::Approx(0.785398f).epsilon(0.02));
-    CHECK(std::abs(dynamic_cast<const AngledSpring*>(world.trunk->spring(3))->angle1()) < 0.02f);
+    CHECK(std::abs(dynamic_cast<const AngleSpring*>(world.trunk->spring(3))->angle1()) < 0.02f);
 }
 
 TEST_CASE("bending can't push or turn a creature as a whole")
@@ -187,7 +187,7 @@ TEST_CASE("files contain the type, and the creature moves on in the same way")
     BodySegment::configureSpringType(SpringType::Directed);
     tools.deserializeSimulation(before);
     world.trunk = world.body.bodySegment("creature0_trunk");
-    CHECK(world.springs.angledSprings().size() == 8);
+    CHECK(world.springs.angleSprings().size() == 8);
     CHECK(world.springs.dirSprings().size() == 1);
     CHECK(world.trunk->springType() == SpringType::Directed);
     CHECK(world.body.bodySegment("creature0_left")->springType() == SpringType::Angled);
@@ -239,7 +239,7 @@ TEST_CASE("creatures with angled springs learn to move")
     CHECK(evolution.results().front().mBestFitness > 0.0f);
     CHECK(evolution.results().back().mBestFitness >= evolution.results().front().mBestFitness * improvement);
     evolution.stop();
-    CHECK(world.springs.angledSprings().size() == 8);
+    CHECK(world.springs.angleSprings().size() == 8);
     EvolutionManager::destroy();
 }
 

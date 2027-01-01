@@ -112,7 +112,7 @@
     <ClCompile Include="src\dab_pl_sim_dir_spring.cpp">
       <Filter>src</Filter>
     </ClCompile>
-    <ClCompile Include="src\dab_pl_sim_angled_spring.cpp">
+    <ClCompile Include="src\dab_pl_sim_angle_spring.cpp">
       <Filter>src</Filter>
     </ClCompile>
     <ClCompile Include="src\dab_pl_sim_euler_solver.cpp">
@@ -268,6 +268,9 @@
     <ClCompile Include="src\dab_pl_sim_motor_neuron.cpp">
       <Filter>src</Filter>
     </ClCompile>
+    <ClCompile Include="src\dab_pl_sim_angle_motor.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
     <ClCompile Include="src\dab_pl_sim_dir_motor.cpp">
       <Filter>src</Filter>
     </ClCompile>
@@ -275,6 +278,9 @@
       <Filter>src</Filter>
     </ClCompile>
     <ClCompile Include="src\dab_pl_sim_sensor_neuron.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="src\dab_pl_sim_angle_sensor.cpp">
       <Filter>src</Filter>
     </ClCompile>
     <ClCompile Include="src\dab_pl_sim_dir_sensor.cpp">
@@ -1442,7 +1448,7 @@
     <ClInclude Include="src\dab_pl_sim_dir_spring.h">
       <Filter>src</Filter>
     </ClInclude>
-    <ClInclude Include="src\dab_pl_sim_angled_spring.h">
+    <ClInclude Include="src\dab_pl_sim_angle_spring.h">
       <Filter>src</Filter>
     </ClInclude>
     <ClInclude Include="src\dab_pl_sim_solver.h">
@@ -1625,6 +1631,9 @@
     <ClInclude Include="src\dab_pl_sim_motor_neuron.h">
       <Filter>src</Filter>
     </ClInclude>
+    <ClInclude Include="src\dab_pl_sim_angle_motor.h">
+      <Filter>src</Filter>
+    </ClInclude>
     <ClInclude Include="src\dab_pl_sim_dir_motor.h">
       <Filter>src</Filter>
     </ClInclude>
@@ -1632,6 +1641,9 @@
       <Filter>src</Filter>
     </ClInclude>
     <ClInclude Include="src\dab_pl_sim_sensor_neuron.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="src\dab_pl_sim_angle_sensor.h">
       <Filter>src</Filter>
     </ClInclude>
     <ClInclude Include="src\dab_pl_sim_dir_sensor.h">

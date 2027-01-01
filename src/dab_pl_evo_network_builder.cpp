@@ -3,6 +3,8 @@
 
 #include "dab_pl_evo_network_builder.h"
 #include "dab_pl_evo_creature.h"
+#include "dab_pl_sim_angle_motor.h"
+#include "dab_pl_sim_angle_sensor.h"
 #include "dab_pl_sim_body_segment.h"
 #include "dab_pl_sim_dir_motor.h"
 #include "dab_pl_sim_dir_sensor.h"
@@ -31,6 +33,9 @@ NetworkBuilder::build(const Creature& pCreature, const NetworkBuilderSettings& p
     Vectorf<3> range = Vectorf<3>::Constant(pSettings.mDirectionRange);
     if (pCreature.isFlat()) range.z() = 0.0f;
 
+    Vectorf<3> angleRange(pSettings.mAngleRange, pSettings.mAngleRange, pSettings.mTwistRange);
+    if (pCreature.isFlat()) angleRange.tail<2>().setZero();
+
     for (BodySegment* segment : pCreature.segments())
     {
         const std::string& name = segment->name();
@@ -40,12 +45,24 @@ NetworkBuilder::build(const Creature& pCreature, const NetworkBuilderSettings& p
             const Vectorf<3> restDir = spring->restDir().normalized(); // new segments have other lengths
             const std::string index = std::to_string(sI);
 
-            DirSensor* sensor = new DirSensor(name + "_dirSensor" + index, addNeuron(sensorNeurons, name + "_dirSensorNeuron" + index), name, sI);
-            sensor->setMaxDirection(range);
+            if (spring->type() == SpringType::Angled)
+            {
+                AngleSensor* sensor = new AngleSensor(name + "_angleSensor" + index, addNeuron(sensorNeurons, name + "_angleSensorNeuron" + index), name, sI);
+                sensor->setMaxAngles(angleRange);
 
-            DirMotor* dirMotor = new DirMotor(name + "_dirMotor" + index, addNeuron(motorNeurons, name + "_dirMotorNeuron" + index), name, sI);
-            dirMotor->setMinDirection(restDir - range);
-            dirMotor->setMaxDirection(restDir + range);
+                AngleMotor* angleMotor = new AngleMotor(name + "_angleMotor" + index, addNeuron(motorNeurons, name + "_angleMotorNeuron" + index), name, sI);
+                angleMotor->setMinAngles(pCreature.restAngles(spring) - angleRange);
+                angleMotor->setMaxAngles(pCreature.restAngles(spring) + angleRange);
+            }
+            else
+            {
+                DirSensor* sensor = new DirSensor(name + "_dirSensor" + index, addNeuron(sensorNeurons, name + "_dirSensorNeuron" + index), name, sI);
+                sensor->setMaxDirection(range);
+
+                DirMotor* dirMotor = new DirMotor(name + "_dirMotor" + index, addNeuron(motorNeurons, name + "_dirMotorNeuron" + index), name, sI);
+                dirMotor->setMinDirection(restDir - range);
+                dirMotor->setMaxDirection(restDir + range);
+            }
 
             if (!pSettings.mLengthMotors) continue;
 

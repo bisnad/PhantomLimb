@@ -33,7 +33,8 @@ struct NetworkSize
 /// its values. Its genes have the names of the neurons, connections, sensors and motors. The second one
 /// describes a new network, and evolution also decides what is connected.
 ///
-/// The lengths of length sensors and motors are relative to the rest length of their spring.
+/// The lengths of length sensors and motors are relative to the rest length of their spring, and the angles of angle
+/// motors are relative to its rest angles.
 class Genotype
 {
 public:

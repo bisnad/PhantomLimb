@@ -1,7 +1,7 @@
-/** \file dab_pl_sim_angled_spring.cpp
+/** \file dab_pl_sim_angle_spring.cpp
 */
 
-#include "dab_pl_sim_angled_spring.h"
+#include "dab_pl_sim_angle_spring.h"
 
 #include <algorithm>
 #include <cmath>
@@ -11,13 +11,6 @@ using namespace dab::pl;
 
 namespace
 {
-
-/// The same angle in the range -pi to pi.
-float
-wrapAngle(float pAngle)
-{
-    return std::atan2(std::sin(pAngle), std::cos(pAngle));
-}
 
 // angles of a normalised direction
 
@@ -43,7 +36,7 @@ perpendicular(const Vectorf<3>& pNormal, const Vectorf<3>& pDirection)
     const Vectorf<3> normal = pNormal - pDirection * pDirection.dot(pNormal);
     const float length = normal.norm();
 
-    return length > 1e-4f ? Vectorf<3>(normal / length) : Vectorf<3>(AngledSpring::referenceFrame(pDirection).col(1));
+    return length > 1e-4f ? Vectorf<3>(normal / length) : Vectorf<3>(AngleSpring::referenceFrame(pDirection).col(1));
 }
 
 Vectorf<3>
@@ -54,7 +47,7 @@ rotateAround(const Vectorf<3>& pNormal, const Vectorf<3>& pDirection, float pAng
 
 } // namespace
 
-AngledSpring::AngledSpring(MassPoint* pMassPoint1, MassPoint* pMassPoint2)
+AngleSpring::AngleSpring(MassPoint* pMassPoint1, MassPoint* pMassPoint2)
 : DirSpring(pMassPoint1, pMassPoint2)
 , mRestAngle1(0.0f)
 , mRestAngle2(0.0f)
@@ -64,11 +57,11 @@ AngledSpring::AngledSpring(MassPoint* pMassPoint1, MassPoint* pMassPoint2)
     resetTwist();
 }
 
-AngledSpring::AngledSpring(MassPoint* pMassPoint1, MassPoint* pMassPoint2, float pRestLength, float pStiffness, float pRestAngle1, float pAngleStiffness, float pDamping)
-: AngledSpring(pMassPoint1, pMassPoint2, pRestLength, pStiffness, pRestAngle1, 0.0f, pAngleStiffness, pDamping)
+AngleSpring::AngleSpring(MassPoint* pMassPoint1, MassPoint* pMassPoint2, float pRestLength, float pStiffness, float pRestAngle1, float pAngleStiffness, float pDamping)
+: AngleSpring(pMassPoint1, pMassPoint2, pRestLength, pStiffness, pRestAngle1, 0.0f, pAngleStiffness, pDamping)
 {}
 
-AngledSpring::AngledSpring(MassPoint* pMassPoint1, MassPoint* pMassPoint2, float pRestLength, float pStiffness, float pRestAngle1, float pRestAngle2, float pAngleStiffness, float pDamping)
+AngleSpring::AngleSpring(MassPoint* pMassPoint1, MassPoint* pMassPoint2, float pRestLength, float pStiffness, float pRestAngle1, float pRestAngle2, float pAngleStiffness, float pDamping)
 : DirSpring(pMassPoint1, pMassPoint2, pRestLength, pStiffness, directionOf(pRestAngle1, pRestAngle2), pAngleStiffness, pDamping)
 , mRestAngle1(pRestAngle1)
 , mRestAngle2(pRestAngle2)
@@ -78,7 +71,7 @@ AngledSpring::AngledSpring(MassPoint* pMassPoint1, MassPoint* pMassPoint2, float
     resetTwist();
 }
 
-AngledSpring::AngledSpring(MassPoint* pMassPoint1, MassPoint* pMassPoint2, float pRestLength, float pStiffness, const Vectorf<3>& pRestDir, float pAngleStiffness, float pDamping)
+AngleSpring::AngleSpring(MassPoint* pMassPoint1, MassPoint* pMassPoint2, float pRestLength, float pStiffness, const Vectorf<3>& pRestDir, float pAngleStiffness, float pDamping)
 : DirSpring(pMassPoint1, pMassPoint2, pRestLength, pStiffness, pRestDir, pAngleStiffness, pDamping)
 , mTwistStiffness(pAngleStiffness)
 {
@@ -90,13 +83,13 @@ AngledSpring::AngledSpring(MassPoint* pMassPoint1, MassPoint* pMassPoint2, float
 }
 
 Vectorf<3>
-AngledSpring::directionOf(float pAngle1, float pAngle2)
+AngleSpring::directionOf(float pAngle1, float pAngle2)
 {
     return Vectorf<3>(std::cos(pAngle2) * std::cos(pAngle1), std::cos(pAngle2) * std::sin(pAngle1), std::sin(pAngle2));
 }
 
 void
-AngledSpring::setRestDir(const Vectorf<3>& pDir)
+AngleSpring::setRestDir(const Vectorf<3>& pDir)
 {
     mRestDir = pDir.normalized();
     mRestAngle1 = angle1Of(mRestDir);
@@ -106,55 +99,68 @@ AngledSpring::setRestDir(const Vectorf<3>& pDir)
 }
 
 void
-AngledSpring::setRestAngle1(float pRestAngle1)
+AngleSpring::setRestAngles(const Vectorf<3>& pRestAngles)
 {
-    mRestAngle1 = pRestAngle1;
+    const float limit = 1.57079633f;
+
+    mRestAngle1 = pRestAngles[0];
+    mRestAngle2 = std::max(-limit, std::min(pRestAngles[1], limit));
+    mRestTwist = MathTools::wrapAngle(pRestAngles[2]);
     mRestDir = directionOf(mRestAngle1, mRestAngle2);
     updateLocalRestNormal();
     updateRestDirection();
+}
+
+Vectorf<3>
+AngleSpring::relAngles() const
+{
+    return Vectorf<3>(relAngle1(), relAngle2(), relTwist());
 }
 
 void
-AngledSpring::setRestAngle2(float pRestAngle2)
+AngleSpring::setRestAngle1(float pRestAngle1)
 {
-    mRestAngle2 = pRestAngle2;
-    mRestDir = directionOf(mRestAngle1, mRestAngle2);
-    updateLocalRestNormal();
-    updateRestDirection();
+    setRestAngles(Vectorf<3>(pRestAngle1, mRestAngle2, mRestTwist));
+}
+
+void
+AngleSpring::setRestAngle2(float pRestAngle2)
+{
+    setRestAngles(Vectorf<3>(mRestAngle1, pRestAngle2, mRestTwist));
 }
 
 float
-AngledSpring::angle1() const
+AngleSpring::angle1() const
 {
     return angle1Of(mLocalDir);
 }
 
 float
-AngledSpring::angle2() const
+AngleSpring::angle2() const
 {
     return angle2Of(mLocalDir);
 }
 
 float
-AngledSpring::relAngle1() const
+AngleSpring::relAngle1() const
 {
-    return wrapAngle(angle1() - mRestAngle1);
+    return MathTools::wrapAngle(angle1() - mRestAngle1);
 }
 
 float
-AngledSpring::relAngle2() const
+AngleSpring::relAngle2() const
 {
-    return mSpace == SimulationSpace::Planar ? 0.0f : wrapAngle(angle2() - mRestAngle2);
+    return mSpace == SimulationSpace::Planar ? 0.0f : MathTools::wrapAngle(angle2() - mRestAngle2);
 }
 
 Eigen::Matrix3f
-AngledSpring::referenceFrame(const Vectorf<3>& pDirection)
+AngleSpring::referenceFrame(const Vectorf<3>& pDirection)
 {
     return std::abs(pDirection.z()) < 1e-6f && pDirection.head<2>().norm() > 1e-4f ? MathTools::refToPlanarDirection(pDirection) : MathTools::refToDirection(pDirection);
 }
 
 Eigen::Matrix3f
-AngledSpring::frame() const
+AngleSpring::frame() const
 {
     if (mSpace == SimulationSpace::Planar) return refToDirection(mDirection);
 
@@ -164,7 +170,7 @@ AngledSpring::frame() const
 }
 
 Eigen::Matrix3f
-AngledSpring::prevFrame() const
+AngleSpring::prevFrame() const
 {
     const Spring* prevSpring = firstPrevSpring();
 
@@ -172,7 +178,7 @@ AngledSpring::prevFrame() const
 }
 
 void
-AngledSpring::keepFrame()
+AngleSpring::keepFrame()
 {
     mKeptDir = mDirection;
     mKeptNormal = mNormal;
@@ -180,7 +186,7 @@ AngledSpring::keepFrame()
 }
 
 void
-AngledSpring::setNormal(const Vectorf<3>& pNormal)
+AngleSpring::setNormal(const Vectorf<3>& pNormal)
 {
     mNormal = perpendicular(pNormal, mDirection);
     keepFrame();
@@ -188,21 +194,21 @@ AngledSpring::setNormal(const Vectorf<3>& pNormal)
 }
 
 void
-AngledSpring::setRestTwist(float pRestTwist)
+AngleSpring::setRestTwist(float pRestTwist)
 {
-    mRestTwist = wrapAngle(pRestTwist);
+    mRestTwist = MathTools::wrapAngle(pRestTwist);
     updateLocalRestNormal();
     updateRestDirection();
 }
 
 float
-AngledSpring::twist() const
+AngleSpring::twist() const
 {
-    return wrapAngle(mRestTwist + mRelTwist);
+    return MathTools::wrapAngle(mRestTwist + mRelTwist);
 }
 
 void
-AngledSpring::resetTwist()
+AngleSpring::resetTwist()
 {
     mRollSpeed = 0.0f;
     setNormal(referenceFrame(mDirection).col(1)); // also calculates the rest directions
@@ -210,7 +216,7 @@ AngledSpring::resetTwist()
 }
 
 float
-AngledSpring::rollInertia() const
+AngleSpring::rollInertia() const
 {
     const float mass1 = std::max(0.0f, mMassPoint1->mass());
     const float mass2 = std::max(0.0f, mMassPoint2->mass());
@@ -221,13 +227,13 @@ AngledSpring::rollInertia() const
 }
 
 Eigen::Matrix3f
-AngledSpring::worldRestFrame() const
+AngleSpring::worldRestFrame() const
 {
     return prevFrame() * referenceFrame(mRestDir) * Eigen::AngleAxisf(mRestTwist, Vectorf<3>::UnitX()).toRotationMatrix();
 }
 
 void
-AngledSpring::setWorldRestFrame(const Eigen::Matrix3f& pFrame)
+AngleSpring::setWorldRestFrame(const Eigen::Matrix3f& pFrame)
 {
     const Eigen::Matrix3f local = prevFrame().transpose() * pFrame;
     setRestDir(local.col(0));
@@ -236,7 +242,7 @@ AngledSpring::setWorldRestFrame(const Eigen::Matrix3f& pFrame)
 }
 
 void
-AngledSpring::updateDirection()
+AngleSpring::updateDirection()
 {
     Spring::updateDirection();
 
@@ -252,13 +258,13 @@ AngledSpring::updateDirection()
 }
 
 void
-AngledSpring::updateLocalRestNormal()
+AngleSpring::updateLocalRestNormal()
 {
     mLocalRestNormal = rotateAround(referenceFrame(mRestDir).col(1), mRestDir, mRestTwist);
 }
 
 void
-AngledSpring::updateRestDirection()
+AngleSpring::updateRestDirection()
 {
     if (mSpace == SimulationSpace::Planar)
     {

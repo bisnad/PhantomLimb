@@ -7,6 +7,8 @@
 #include "dab_pl_skeleton_tracker.h"
 #include "dab_pl_sim_body_segment.h"
 #include "dab_pl_sim_body_simulation.h"
+#include "dab_pl_sim_angle_motor.h"
+#include "dab_pl_sim_angle_sensor.h"
 #include "dab_pl_sim_dir_motor.h"
 #include "dab_pl_sim_dir_sensor.h"
 #include "dab_pl_sim_dir_spring.h"
@@ -754,6 +756,28 @@ setDirections(const std::vector<Actuator*>& pActuators, const Vectorf<3>& pMin, 
 
 template<typename Type, typename Actuator>
 void
+setAngles(const std::vector<Actuator*>& pActuators, const Vectorf<3>& pMin, const Vectorf<3>& pMax)
+{
+    for (Actuator* object : pActuators)
+    {
+        Type* actuator = dynamic_cast<Type*>(object);
+        if (actuator == nullptr) continue;
+
+        actuator->setMinAngles(pMin);
+        actuator->setMaxAngles(pMax);
+    }
+}
+
+/// name, neuron, segment, spring index
+void
+requireAngleSpring(const OscArguments& a)
+{
+    const DirSpring* spring = byName(BodySimulation::get().bodySegments(), a.text(2), "body segment")->spring(a.integer(3));
+    if (spring != nullptr && spring->type() != SpringType::Angled) throw OscException("spring " + std::to_string(a.integer(3)) + " of body segment '" + a.text(2) + "' is not an angled spring");
+}
+
+template<typename Type, typename Actuator>
+void
 setLengths(const std::vector<Actuator*>& pActuators, float pMin, float pMax)
 {
     for (Actuator* object : pActuators)
@@ -789,11 +813,20 @@ ControlListener::addMotorCommands()
     add("/CreateLengthMotor", "s s s i f f", createLength);
     add("/CreateLengthMotor", "s s s i f f f", [createLength](const OscArguments& a) { requireImmediate(a.number(6)); createLength(a); });
 
+    const auto createAngle = [](const OscArguments& a)
+    {
+        requireNew(BodySimulation::get().motorNeurons(), a.text(0), "motor");
+        requireAngleSpring(a);
+        setAngles<AngleMotor>(std::vector<AngleMotor*>{ createActuator<AngleMotor>(a) }, a.vector<3>(4), a.vector<3>(5));
+    };
+    add("/CreateAngleMotor", "s s s i f3 f3", createAngle);
+
     const auto removeMotors = [motors](const OscArguments& a) { remove(motors(a)); };
     add("/RemoveMotor", "t", removeMotors);
     add("/RemoveMotor", "t f", [removeMotors](const OscArguments& a) { requireImmediate(a.number(1)); removeMotors(a); });
 
     add("/SetMotorDir", "t f3 f3", [motors](const OscArguments& a) { setDirections<DirMotor>(motors(a), a.vector<3>(1), a.vector<3>(2)); });
+    add("/SetMotorAngle", "t f3 f3", [motors](const OscArguments& a) { setAngles<AngleMotor>(motors(a), a.vector<3>(1), a.vector<3>(2)); });
     add("/SetMotorLength", "t f f", [motors](const OscArguments& a) { setLengths<LengthMotor>(motors(a), a.number(1), a.number(2)); });
     add("/SetMotorEffectScale", "t f", [motors](const OscArguments& a)
     {
@@ -822,11 +855,20 @@ ControlListener::addSensorCommands()
     add("/CreateLengthSensor", "s s s i f f", createLength);
     add("/CreateLengthSensor", "s s s i f f f", [createLength](const OscArguments& a) { requireImmediate(a.number(6)); createLength(a); });
 
+    const auto createAngle = [](const OscArguments& a)
+    {
+        requireNew(BodySimulation::get().sensorNeurons(), a.text(0), "sensor");
+        requireAngleSpring(a);
+        setAngles<AngleSensor>(std::vector<AngleSensor*>{ createActuator<AngleSensor>(a) }, a.vector<3>(4), a.vector<3>(5));
+    };
+    add("/CreateAngleSensor", "s s s i f3 f3", createAngle);
+
     const auto removeSensors = [sensors](const OscArguments& a) { remove(sensors(a)); };
     add("/RemoveSensor", "t", removeSensors);
     add("/RemoveSensor", "t f", [removeSensors](const OscArguments& a) { requireImmediate(a.number(1)); removeSensors(a); });
 
     add("/SetSensorDir", "t f3 f3", [sensors](const OscArguments& a) { setDirections<DirSensor>(sensors(a), a.vector<3>(1), a.vector<3>(2)); });
+    add("/SetSensorAngle", "t f3 f3", [sensors](const OscArguments& a) { setAngles<AngleSensor>(sensors(a), a.vector<3>(1), a.vector<3>(2)); });
     add("/SetSensorLength", "t f f", [sensors](const OscArguments& a) { setLengths<LengthSensor>(sensors(a), a.number(1), a.number(2)); });
 }
 

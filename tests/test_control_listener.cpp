@@ -9,6 +9,8 @@
 #include "dab_pl_skeleton_tracker.h"
 #include "dab_pl_sim_body_segment.h"
 #include "dab_pl_sim_body_simulation.h"
+#include "dab_pl_sim_angle_motor.h"
+#include "dab_pl_sim_angle_sensor.h"
 #include "dab_pl_sim_dir_motor.h"
 #include "dab_pl_sim_dir_sensor.h"
 #include "dab_pl_sim_dir_spring.h"
@@ -525,6 +527,33 @@ TEST_SUITE("ControlListener")
         run("/RemoveMotor length");
         CHECK(body.motorNeurons().size() == 1);
         CHECK(body.motorNeuron("length") == nullptr);
+    }
+
+    TEST_CASE_FIXTURE(ControlWorld, "angle motors and sensors")
+    {
+        run("/CreateNeuron n 0. 0. 1. 0. 0. 1. 1. 0");
+        worm0->setSpringType(SpringType::Angled);
+        worm0->extend(Vec3(1.0f, 0.0f, 0.0f));
+        run("/CreateAngleMotor angle n worm0 2 [ -0.5 0. -1. ] [ 1. 0.5 1. ]");
+        run("/CreateAngleSensor angle n worm0 2 [ 0. 0. -0.25 ] [ 0.5 0.5 0.25 ]");
+        const AngleMotor* motor = dynamic_cast<AngleMotor*>(body.motorNeuron("angle"));
+        const AngleSensor* sensor = dynamic_cast<AngleSensor*>(body.sensorNeuron("angle"));
+        REQUIRE(motor != nullptr);
+        REQUIRE(sensor != nullptr);
+        CHECK(motor->spring() == worm0->spring(2));
+        CHECK(motor->minAngles() == Vec3(-0.5f, 0.0f, -1.0f));
+        CHECK(motor->maxAngles() == Vec3(1.0f, 0.5f, 1.0f));
+        CHECK(sensor->minAngles() == Vec3(0.0f, 0.0f, -0.25f));
+
+        run("/SetMotorAngle angle [ 0. 0. 0. ] [ 0. 0. 0.5 ]");
+        run("/SetSensorAngle angle [ 0. 0. 0. ] [ 0. 0. 0.75 ]");
+        CHECK(motor->maxAngles() == Vec3(0.0f, 0.0f, 0.5f));
+        CHECK(sensor->maxAngles() == Vec3(0.0f, 0.0f, 0.75f));
+
+        CHECK(error("/CreateAngleMotor angle2 n worm0 1 [ 0. 0. 0. ] [ 1. 0. 0. ]").find("angled") != std::string::npos);
+        CHECK(error("/CreateAngleSensor angle2 n worm0 1 [ 0. 0. 0. ] [ 1. 0. 0. ]").find("angled") != std::string::npos);
+        CHECK(error("/CreateAngleMotor angle2 n worm0 9 [ 0. 0. 0. ] [ 1. 0. 0. ]") != "");
+        CHECK(body.motorNeurons().size() == 1);
     }
 
     TEST_CASE_FIXTURE(ControlWorld, "sensors are not motors")

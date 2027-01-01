@@ -6,6 +6,8 @@
 #include "dab_pl_json_writer.h"
 #include "dab_pl_sim_body_node.h"
 #include "dab_pl_sim_body_simulation.h"
+#include "dab_pl_sim_angle_motor.h"
+#include "dab_pl_sim_angle_sensor.h"
 #include "dab_pl_sim_dir_motor.h"
 #include "dab_pl_sim_dir_sensor.h"
 #include "dab_pl_sim_length_motor.h"
@@ -159,13 +161,13 @@ SerializeTools::gather(const std::vector<const BodySegment*>& pSegments, bool pA
         data.mDirStiffness = spring.dirStiffness();
         data.mType = spring.type();
         data.mDamping = spring.damping();
-        if (const AngledSpring* angledSpring = dynamic_cast<const AngledSpring*>(&spring))
+        if (const AngleSpring* angleSpring = dynamic_cast<const AngleSpring*>(&spring))
         {
             data.mTwistKnown = true;
-            data.mTwistStiffness = angledSpring->twistStiffness();
-            data.mRestTwist = angledSpring->restTwist();
-            data.mNormal = angledSpring->normal();
-            data.mRollSpeed = angledSpring->rollSpeed();
+            data.mTwistStiffness = angleSpring->twistStiffness();
+            data.mRestTwist = angleSpring->restTwist();
+            data.mNormal = angleSpring->normal();
+            data.mRollSpeed = angleSpring->rollSpeed();
         }
         creatures.mSprings.push_back(data);
     }
@@ -226,6 +228,12 @@ SerializeTools::gather(const std::vector<const BodySegment*>& pSegments, bool pA
         pData.mMinDirection = pActuator.minDirection();
         pData.mMaxDirection = pActuator.maxDirection();
     };
+    const auto setAngles = [](const auto& pActuator, ActuatorData& pData)
+    {
+        pData.mType = ActuatorData::Type::Angle;
+        pData.mMinAngles = pActuator.minAngles();
+        pData.mMaxAngles = pActuator.maxAngles();
+    };
     const auto setLength = [](const auto& pActuator, ActuatorData& pData)
     {
         pData.mType = ActuatorData::Type::Length;
@@ -242,6 +250,7 @@ SerializeTools::gather(const std::vector<const BodySegment*>& pSegments, bool pA
         data.mMaxActivity = motor->maxActivity();
 
         if (const DirMotor* dirMotor = dynamic_cast<const DirMotor*>(motor)) setDirection(*dirMotor, data);
+        else if (const AngleMotor* angleMotor = dynamic_cast<const AngleMotor*>(motor)) setAngles(*angleMotor, data);
         else if (const LengthMotor* lengthMotor = dynamic_cast<const LengthMotor*>(motor)) setLength(*lengthMotor, data);
         else throw SerializeException("motor " + motor->name() + " can't be saved because its type is unknown");
 
@@ -254,6 +263,7 @@ SerializeTools::gather(const std::vector<const BodySegment*>& pSegments, bool pA
         if (!gatherActuator(*sensor, data)) continue;
 
         if (const DirSensor* dirSensor = dynamic_cast<const DirSensor*>(sensor)) setDirection(*dirSensor, data);
+        else if (const AngleSensor* angleSensor = dynamic_cast<const AngleSensor*>(sensor)) setAngles(*angleSensor, data);
         else if (const LengthSensor* lengthSensor = dynamic_cast<const LengthSensor*>(sensor)) setLength(*lengthSensor, data);
         else throw SerializeException("sensor " + sensor->name() + " can't be saved because its type is unknown");
 
@@ -599,26 +609,26 @@ SerializeTools::create(const CreatureData& pCreatures, bool pReplaceSkeletonNeur
         const SpringData& data = pCreatures.mSprings[index];
         MassPoint* point1 = massPoint(data.mMassPoint1);
         MassPoint* point2 = massPoint(data.mMassPoint2);
-        if (data.mType == SpringType::Angled) springs[index] = new AngledSpring(point1, point2, data.mRestLength, data.mStiffness, data.mRestDirection, data.mDirStiffness, data.mDamping);
+        if (data.mType == SpringType::Angled) springs[index] = new AngleSpring(point1, point2, data.mRestLength, data.mStiffness, data.mRestDirection, data.mDirStiffness, data.mDamping);
         else springs[index] = new DirSpring(point1, point2, data.mRestLength, data.mStiffness, data.mRestDirection, data.mDirStiffness, data.mDamping);
         springSimulation.addSpring(springs[index]);
     }
 
     // The twist needs the frames of the previous springs, so all of them come first. If the twist is not known, the
     // springs are at rest the way they are.
-    std::vector<std::pair<const SpringData*, AngledSpring*>> angledSprings;
+    std::vector<std::pair<const SpringData*, AngleSpring*>> angleSprings;
     for (const auto& spring : springs)
     {
-        if (AngledSpring* angledSpring = dynamic_cast<AngledSpring*>(spring.second)) angledSprings.push_back({ &pCreatures.mSprings[spring.first], angledSpring });
+        if (AngleSpring* angleSpring = dynamic_cast<AngleSpring*>(spring.second)) angleSprings.push_back({ &pCreatures.mSprings[spring.first], angleSpring });
     }
-    for (const auto& spring : angledSprings)
+    for (const auto& spring : angleSprings)
     {
-        spring.second->setNormal(spring.first->mTwistKnown ? spring.first->mNormal : Vectorf<3>(AngledSpring::referenceFrame(spring.second->direction()).col(1)));
+        spring.second->setNormal(spring.first->mTwistKnown ? spring.first->mNormal : Vectorf<3>(AngleSpring::referenceFrame(spring.second->direction()).col(1)));
         spring.second->setRollSpeed(spring.first->mRollSpeed);
         spring.second->setTwistStiffness(spring.first->mTwistStiffness);
         spring.second->setRestTwist(spring.first->mRestTwist);
     }
-    for (const auto& spring : angledSprings)
+    for (const auto& spring : angleSprings)
     {
         spring.second->updateRestDirection();
         if (!spring.first->mTwistKnown) spring.second->setRestTwist(spring.second->twist());
@@ -666,6 +676,13 @@ SerializeTools::create(const CreatureData& pCreatures, bool pReplaceSkeletonNeur
             dirMotor->setMaxDirection(data.mMaxDirection);
             motor = dirMotor;
         }
+        else if (data.mType == ActuatorData::Type::Angle)
+        {
+            AngleMotor* angleMotor = new AngleMotor(data.mName, data.mNeuron, data.mSegment, data.mSpring);
+            angleMotor->setMinAngles(data.mMinAngles);
+            angleMotor->setMaxAngles(data.mMaxAngles);
+            motor = angleMotor;
+        }
         else
         {
             LengthMotor* lengthMotor = new LengthMotor(data.mName, data.mNeuron, data.mSegment, data.mSpring);
@@ -687,6 +704,13 @@ SerializeTools::create(const CreatureData& pCreatures, bool pReplaceSkeletonNeur
             dirSensor->setMinDirection(data.mMinDirection);
             dirSensor->setMaxDirection(data.mMaxDirection);
             sensor = dirSensor;
+        }
+        else if (data.mType == ActuatorData::Type::Angle)
+        {
+            AngleSensor* angleSensor = new AngleSensor(data.mName, data.mNeuron, data.mSegment, data.mSpring);
+            angleSensor->setMinAngles(data.mMinAngles);
+            angleSensor->setMaxAngles(data.mMaxAngles);
+            sensor = angleSensor;
         }
         else
         {

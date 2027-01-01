@@ -3,8 +3,16 @@
 
 #include "dab_pl_math_tools.h"
 
+#include <cmath>
+
 using namespace dab;
 using namespace dab::pl;
+
+float
+MathTools::wrapAngle(float pAngle)
+{
+    return std::atan2(std::sin(pAngle), std::cos(pAngle));
+}
 
 Eigen::Matrix3f
 MathTools::refToDirection(const Vectorf<3>& pDirection)

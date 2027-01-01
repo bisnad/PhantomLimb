@@ -49,10 +49,10 @@ public:
         return spring;
     }
 
-    dab::pl::AngledSpring3D* addAngled(dab::pl::MassPoint3D* pPoint1, dab::pl::MassPoint3D* pPoint2, float pRestAngle1, float pRestAngle2 = 0.0f,
+    dab::pl::AngleSpring3D* addAngled(dab::pl::MassPoint3D* pPoint1, dab::pl::MassPoint3D* pPoint2, float pRestAngle1, float pRestAngle2 = 0.0f,
         float pRestLength = sLength, float pStiffness = sStiffness, float pAngleStiffness = sDirStiffness, float pDamping = sDamping)
     {
-        dab::pl::AngledSpring3D* spring = new dab::pl::AngledSpring3D(pPoint1, pPoint2, pRestLength, pStiffness, pRestAngle1, pRestAngle2, pAngleStiffness, pDamping);
+        dab::pl::AngleSpring3D* spring = new dab::pl::AngleSpring3D(pPoint1, pPoint2, pRestLength, pStiffness, pRestAngle1, pRestAngle2, pAngleStiffness, pDamping);
         springs.push_back(spring);
         sim.addSpring(spring);
         return spring;

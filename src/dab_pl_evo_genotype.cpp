@@ -5,12 +5,17 @@
 #include "dab_pl_evo_creature.h"
 #include "dab_pl_evo_exception.h"
 #include "dab_pl_evo_random.h"
+#include "dab_pl_sim_angle_motor.h"
+#include "dab_pl_sim_angle_sensor.h"
 #include "dab_pl_sim_dir_motor.h"
 #include "dab_pl_sim_dir_sensor.h"
+#include "dab_pl_sim_dir_spring.h"
 #include "dab_pl_sim_length_motor.h"
 #include "dab_pl_sim_length_sensor.h"
 #include "dab_pl_sim_neural_connection.h"
 #include "dab_pl_sim_neuron.h"
+
+#include <algorithm>
 
 using namespace dab;
 using namespace dab::pl;
@@ -53,6 +58,24 @@ directionRanges(bool pFlat)
     return ranges;
 }
 
+/// In radians. A flat creature can only be bent within its plane.
+std::vector<GeneRange>
+angleRanges(bool pFlat, float pAngle1, float pAngle2, float pTwist)
+{
+    std::vector<GeneRange> ranges;
+    for (const std::string name : { "min", "max" })
+    {
+        ranges.push_back({ name + "Angle1", -pAngle1, pAngle1, sProbability, 0.1f });
+        ranges.push_back({ name + "Angle2", pFlat ? 0.0f : -pAngle2, pFlat ? 0.0f : pAngle2, sProbability, 0.1f });
+        ranges.push_back({ name + "Twist", pFlat ? 0.0f : -pTwist, pFlat ? 0.0f : pTwist, sProbability, 0.1f });
+    }
+
+    return ranges;
+}
+
+std::vector<GeneRange> angleMotorRanges(bool pFlat) { return angleRanges(pFlat, 1.5f, 1.5f, 1.5f); }
+std::vector<GeneRange> angleSensorRanges(bool pFlat) { return angleRanges(pFlat, 1.0f, 1.0f, 1.0f); }
+
 std::vector<GeneRange>
 lengthRanges(float pMin, float pMax)
 {
@@ -62,6 +85,7 @@ lengthRanges(float pMin, float pMax)
 const std::vector<GeneRange> sLengthMotorRanges = lengthRanges(0.5f, 1.5f);
 const std::vector<GeneRange> sLengthSensorRanges = lengthRanges(-0.5f, 0.5f); // a difference in length
 
+/// Also for angles.
 std::vector<float>
 directionValues(const Vectorf<3>& pMin, const Vectorf<3>& pMax)
 {
@@ -107,6 +131,10 @@ Genotype::existingNetwork(const Creature& pCreature)
         {
             genotype.sensors().add({ sensor->name(), dirRanges }, directionValues(dirSensor->minDirection(), dirSensor->maxDirection()));
         }
+        else if (const AngleSensor* angleSensor = dynamic_cast<const AngleSensor*>(sensor))
+        {
+            genotype.sensors().add({ sensor->name(), angleSensorRanges(pCreature.isFlat()) }, directionValues(angleSensor->minAngles(), angleSensor->maxAngles()));
+        }
         else if (const LengthSensor* lengthSensor = dynamic_cast<const LengthSensor*>(sensor))
         {
             const float length = pCreature.restLength(sensor->spring());
@@ -119,6 +147,11 @@ Genotype::existingNetwork(const Creature& pCreature)
         if (const DirMotor* dirMotor = dynamic_cast<const DirMotor*>(motor))
         {
             genotype.motors().add({ motor->name(), dirRanges }, directionValues(dirMotor->minDirection(), dirMotor->maxDirection()));
+        }
+        else if (const AngleMotor* angleMotor = dynamic_cast<const AngleMotor*>(motor))
+        {
+            const Vectorf<3> restAngles = pCreature.restAngles(motor->spring());
+            genotype.motors().add({ motor->name(), angleMotorRanges(pCreature.isFlat()) }, directionValues(angleMotor->minAngles() - restAngles, angleMotor->maxAngles() - restAngles));
         }
         else if (const LengthMotor* lengthMotor = dynamic_cast<const LengthMotor*>(motor))
         {
@@ -137,7 +170,9 @@ Genotype::newNetwork(const Creature& pCreature, RandomGenerator& pRandom, const 
     genotype.mKind = Kind::NewNetwork;
     genotype.mInputNeurons = pInputNeurons;
 
-    const size_t springCount = pCreature.springs().size();
+    const std::vector<DirSpring*> springs = pCreature.springs();
+    const size_t springCount = springs.size();
+    const bool hasAngleSprings = std::any_of(springs.begin(), springs.end(), [](const DirSpring* pSpring) { return pSpring->type() == SpringType::Angled; });
     const int neuronCount = size(pSize.mNeurons, springCount, 2);
 
     const auto add = [&](Chromosome& pChromosome, const std::string& pName, int pCount, const std::vector<GeneRange>& pRanges)
@@ -150,20 +185,21 @@ Genotype::newNetwork(const Creature& pCreature, RandomGenerator& pRandom, const 
     std::vector<GeneRange> connectionRanges = { indexRange("neuron1", neuronCount + pInputNeurons.size()), indexRange("neuron2", neuronCount) };
     connectionRanges.insert(connectionRanges.end(), sConnectionRanges.begin(), sConnectionRanges.end());
 
-    // type: 0 for length, 1 for direction
-    const auto actuatorRanges = [&](float pMinType, const std::vector<GeneRange>& pLengthRanges)
+    // type: 0 for length, 1 for direction, or for the angles of an angled spring
+    const auto actuatorRanges = [&](float pMinType, const std::vector<GeneRange>& pLengthRanges, const std::vector<GeneRange>& pAngleRanges)
     {
         std::vector<GeneRange> ranges = { { "type", pMinType, 1.0f, sProbability, 1.0f, true }, indexRange("neuron", neuronCount), indexRange("spring", springCount) };
         const std::vector<GeneRange> dirRanges = directionRanges(pCreature.isFlat());
         ranges.insert(ranges.end(), dirRanges.begin(), dirRanges.end());
         ranges.insert(ranges.end(), pLengthRanges.begin(), pLengthRanges.end());
+        if (hasAngleSprings) ranges.insert(ranges.end(), pAngleRanges.begin(), pAngleRanges.end());
         return ranges;
     };
 
     add(genotype.neurons(), "neuron", neuronCount, sNeuronRanges);
     add(genotype.connections(), "connection", size(pSize.mConnections, springCount, 4), connectionRanges);
-    add(genotype.sensors(), "sensor", size(pSize.mSensors, springCount, 1), actuatorRanges(0.0f, sLengthSensorRanges));
-    add(genotype.motors(), "motor", size(pSize.mMotors, springCount, 1), actuatorRanges(1.0f, sLengthMotorRanges)); // only direction motors, unless the range is changed
+    add(genotype.sensors(), "sensor", size(pSize.mSensors, springCount, 1), actuatorRanges(0.0f, sLengthSensorRanges, angleSensorRanges(pCreature.isFlat())));
+    add(genotype.motors(), "motor", size(pSize.mMotors, springCount, 1), actuatorRanges(1.0f, sLengthMotorRanges, angleMotorRanges(pCreature.isFlat()))); // only direction or angle motors, unless the range is changed
 
     genotype.randomize(pRandom);
 

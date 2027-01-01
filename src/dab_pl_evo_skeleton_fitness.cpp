@@ -5,6 +5,7 @@
 #include "dab_pl_evo_creature.h"
 #include "dab_pl_evo_exception.h"
 #include "dab_pl_sim_body_simulation.h"
+#include "dab_pl_sim_angle_sensor.h"
 #include "dab_pl_sim_dir_sensor.h"
 #include "dab_pl_sim_dir_spring.h"
 #include "dab_pl_sim_skeleton.h"
@@ -59,7 +60,7 @@ SkeletonSensorFitness::measure(const Creature& pCreature) const
     for (const SensorNeuron* sensor : creatureSensors)
     {
         if (count == skeletonSensors.size()) break;
-        if (dynamic_cast<const DirSensor*>(sensor) == nullptr) continue;
+        if (dynamic_cast<const DirSensor*>(sensor) == nullptr && dynamic_cast<const AngleSensor*>(sensor) == nullptr) continue;
 
         similarity += 1.0f - std::min(std::abs(sensor->activity() - skeletonSensors[count]->activity()), 1.0f);
         ++count;

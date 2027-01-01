@@ -1,4 +1,4 @@
-/** \file test_angled_spring.cpp
+/** \file test_angle_spring.cpp
 */
 
 #include "doctest.h"
@@ -30,13 +30,13 @@ struct Joint : public TestSimulation
     MassPoint3D* root;
     MassPoint3D* hinge;
     MassPoint3D* tip;
-    AngledSpring3D* prev;
-    AngledSpring3D* spring;
+    AngleSpring3D* prev;
+    AngleSpring3D* spring;
 };
 
 } // namespace
 
-TEST_SUITE("AngledSpring")
+TEST_SUITE("AngleSpring")
 {
 
 TEST_CASE("angles are relative to the previous spring")
@@ -155,14 +155,14 @@ TEST_CASE("long chains stay stable")
 TEST_CASE("removing the spring removes it from all lists")
 {
     SpringSimulation3D sim;
-    AngledSpring3D* spring = new AngledSpring3D(new MassPoint3D(1.0f, Vec3(0, 0, 0)), new MassPoint3D(1.0f, Vec3(1, 0, 0)));
+    AngleSpring3D* spring = new AngleSpring3D(new MassPoint3D(1.0f, Vec3(0, 0, 0)), new MassPoint3D(1.0f, Vec3(1, 0, 0)));
     sim.addSpring(spring);
-    CHECK(sim.angledSprings().size() == 1);
+    CHECK(sim.angleSprings().size() == 1);
     CHECK(sim.springs().size() == 1);
 
     sim.removeSpring(spring);
     delete spring;
-    CHECK(sim.angledSprings().empty());
+    CHECK(sim.angleSprings().empty());
     CHECK(sim.springs().empty());
     CHECK(sim.massPoints().empty());
 }

@@ -12,7 +12,7 @@
 #include "dab_pl_sim_mass_point.h"
 #include "dab_pl_sim_spring.h"
 #include "dab_pl_sim_dir_spring.h"
-#include "dab_pl_sim_angled_spring.h"
+#include "dab_pl_sim_angle_spring.h"
 #include "dab_pl_sim_solver.h"
 #include "dab_pl_sim_euler_solver.h"
 #include "dab_pl_sim_leapfrog_solver.h"
@@ -57,12 +57,12 @@ public:
     const std::vector<DirSpring*>& dirSprings() const { return mDirSprings; }
     std::vector<DirSpring*>& dirSprings() { return mDirSprings; }
 
-    const std::vector<AngledSpring*>& angledSprings() const { return mAngledSprings; }
-    std::vector<AngledSpring*>& angledSprings() { return mAngledSprings; }
+    const std::vector<AngleSpring*>& angleSprings() const { return mAngleSprings; }
+    std::vector<AngleSpring*>& angleSprings() { return mAngleSprings; }
 
     void addSpring(Spring* pSpring);
     void addSpring(DirSpring* pSpring);
-    void addSpring(AngledSpring* pSpring);
+    void addSpring(AngleSpring* pSpring);
 
     /// Removes any kind of spring, and the mass points that no other spring uses.
     void removeSpring(Spring* pSpring);
@@ -104,7 +104,7 @@ protected:
     bool checkMassPointInSpring(const MassPoint* pMassPoint) const;
 
     void updateSprings();
-    void addGyroscopicForce(AngledSpring* pSpring) const;
+    void addGyroscopicForce(AngleSpring* pSpring) const;
 
     /// Moves a point to the XY plane, if the space is planar.
     void keepInSpace(MassPoint* pMassPoint) const;
@@ -112,11 +112,11 @@ protected:
     std::vector<MassPoint*> mMassPoints;
     std::vector<Spring*> mSprings; ///< all springs, including the directional and angled ones
     std::vector<DirSpring*> mDirSprings;
-    std::vector<AngledSpring*> mAngledSprings;
+    std::vector<AngleSpring*> mAngleSprings;
 
     // only used within solve()
     std::vector<MassPoint*> mMovingPoints;
-    std::vector<AngledSpring*> mRollingSprings;
+    std::vector<AngleSpring*> mRollingSprings;
 
     SimulationSpace mSpace;
 

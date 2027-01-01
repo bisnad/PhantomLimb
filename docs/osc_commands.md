@@ -83,9 +83,11 @@ Errors are shown in the window of the app, and in its console.
 | Command | Values |
 |---|---|
 | /CreateDirMotor, /CreateDirSensor | s name, s neuron, s segment, i spring, f3 min direction, f3 max direction |
+| /CreateAngleMotor, /CreateAngleSensor | s name, s neuron, s segment, i spring, f3 min angles, f3 max angles (angle 1, angle 2 and twist in radians, only for angled springs) |
 | /CreateLengthMotor, /CreateLengthSensor | s name, s neuron, s segment, i spring, f min length, f max length |
 | /RemoveMotor, /RemoveSensor | t |
 | /SetMotorDir, /SetSensorDir | t, f3 min direction, f3 max direction |
+| /SetMotorAngle, /SetSensorAngle | t, f3 min angles, f3 max angles |
 | /SetMotorLength, /SetSensorLength | t, f min length, f max length |
 | /SetMotorEffectScale | t motor, f scale |
 

@@ -94,7 +94,7 @@ BodySegment::BodySegment(const std::string& pName, BodySegment* pPreviousSegment
     extend(direction, pEndWidth);
     pPreviousSegment->attach(this, pointIndex);
     mSprings[0]->setRestDir(pDirection);
-    if (AngledSpring* spring = dynamic_cast<AngledSpring*>(mSprings[0]))
+    if (AngleSpring* spring = dynamic_cast<AngleSpring*>(mSprings[0]))
     {
         spring->setRestTwist(0.0f);
         spring->resetTwist();
@@ -263,7 +263,7 @@ BodySegment::setSpringTwistStiffness(int pSpringIndex, float pSpringTwistStiffne
     if (pSpringIndex < 0) mSpringTwistStiffness = pSpringTwistStiffness;
     forSprings(pSpringIndex, [=](DirSpring* pSpring)
     {
-        if (AngledSpring* spring = dynamic_cast<AngledSpring*>(pSpring)) spring->setTwistStiffness(pSpringTwistStiffness);
+        if (AngleSpring* spring = dynamic_cast<AngleSpring*>(pSpring)) spring->setTwistStiffness(pSpringTwistStiffness);
     });
 }
 
@@ -342,7 +342,7 @@ BodySegment::extend(const Vectorf<3>& pDirection, float pPointMass, float pSprin
 
     if (mSpringType == SpringType::Angled)
     {
-        AngledSpring* spring = new AngledSpring(massPoint1, massPoint2, pDirection.norm(), pSpringLengthStiffness, pDirection, pSpringDirStiffness, pSpringDamping);
+        AngleSpring* spring = new AngleSpring(massPoint1, massPoint2, pDirection.norm(), pSpringLengthStiffness, pDirection, pSpringDirStiffness, pSpringDamping);
         spring->setTwistStiffness(mSpringTwistStiffness);
         mSprings.push_back(spring);
     }

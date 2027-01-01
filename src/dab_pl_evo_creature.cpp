@@ -55,8 +55,8 @@ Creature::Creature(const std::string& pSegmentName)
         shape.mName = nodeSegment->name();
         for (const DirSpring* spring : nodeSegment->springs())
         {
-            const AngledSpring* angledSpring = dynamic_cast<const AngledSpring*>(spring);
-            shape.mSprings.push_back({ spring->length(), spring->restLength(), spring->restDir(), angledSpring != nullptr ? angledSpring->restTwist() : 0.0f, spring->frame().col(1) });
+            const AngleSpring* angleSpring = dynamic_cast<const AngleSpring*>(spring);
+            shape.mSprings.push_back({ spring->length(), spring->restLength(), spring->restDir(), angleSpring != nullptr ? angleSpring->restAngles() : Vectorf<3>(Vectorf<3>::Zero()), spring->frame().col(1) });
         }
         for (size_t pI = 0; !shape.mSprings.empty() && pI <= shape.mSprings.size(); ++pI) shape.mPositions.push_back(nodeSegment->massPoint(static_cast<unsigned int>(pI))->position());
         springCount += shape.mSprings.size();
@@ -207,17 +207,29 @@ Creature::removeNetwork() const
 
 // shape
 
-float
-Creature::restLength(const DirSpring* pSpring) const
+const Creature::SpringShape&
+Creature::springShape(const DirSpring* pSpring) const
 {
     for (const SegmentShape& shape : mShapes)
     {
         const BodySegment* segment = findSegment(shape);
         const int index = segment != nullptr ? segment->springIndex(pSpring) : -1;
-        if (index >= 0) return std::max(shape.mSprings[index].mRestLength, sMinLength);
+        if (index >= 0) return shape.mSprings[index];
     }
 
     throw EvolutionException("a spring is not part of the creature");
+}
+
+float
+Creature::restLength(const DirSpring* pSpring) const
+{
+    return std::max(springShape(pSpring).mRestLength, sMinLength);
+}
+
+Vectorf<3>
+Creature::restAngles(const DirSpring* pSpring) const
+{
+    return springShape(pSpring).mRestAngles;
 }
 
 void
@@ -254,10 +266,10 @@ Creature::reset(float pAngle) const
     {
         for (size_t dI = 0; dI < mShapes[sI].mSprings.size(); ++dI)
         {
-            AngledSpring* spring = dynamic_cast<AngledSpring*>(bodySegments[sI]->springs()[dI]);
+            AngleSpring* spring = dynamic_cast<AngleSpring*>(bodySegments[sI]->springs()[dI]);
             if (spring == nullptr) continue;
 
-            spring->setRestTwist(mShapes[sI].mSprings[dI].mRestTwist);
+            spring->setRestTwist(mShapes[sI].mSprings[dI].mRestAngles[2]); // the other two belong to the rest direction
             spring->setNormal(rotation * mShapes[sI].mSprings[dI].mNormal);
             spring->setRollSpeed(0.0f);
         }

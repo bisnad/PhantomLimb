@@ -138,16 +138,16 @@ BodyNode::moveSpring(DirSpring* pSpring, MassPoint* pMassPoint, bool pKeepWorldD
     if (pMassPoint == oldPoint) return; // usually the case when a creature is restored from a file
 
     // without a previous spring, the rest direction is a direction in space
-    AngledSpring* angledSpring = dynamic_cast<AngledSpring*>(pSpring);
+    AngleSpring* angleSpring = dynamic_cast<AngleSpring*>(pSpring);
     Vectorf<3> dir = pSpring->restDir();
     Eigen::Matrix3f frame;
-    if (pKeepWorldDir && angledSpring != nullptr) frame = angledSpring->worldRestFrame();
+    if (pKeepWorldDir && angleSpring != nullptr) frame = angleSpring->worldRestFrame();
     else if (pKeepWorldDir) dir = pSpring->prevFrame() * dir;
 
     simulation.removeSpring(pSpring);
     pSpring->setMassPoint1(pMassPoint);
 
-    if (pKeepWorldDir && angledSpring != nullptr) angledSpring->setWorldRestFrame(frame);
+    if (pKeepWorldDir && angleSpring != nullptr) angleSpring->setWorldRestFrame(frame);
     else pSpring->setRestDir(pKeepWorldDir ? Vectorf<3>(pSpring->prevFrame().transpose() * dir) : dir);
     simulation.addSpring(pSpring);
 
