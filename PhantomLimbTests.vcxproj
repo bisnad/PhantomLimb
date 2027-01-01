@@ -65,6 +65,8 @@
     <ClCompile Include="tests\test_body_segment.cpp" />
     <ClCompile Include="tests\test_motors_and_sensors.cpp" />
     <ClCompile Include="tests\test_body_simulation.cpp" />
+    <ClCompile Include="tests\test_boundary.cpp" />
+    <ClCompile Include="tests\test_boundary_simulation.cpp" />
     <ClCompile Include="tests\test_body_visualization.cpp" />
     <ClCompile Include="tests\test_visual_geometry.cpp" />
     <ClInclude Include="tests\doctest.h" />
@@ -88,6 +90,11 @@
     <ClCompile Include="src\dab_pl_sim_neuron.cpp" />
     <ClCompile Include="src\dab_pl_sim_neural_connection.cpp" />
     <ClCompile Include="src\dab_pl_sim_neural_simulation.cpp" />
+    <ClCompile Include="src\clipper\clipper.cpp" />
+    <ClCompile Include="src\dab_pl_vis_visual_boundary.cpp" />
+    <ClCompile Include="src\dab_pl_sim_point_attraction.cpp" />
+    <ClCompile Include="src\dab_pl_sim_boundary.cpp" />
+    <ClCompile Include="src\dab_pl_sim_contour.cpp" />
     <ClCompile Include="src\dab_pl_vis_curve_tools.cpp" />
     <ClCompile Include="src\dab_pl_vis_cross_section.cpp" />
     <ClCompile Include="src\dab_pl_vis_grid_mesh.cpp" />
@@ -111,6 +118,11 @@
     <ClInclude Include="src\dab_pl_sim_neuron.h" />
     <ClInclude Include="src\dab_pl_sim_neural_connection.h" />
     <ClInclude Include="src\dab_pl_sim_neural_simulation.h" />
+    <ClInclude Include="src\clipper\clipper.hpp" />
+    <ClInclude Include="src\dab_pl_vis_visual_boundary.h" />
+    <ClInclude Include="src\dab_pl_sim_point_attraction.h" />
+    <ClInclude Include="src\dab_pl_sim_boundary.h" />
+    <ClInclude Include="src\dab_pl_sim_contour.h" />
     <ClInclude Include="src\dab_pl_vis_curve_tools.h" />
     <ClInclude Include="src\dab_pl_vis_cross_section.h" />
     <ClInclude Include="src\dab_pl_vis_grid_mesh.h" />

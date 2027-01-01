@@ -2,9 +2,13 @@
  */
 
 #include "dab_pl_sim_body_simulation.h"
+#include "dab_pl_sim_body_node.h"
 #include "dab_pl_sim_leapfrog_solver.h"
 #include "dab_pl_sim_neural_simulation.h"
 #include "dab_pl_sim_spring_simulation.h"
+
+#include <algorithm>
+#include <functional>
 
 using namespace dab;
 using namespace dab::pl;
@@ -14,6 +18,11 @@ BodySimulation::BodySimulation()
 , mSpringSimStepCount(50)
 , mSolver(&LeapFrogSolver::get())
 {}
+
+BodySimulation::~BodySimulation()
+{
+    removeBoundaries();
+}
 
 void
 BodySimulation::update()
@@ -42,11 +51,215 @@ BodySimulation::updateSprings()
         simulation.updateLength();
     });
 
-    simulation.solve(*mSolver, [&simulation]
+    updateCollisions();
+    updateWrapping();
+
+    simulation.solve(*mSolver, [this, &simulation]
     {
         simulation.updateDir();
         simulation.updateAngle();
+        for (PointAttraction* attraction : pointAttractions()) attraction->update();
+        updateRepulsion();
     });
+}
+
+void
+BodySimulation::updateCollisions()
+{
+    SpringSimulation& simulation = SpringSimulation::get();
+    bool moved = false;
+
+    // the latest assignment comes first, as in the original software
+    for (auto assignment = mBoundaryAssignments.rbegin(); assignment != mBoundaryAssignments.rend(); ++assignment)
+    {
+        BodySegment& segment = *assignment->first;
+        const Boundary& boundary = *assignment->second;
+        if (!boundary.collides() || segment.springs().empty()) continue;
+
+        for (unsigned int pI = 0; pI <= segment.springs().size(); ++pI)
+        {
+            MassPoint* point = segment.massPoint(pI);
+            const Vectorf<3> position = boundary.collisionPoint(point->position());
+            if (position == point->position()) continue;
+
+            point->setPosition(position);
+            moved = true;
+        }
+    }
+
+    if (moved) simulation.update();
+}
+
+void
+BodySimulation::updateWrapping()
+{
+    SpringSimulation& simulation = SpringSimulation::get();
+    bool moved = false;
+
+    for (const BoundaryAssignment& assignment : mBoundaryAssignments)
+    {
+        // whole creatures are moved, depending on the position of their root
+        BodySegment* root = assignment.first;
+        const Boundary& boundary = *assignment.second;
+        if (!boundary.wraps() || root->node()->previousNode() != nullptr || root->springs().empty()) continue;
+
+        const Vectorf<3> offset = boundary.wrapOffset(root->massPoint(0)->position());
+        if (offset.isZero(0.0f)) continue;
+
+        const std::function<void(BodyNode*)> move = [&](BodyNode* pNode)
+        {
+            // the first point of attached segments belongs to the previous segment
+            BodySegment* segment = pNode->bodySegment();
+            for (unsigned int pI = segment == root ? 0 : 1; pI <= segment->springs().size(); ++pI) segment->massPoint(pI)->position() += offset;
+            for (BodyNode* node : pNode->nextNodes()) move(node);
+        };
+        move(root->node());
+        moved = true;
+    }
+
+    if (moved) simulation.update();
+}
+
+void
+BodySimulation::updateRepulsion()
+{
+    const bool planar = SpringSimulation::get().space() == SimulationSpace::Planar;
+    mRepelledPoints.clear();
+
+    // Each point is repelled by one boundary only. The latest assignment comes first, as in the original
+    // software.
+    for (auto assignment = mBoundaryAssignments.rbegin(); assignment != mBoundaryAssignments.rend(); ++assignment)
+    {
+        BodySegment& segment = *assignment->first;
+        const Boundary& boundary = *assignment->second;
+        if (!boundary.repels() || segment.springs().empty()) continue;
+
+        for (unsigned int pI = 0; pI <= segment.springs().size(); ++pI)
+        {
+            MassPoint* point = segment.massPoint(pI);
+            Vectorf<3> force = boundary.repulsionForce(point->position());
+            if (planar) force.z() = 0.0f;
+            if (force.isZero(0.0f)) continue;
+
+            if (mRepelledPoints.insert(point).second) point->addForce(force);
+        }
+    }
+}
+
+Boundary*
+BodySimulation::addBoundary(const Boundary& pBoundary)
+{
+    Boundary* boundary = mBoundaries.find(pBoundary.name());
+
+    if (boundary != nullptr)
+    {
+        *boundary = pBoundary;
+    }
+    else
+    {
+        boundary = new Boundary(pBoundary);
+        mBoundaries.add(boundary);
+    }
+
+    return boundary;
+}
+
+void
+BodySimulation::removeBoundary(const std::string& pName)
+{
+    Boundary* boundary = mBoundaries.find(pName);
+    if (boundary == nullptr) return;
+
+    removeBoundaryAssignment(pName);
+    mBoundaries.remove(boundary);
+    delete boundary;
+}
+
+void
+BodySimulation::removeBoundaries()
+{
+    while (!boundaries().empty()) removeBoundary(boundaries().back()->name());
+}
+
+template<typename Condition>
+void
+BodySimulation::removeAssignments(Condition pCondition)
+{
+    mBoundaryAssignments.erase(std::remove_if(mBoundaryAssignments.begin(), mBoundaryAssignments.end(), pCondition), mBoundaryAssignments.end());
+}
+
+void
+BodySimulation::addBoundaryAssignment(BodySegment* pSegment, Boundary* pBoundary)
+{
+    if (pSegment == nullptr || pBoundary == nullptr) return;
+
+    const BoundaryAssignment assignment(pSegment, pBoundary);
+    if (std::find(mBoundaryAssignments.begin(), mBoundaryAssignments.end(), assignment) == mBoundaryAssignments.end()) mBoundaryAssignments.push_back(assignment);
+}
+
+void
+BodySimulation::addBoundaryAssignment(const std::string& pBoundaryName)
+{
+    for (BodySegment* segment : bodySegments()) addBoundaryAssignment(segment, boundary(pBoundaryName));
+}
+
+void
+BodySimulation::addBoundaryAssignment(const std::string& pSegmentName, const std::string& pBoundaryName)
+{
+    addBoundaryAssignment(bodySegment(pSegmentName), boundary(pBoundaryName));
+}
+
+void
+BodySimulation::removeBoundaryAssignment(const std::string& pBoundaryName)
+{
+    const Boundary* removed = boundary(pBoundaryName);
+    removeAssignments([removed](const BoundaryAssignment& pAssignment) { return pAssignment.second == removed; });
+}
+
+void
+BodySimulation::removeBoundaryAssignment(const std::string& pSegmentName, const std::string& pBoundaryName)
+{
+    const BoundaryAssignment removed(bodySegment(pSegmentName), boundary(pBoundaryName));
+    removeAssignments([&removed](const BoundaryAssignment& pAssignment) { return pAssignment == removed; });
+}
+
+void
+BodySimulation::removeBoundaryAssignments()
+{
+    mBoundaryAssignments.clear();
+}
+
+std::vector<Boundary*>
+BodySimulation::segmentBoundaries(const std::string& pSegmentName) const
+{
+    const BodySegment* segment = bodySegment(pSegmentName);
+    std::vector<Boundary*> result;
+
+    for (const BoundaryAssignment& assignment : mBoundaryAssignments)
+    {
+        if (assignment.first == segment) result.push_back(assignment.second);
+    }
+
+    return result;
+}
+
+void
+BodySimulation::removeBodySegment(BodySegment* pSegment)
+{
+    mBodySegments.remove(pSegment);
+    removeAssignments([pSegment](const BoundaryAssignment& pAssignment) { return pAssignment.first == pSegment; });
+
+    const std::vector<PointAttraction*> attractions = pointAttractions();
+    for (PointAttraction* attraction : attractions)
+    {
+        if (attraction->mBodySegment == pSegment) delete attraction;
+    }
+}
+
+void
+BodySimulation::removePointAttractions()
+{
+    while (!pointAttractions().empty()) delete pointAttractions().back();
 }
 
 BodySegment*

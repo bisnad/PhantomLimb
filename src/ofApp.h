@@ -2,6 +2,7 @@
 
 #include "ofMain.h"
 #include "dab_pl_vis_body_renderer.h"
+#include "dab_pl_vis_boundary_renderer.h"
 #include "dab_pl_vis_post_processing.h"
 
 /// Shows a simple creature. The mouse turns and zooms the camera.
@@ -16,9 +17,12 @@ class ofApp : public ofBaseApp
 
 	protected:
 		void createCreature();
+		void createBoundary();
+		void toggleAttraction(); ///< pulls the tip of an arm towards a point
 		void updateGlow(); ///< applies the values that can be changed with the keyboard
 
 		dab::pl::BodyRenderer mRenderer;
+		dab::pl::BoundaryRenderer mBoundaryRenderer;
 		dab::pl::PostProcessing mPostProcessing;
 		ofEasyCam mCamera;
 		bool mPaused = false;
@@ -27,5 +31,6 @@ class ofApp : public ofBaseApp
 		bool mShowCrossLines = true;
 		bool mShowTexture = false;
 		bool mShowGlow = true;
+		bool mShowRegion = false;
 		float mLineWidth = 1.0f;
 };

@@ -6,6 +6,7 @@
 #include "dab_pl_sim_body_simulation.h"
 #include "dab_pl_vis_body_visualization.h"
 
+#include <algorithm>
 #include <cmath>
 #include <string>
 #include <vector>
@@ -408,3 +409,57 @@ TEST_SUITE("BodyVisualization")
         CHECK(scene.vis().visualBodyWings().empty());
     }
 }
+
+TEST_SUITE("VisualBoundary")
+{
+
+TEST_CASE("follows the boundaries of the simulation")
+{
+    BodySimulation& simulation = BodySimulation::get();
+    BodyVisualization& visualization = BodyVisualization::get();
+    Boundary room("room", { Vectorf<2>(0, 0), Vectorf<2>(2, 0), Vectorf<2>(2, 1), Vectorf<2>(0, 1) });
+    room.setDepth(-1, 1);
+    Boundary* boundary = simulation.addBoundary(room);
+    visualization.update();
+
+    VisualBoundary* visual = visualization.visualBoundary("room");
+    REQUIRE(visual != nullptr);
+    CHECK(visualization.visualBoundary("unknown") == nullptr);
+    CHECK(visual->collisionLines().size() == 24); // the edges of a box
+    CHECK(visual->repulsionLines().empty());
+    CHECK(visual->regionOutline().size() == 4);
+    CHECK(visual->regionOutline()[2] == Vectorf<3>(2, 1, -1));
+
+    // each corner belongs to three edges
+    for (const Vectorf<3>& corner : visual->collisionLines())
+    {
+        CHECK(std::count(visual->collisionLines().begin(), visual->collisionLines().end(), corner) == 3);
+        CHECK(std::abs(corner.z()) == 1.0f);
+    }
+
+    visual->setRegionVisible(true);
+    boundary->setRepulsionActive(true);
+    boundary->setRepulsionDistance(0.25f);
+    boundary->setRepulsionAmount(0.1f);
+    visualization.update();
+    CHECK(visualization.visualBoundary("room") == visual);
+    CHECK(visual->regionVisible());
+    CHECK(visual->repulsionLines().size() == 24);
+    for (const Vectorf<3>& corner : visual->repulsionLines()) CHECK(std::abs(corner.z()) == doctest::Approx(0.75f));
+
+    boundary->setOuterBoundary(false);
+    visualization.update();
+    for (const Vectorf<3>& corner : visual->repulsionLines()) CHECK(std::abs(corner.z()) == 1.0f);
+
+    boundary->setActive(false);
+    visualization.update();
+    CHECK(visual->collisionLines().empty());
+    CHECK(visual->repulsionLines().empty());
+    CHECK(visual->regionOutline().empty());
+
+    simulation.removeBoundaries();
+    visualization.update();
+    CHECK(visualization.visualBoundaries().empty());
+}
+
+} // TEST_SUITE

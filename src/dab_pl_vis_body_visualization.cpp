@@ -18,6 +18,7 @@ BodyVisualization::update()
 {
     updateSegments();
     updateWings();
+    updateBoundaries();
 }
 
 void
@@ -68,6 +69,38 @@ BodyVisualization::updateWings()
 
     mVisualBodyWings.erase(std::remove_if(mVisualBodyWings.begin(), mVisualBodyWings.end(),
         [](const std::unique_ptr<VisualBodyWing>& pWing) { return pWing->segmentIds().size() < 2; }), mVisualBodyWings.end());
+}
+
+void
+BodyVisualization::updateBoundaries()
+{
+    std::map<std::string, std::unique_ptr<VisualBoundary>> oldBoundaries;
+    for (std::unique_ptr<VisualBoundary>& visualBoundary : mVisualBoundaries)
+    {
+        const std::string name = visualBoundary->boundaryName();
+        oldBoundaries[name] = std::move(visualBoundary);
+    }
+    mVisualBoundaries.clear();
+
+    for (const Boundary* boundary : BodySimulation::get().boundaries())
+    {
+        std::unique_ptr<VisualBoundary> visualBoundary = std::move(oldBoundaries[boundary->name()]);
+        if (visualBoundary == nullptr) visualBoundary.reset(new VisualBoundary(boundary->name()));
+
+        visualBoundary->update(*boundary);
+        mVisualBoundaries.push_back(std::move(visualBoundary));
+    }
+}
+
+VisualBoundary*
+BodyVisualization::visualBoundary(const std::string& pBoundaryName) const
+{
+    for (const std::unique_ptr<VisualBoundary>& visualBoundary : mVisualBoundaries)
+    {
+        if (visualBoundary->boundaryName() == pBoundaryName) return visualBoundary.get();
+    }
+
+    return nullptr;
 }
 
 VisualBodySegment*

@@ -4,6 +4,7 @@
 #include "dab_pl_sim_body_simulation.h"
 #include "dab_pl_sim_dir_motor.h"
 #include "dab_pl_sim_neuron.h"
+#include "dab_pl_sim_point_attraction.h"
 #include "dab_pl_sim_spring_simulation.h"
 #include "dab_pl_vis_body_visualization.h"
 
@@ -17,6 +18,7 @@ void ofApp::setup()
 
 	if (!mRenderer.setup()) ofLogError("ofApp") << "shaders or textures are missing in " << ofToDataPath("", true);
 
+	if (!mBoundaryRenderer.setup()) ofLogError("ofApp") << "boundaries can't be drawn";
 	if (!mPostProcessing.setup(ofGetWidth(), ofGetHeight())) ofLogError("ofApp") << "the glow and focus effects are not available";
 	updateGlow();
 	mPostProcessing.focus().mDistance = 0.9f;
@@ -28,6 +30,7 @@ void ofApp::setup()
 	mCamera.lookAt(glm::vec3(0.0f, 0.05f, 0.0f));
 
 	createCreature();
+	createBoundary();
 }
 
 //--------------------------------------------------------------
@@ -85,6 +88,30 @@ void ofApp::createCreature()
 }
 
 //--------------------------------------------------------------
+/// A box that is smaller than the creature. It is switched off at the beginning.
+void ofApp::createBoundary()
+{
+	Boundary box("box", { { -0.28f, -0.3f }, { 0.28f, -0.3f }, { 0.28f, 0.3f }, { -0.28f, 0.3f } });
+	box.setDepth(-0.28f, 0.28f);
+	box.setRepulsionActive(true);
+	box.setRepulsionDistance(0.04f);
+	box.setRepulsionAmount(0.2f);
+	box.setActive(false);
+
+	BodySimulation::get().addBoundary(box);
+	BodySimulation::get().addBoundaryAssignment("box");
+}
+
+//--------------------------------------------------------------
+void ofApp::toggleAttraction()
+{
+	BodySimulation& simulation = BodySimulation::get();
+
+	if (simulation.pointAttraction("attraction") != nullptr) simulation.removePointAttractions();
+	else new PointAttraction("attraction", "arm2", 8, Vectorf<3>(0.1f, 0.2f, 0.15f), 0.05f);
+}
+
+//--------------------------------------------------------------
 void ofApp::update()
 {
 	if (!mPaused) BodySimulation::get().update();
@@ -94,6 +121,11 @@ void ofApp::update()
 	for (const auto& wing : BodyVisualization::get().visualBodyWings()) wing->style().mTextureColorScale = textureColorScale;
 
 	BodyVisualization::get().update();
+
+	VisualBoundary* box = BodyVisualization::get().visualBoundary("box");
+	box->setRegionVisible(mShowRegion);
+	box->setRegionColor({ { 0.3f, 0.0f, 0.3f, 0.5f } });
+
 	mRenderer.update(BodyVisualization::get());
 }
 
@@ -107,10 +139,23 @@ void ofApp::draw()
 	mPostProcessing.render(mRenderer, mCamera);
 	mPostProcessing.draw(0.0f, 0.0f, ofGetWidth(), ofGetHeight());
 
+	// boundaries are drawn on top of the creatures
+	mCamera.begin();
+	mBoundaryRenderer.renderRegions(BodyVisualization::get());
+	mBoundaryRenderer.renderLines(BodyVisualization::get());
+	for (const PointAttraction* attraction : BodySimulation::get().pointAttractions())
+	{
+		const Vectorf<3>& position = attraction->position();
+		ofSetColor(255, 128, 0);
+		ofDrawSphere(position.x(), position.y(), position.z(), 0.008f);
+	}
+	mCamera.end();
+
 	const FocusSettings& focus = mPostProcessing.focus();
 	ofSetColor(160);
 	ofDrawBitmapString("s: surface   l: long lines   c: cross lines   t: texture   +/-: line width   space: pause", 20, 30);
 	ofDrawBitmapString("g: glow   f: focus " + std::string(focus.mEnabled ? "on" : "off") + "   up/down: focal plane at " + ofToString(focus.mDistance, 2) + "   left/right: blur " + ofToString(focus.mMaxBlur, 0), 20, 50);
+	ofDrawBitmapString("b: boundary   r: filled region   a: attraction", 20, 70);
 }
 
 //--------------------------------------------------------------
@@ -150,6 +195,9 @@ void ofApp::keyPressed(int key)
 	else if (key == '-') mLineWidth = std::max(mLineWidth - 1.0f, 1.0f);
 	else if (key == ' ') mPaused = !mPaused;
 	else if (key == 'g') mShowGlow = !mShowGlow;
+	else if (key == 'b') BodySimulation::get().boundary("box")->setActive(!BodySimulation::get().boundary("box")->active());
+	else if (key == 'r') mShowRegion = !mShowRegion;
+	else if (key == 'a') toggleAttraction();
 	else if (key == 'f') focus.mEnabled = !focus.mEnabled;
 	else if (key == OF_KEY_UP) focus.mDistance += 0.05f;
 	else if (key == OF_KEY_DOWN) focus.mDistance = std::max(focus.mDistance - 0.05f, 0.05f);

@@ -7,6 +7,7 @@
 #include "dab_pl_vis_cross_section.h"
 #include "dab_pl_vis_visual_body_segment.h"
 #include "dab_pl_vis_visual_body_wing.h"
+#include "dab_pl_vis_visual_boundary.h"
 
 #include <memory>
 #include <string>
@@ -24,7 +25,8 @@ class BodySegment;
 ///
 /// There is one visual segment for each segment in the BodySimulation. Visual segments are created and
 /// deleted by update(). Wings are created with addWing(), and deleted when fewer than two of their
-/// segments are left.
+/// segments are left. Each boundary in the BodySimulation has a visual boundary, which update() creates
+/// and deletes. Use BoundaryRenderer to draw them.
 ///
 /// Functions that search for a segment or wing return nullptr or an empty list if there is no match.
 /// Name patterns are regular expressions.
@@ -56,17 +58,23 @@ public:
     VisualBodyWing* addWing(const std::vector<BodySegment*>& pSegments);
     void removeWing(const std::vector<BodySegment*>& pSegments);
 
+    /// In the same order as BodySimulation::boundaries().
+    const std::vector<std::unique_ptr<VisualBoundary>>& visualBoundaries() const { return mVisualBoundaries; }
+    VisualBoundary* visualBoundary(const std::string& pBoundaryName) const;
+
 protected:
     int wingIndex(const std::vector<BodySegment*>& pSegments) const; ///< -1 if there is no match
 
     void updateSegments();
     void updateWings();
+    void updateBoundaries();
 
     CrossSection mCrossSection;
     VisualStyle mDefaultSegmentStyle;
     VisualStyle mDefaultWingStyle;
     std::vector<std::unique_ptr<VisualBodySegment>> mVisualBodySegments;
     std::vector<std::unique_ptr<VisualBodyWing>> mVisualBodyWings;
+    std::vector<std::unique_ptr<VisualBoundary>> mVisualBoundaries;
 };
 
 } // namespace pl
