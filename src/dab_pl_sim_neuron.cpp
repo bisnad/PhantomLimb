@@ -2,6 +2,7 @@
 */
 
 #include "dab_pl_sim_neuron.h"
+#include "dab_pl_sim_body_simulation.h"
 #include "dab_pl_sim_neural_connection.h"
 #include "dab_pl_sim_neural_simulation.h"
 
@@ -37,6 +38,7 @@ Neuron::Neuron(const std::string& pName, float pActivity, float pMinActivity, fl
 
 Neuron::~Neuron()
 {
+    BodySimulation::get().removeNeuron(this);
     NeuralSimulation::get().removeNeuron(this);
 
     // connections remove themselves from both of their neurons

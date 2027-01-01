@@ -20,7 +20,7 @@ class NeuralConnection;
 /// It fires if its activity has reached the fire threshold and its refractory period is over.
 /// Neurons register themselves with the NeuralSimulation. If the name of a neuron is already
 /// taken, the neuron exists but does not take part in the simulation.
-/// Deleting a neuron also deletes its connections.
+/// Deleting a neuron also deletes its connections, motors and sensors.
 class Neuron
 {
 public:

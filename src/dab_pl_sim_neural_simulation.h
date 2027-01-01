@@ -54,7 +54,7 @@ public:
     void removeNeurons();
 
     /// Deletes all neurons that have no direct or indirect connection to any of the given neurons.
-    /// These should be the neurons that are used by motors and sensors.
+    /// Usually called with BodySimulation::usedNeurons().
     void removeIsolatedNeurons(const std::vector<const Neuron*>& pUsedNeurons);
 
     static std::string connectionName(const std::string& pNeuron1Name, const std::string& pNeuron2Name) { return pNeuron1Name + "_" + pNeuron2Name; }

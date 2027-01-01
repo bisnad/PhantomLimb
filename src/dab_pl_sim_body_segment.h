@@ -16,9 +16,12 @@ namespace pl
 {
 
 class BodyNode;
+class MotorNeuron;
+class SensorNeuron;
 
 /// A chain of springs, and the mass points between them. A segment with n springs has n + 1 mass
-/// points and widths. It owns its springs, and adds them to the SpringSimulation.
+/// points and widths. It owns its springs, and adds them to the SpringSimulation. Segments register
+/// themselves with the BodySimulation.
 ///
 /// Functions that take an index and a value change all springs or points if the index is negative.
 /// The same functions without an index only change the value that is used for new springs.
@@ -26,6 +29,8 @@ class BodySegment
 {
 public:
     friend class BodyNode;
+    friend class MotorNeuron;
+    friend class SensorNeuron;
     friend class SerializeTools;
 
     // segments without springs
@@ -67,6 +72,10 @@ public:
     MassPoint* massPoint(unsigned int pMassPointIndex);
 
     const std::vector<float>& widthProfile() const { return mWidthProfile; }
+
+    /// Motors and sensors of this segment. They are deleted together with their spring.
+    const std::vector<MotorNeuron*>& motorNeurons() const { return mMotorNeurons; }
+    const std::vector<SensorNeuron*>& sensorNeurons() const { return mSensorNeurons; }
 
     // default values for new segments
 
@@ -134,6 +143,14 @@ public:
 protected:
     static std::string nextName();
 
+    void addMotorNeuron(MotorNeuron* pMotor);
+    void removeMotorNeuron(MotorNeuron* pMotor);
+    void addSensorNeuron(SensorNeuron* pSensor);
+    void removeSensorNeuron(SensorNeuron* pSensor);
+
+    /// Hands over the motors and sensors of all springs that belong to pSegment now.
+    void moveMotorsAndSensors(BodySegment* pSegment);
+
     /// Calls pFunction for one spring, or for all springs if the index is negative.
     template<typename Function> void forSprings(int pSpringIndex, Function pFunction);
 
@@ -161,6 +178,8 @@ protected:
     std::vector<DirSpring*> mSprings;
     std::vector<float> mWidthProfile;
     BodyNode* mBodyNode;
+    std::vector<MotorNeuron*> mMotorNeurons;
+    std::vector<SensorNeuron*> mSensorNeurons;
 };
 
 } // namespace pl

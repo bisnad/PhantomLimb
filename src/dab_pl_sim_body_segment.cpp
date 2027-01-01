@@ -3,6 +3,7 @@
 
 #include "dab_pl_sim_body_segment.h"
 #include "dab_pl_sim_body_node.h"
+#include "dab_pl_sim_body_simulation.h"
 
 #include <algorithm>
 
@@ -35,7 +36,9 @@ BodySegment::BodySegment(const std::string& pName, const Vectorf<3>& pRootPositi
 , mRootPosition(pRootPosition)
 , mWidthProfile(1, sWidth)
 , mBodyNode(new BodyNode(this))
-{}
+{
+    BodySimulation::get().addBodySegment(this);
+}
 
 BodySegment::BodySegment(const std::vector<DirSpring*>& pSprings)
 : BodySegment(nextName(), pSprings)
@@ -91,7 +94,12 @@ BodySegment::BodySegment(const std::string& pName, BodySegment* pPreviousSegment
 
 BodySegment::~BodySegment()
 {
+    BodySimulation::get().removeBodySegment(this);
     delete mBodyNode; // detaches this segment
+
+    // motors and sensors remove themselves from these lists
+    while (!mMotorNeurons.empty()) delete mMotorNeurons.back();
+    while (!mSensorNeurons.empty()) delete mSensorNeurons.back();
 
     for (DirSpring* spring : mSprings)
     {
@@ -104,6 +112,54 @@ std::string
 BodySegment::nextName()
 {
     return "segment" + std::to_string(sId);
+}
+
+void
+BodySegment::addMotorNeuron(MotorNeuron* pMotor)
+{
+    mMotorNeurons.push_back(pMotor);
+}
+
+void
+BodySegment::removeMotorNeuron(MotorNeuron* pMotor)
+{
+    mMotorNeurons.erase(std::remove(mMotorNeurons.begin(), mMotorNeurons.end(), pMotor), mMotorNeurons.end());
+}
+
+void
+BodySegment::addSensorNeuron(SensorNeuron* pSensor)
+{
+    mSensorNeurons.push_back(pSensor);
+}
+
+void
+BodySegment::removeSensorNeuron(SensorNeuron* pSensor)
+{
+    mSensorNeurons.erase(std::remove(mSensorNeurons.begin(), mSensorNeurons.end(), pSensor), mSensorNeurons.end());
+}
+
+void
+BodySegment::moveMotorsAndSensors(BodySegment* pSegment)
+{
+    const std::vector<MotorNeuron*> motors = mMotorNeurons;
+    const std::vector<SensorNeuron*> sensors = mSensorNeurons;
+
+    for (MotorNeuron* motor : motors)
+    {
+        if (pSegment->springIndex(motor->mSpring) < 0) continue;
+
+        removeMotorNeuron(motor);
+        pSegment->addMotorNeuron(motor);
+        motor->mBodySegment = pSegment;
+    }
+    for (SensorNeuron* sensor : sensors)
+    {
+        if (pSegment->springIndex(sensor->mSpring) < 0) continue;
+
+        removeSensorNeuron(sensor);
+        pSegment->addSensorNeuron(sensor);
+        sensor->mBodySegment = pSegment;
+    }
 }
 
 int
@@ -288,6 +344,18 @@ BodySegment::shorten()
     }
 
     DirSpring* lastSpring = mSprings.back();
+    const std::vector<MotorNeuron*> motors = mMotorNeurons;
+    const std::vector<SensorNeuron*> sensors = mSensorNeurons;
+
+    for (MotorNeuron* motor : motors)
+    {
+        if (motor->spring() == lastSpring) delete motor;
+    }
+    for (SensorNeuron* sensor : sensors)
+    {
+        if (sensor->spring() == lastSpring) delete sensor;
+    }
+
     mSprings.pop_back();
     mWidthProfile.pop_back();
     SpringSimulation::get().removeSpring(lastSpring);
@@ -322,6 +390,7 @@ BodySegment::fracture(int pPointIndex, const std::string& pName)
     segment->mSpringDamping = mSpringDamping;
     segment->mTipFixed = mTipFixed;
     mTipFixed = false;
+    moveMotorsAndSensors(segment);
 
     // segments that are attached at the splitting point stay with the first part
     mBodyNode->moveNextNodes(segment->mBodyNode, pPointIndex + 1, -pPointIndex);
@@ -353,6 +422,7 @@ BodySegment::join(BodySegment* pSegment)
 
     mSprings.insert(mSprings.end(), pSegment->mSprings.begin(), pSegment->mSprings.end());
     pSegment->mSprings.clear();
+    pSegment->moveMotorsAndSensors(this);
     node->moveNextNodes(mBodyNode, 0, springCount);
 
     mSpringLength = pSegment->mSpringLength;
