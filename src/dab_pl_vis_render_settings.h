@@ -48,6 +48,16 @@ struct FocusSettings
     float mMaxBlur = 12.0f; ///< radius in pixels
 };
 
+/// Values of the original software.
+struct LightSettings
+{
+    Vectorf<3> mPosition = Vectorf<3>(1.0f, 1.0f, 0.0f); ///< relative to the camera
+    float mDiffuseScale = 0.5f;
+    float mAmbientScale = 0.2f;
+    float mSpecularScale = 0.5f;
+    float mSpecularPow = 20.0f; ///< with larger values, highlights are smaller
+};
+
 /// Names of image files, one of which is selected.
 struct ImageSettings
 {
@@ -63,6 +73,8 @@ struct RenderSettings
     FocusSettings mFocus;
     std::array<float, 3> mBackground = { { 0.0f, 0.0f, 0.0f } };
 
+    LightSettings mLight; ///< not saved in files
+    bool mShowBoundaries = true; ///< whether the app should draw the lines of the boundaries
     bool mShowSkeletons = false; ///< whether the app should use a SkeletonRenderer
 
     float mSegmentLineWidth = 1.0f;

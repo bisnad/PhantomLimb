@@ -48,11 +48,12 @@
       <!-- the Debug tests run much faster with this, and keep all their checks -->
       <InlineFunctionExpansion>OnlyExplicitInline</InlineFunctionExpansion>
       <SupportJustMyCode>false</SupportJustMyCode>
-      <AdditionalIncludeDirectories>$(ProjectDir)src;$(ProjectDir)tests;$(OfAddonsDir)\..\libs\json\include;$(OfAddonsDir)\ofxDabBase\src;$(OfAddonsDir)\ofxDabMath\libs\eigen3\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)src;$(ProjectDir)tests;$(OfAddonsDir)\..\libs\json\include;$(OfAddonsDir)\ofxDabBase\src;$(OfAddonsDir)\ofxDabMath\libs\eigen3\include;$(OfAddonsDir)\ofxDabOsc\libs\oscpack\src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
+      <AdditionalDependencies>ws2_32.lib;winmm.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <!-- tests -->
@@ -69,6 +70,18 @@
     <ClCompile Include="tests\test_motors_and_sensors.cpp" />
     <ClCompile Include="tests\test_body_simulation.cpp" />
     <ClCompile Include="tests\test_boundary.cpp" />
+    <ClCompile Include="tests\test_osc.cpp" />
+    <ClCompile Include="tests\test_control_listener.cpp" />
+    <ClCompile Include="tests\test_simulation_sender.cpp" />
+    <ClCompile Include="$(OfAddonsDir)\ofxDabOsc\libs\oscpack\src\ip\IpEndpointName.cpp">
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+    </ClCompile>
+    <ClCompile Include="$(OfAddonsDir)\ofxDabOsc\libs\oscpack\src\ip\win32\NetworkingUtils.cpp">
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+    </ClCompile>
+    <ClCompile Include="$(OfAddonsDir)\ofxDabOsc\libs\oscpack\src\ip\win32\UdpSocket.cpp">
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+    </ClCompile>
     <ClCompile Include="tests\test_skeleton.cpp" />
     <ClCompile Include="tests\test_serialize_tools.cpp" />
     <ClCompile Include="tests\test_boundary_simulation.cpp" />
@@ -95,6 +108,13 @@
     <ClCompile Include="src\dab_pl_sim_neuron.cpp" />
     <ClCompile Include="src\dab_pl_sim_neural_connection.cpp" />
     <ClCompile Include="src\dab_pl_sim_neural_simulation.cpp" />
+    <ClCompile Include="src\dab_pl_com_manager.cpp" />
+    <ClCompile Include="src\dab_pl_control_listener.cpp" />
+    <ClCompile Include="src\dab_pl_simulation_sender.cpp" />
+    <ClCompile Include="src\dab_pl_osc_sender.cpp" />
+    <ClCompile Include="src\dab_pl_osc_receiver.cpp" />
+    <ClCompile Include="src\dab_pl_osc_signature.cpp" />
+    <ClCompile Include="src\dab_pl_osc_message.cpp" />
     <ClCompile Include="src\dab_pl_skeleton_tracker.cpp" />
     <ClCompile Include="src\dab_pl_sim_skeleton_attachment.cpp" />
     <ClCompile Include="src\dab_pl_sim_skeleton.cpp" />
@@ -128,6 +148,14 @@
     <ClInclude Include="src\dab_pl_sim_neuron.h" />
     <ClInclude Include="src\dab_pl_sim_neural_connection.h" />
     <ClInclude Include="src\dab_pl_sim_neural_simulation.h" />
+    <ClInclude Include="src\dab_pl_sim_contact_listener.h" />
+    <ClInclude Include="src\dab_pl_com_manager.h" />
+    <ClInclude Include="src\dab_pl_control_listener.h" />
+    <ClInclude Include="src\dab_pl_simulation_sender.h" />
+    <ClInclude Include="src\dab_pl_osc_sender.h" />
+    <ClInclude Include="src\dab_pl_osc_receiver.h" />
+    <ClInclude Include="src\dab_pl_osc_signature.h" />
+    <ClInclude Include="src\dab_pl_osc_message.h" />
     <ClInclude Include="src\dab_pl_skeleton_tracker.h" />
     <ClInclude Include="src\dab_pl_sim_skeleton_attachment.h" />
     <ClInclude Include="src\dab_pl_sim_skeleton.h" />

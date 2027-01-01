@@ -2,6 +2,7 @@
  */
 
 #include "dab_pl_sim_body_simulation.h"
+#include "dab_pl_sim_contact_listener.h"
 #include "dab_pl_sim_body_node.h"
 #include "dab_pl_sim_leapfrog_solver.h"
 #include "dab_pl_sim_neural_simulation.h"
@@ -17,6 +18,7 @@ BodySimulation::BodySimulation()
 : mSpringSimStepSize(0.05f)
 , mSpringSimStepCount(50)
 , mSolver(&LeapFrogSolver::get())
+, mContactListener(nullptr)
 {}
 
 BodySimulation::~BodySimulation()
@@ -93,6 +95,8 @@ BodySimulation::updateCollisions()
             const Vectorf<3> position = boundary.collisionPoint(point->position());
             if (position == point->position()) continue;
 
+            // as in the original software, touching the front or back is not reported
+            if (mContactListener != nullptr && position.head<2>() != point->position().head<2>()) mContactListener->onCollision(segment, pI, boundary, position);
             point->setPosition(position);
             moved = true;
         }
@@ -152,7 +156,10 @@ BodySimulation::updateRepulsion()
             if (planar) force.z() = 0.0f;
             if (force.isZero(0.0f)) continue;
 
-            if (mRepelledPoints.insert(point).second) point->addForce(force);
+            if (!mRepelledPoints.insert(point).second) continue;
+
+            point->addForce(force);
+            if (mContactListener != nullptr && !force.head<2>().isZero(0.0f)) mContactListener->onRepulsion(segment, pI, boundary, point->position(), force);
         }
     }
 }

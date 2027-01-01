@@ -18,16 +18,6 @@ namespace pl
 
 class BodyVisualization;
 
-/// Values of the original software.
-struct LightSettings
-{
-    glm::vec3 mPosition = glm::vec3(1.0f, 1.0f, 0.0f); ///< relative to the camera
-    float mDiffuseScale = 0.5f;
-    float mAmbientScale = 0.2f;
-    float mSpecularScale = 0.5f;
-    float mSpecularPow = 20.0f; ///< with larger values, highlights are smaller
-};
-
 /// Draws the BodyVisualization with OpenGL 3.2 or newer.
 ///
 /// The render functions use the current camera and the current blend and depth settings of openFrameworks.

@@ -1,0 +1,176 @@
+# Commands of PhantomLimb
+
+The app receives commands as OSC messages at port **7400**, and tracked skeletons at port **7600**. It sends to
+port **57120** on the same computer, which is the port of SuperCollider.
+
+Example: `/SetBodySegmentSpringLength _reg_creature0 -1 0.02`
+
+## Values
+
+- `s`: text, `i`: integer, `f`: number, `f3`: three numbers, `f2*`: one or more pairs of numbers, `f*`: one or more numbers
+- `t` selects objects: a name, an index, or a negative index for all of them. A name that starts with `_reg_` is
+  a regular expression. `_reg_creature0` selects everything that has "creature0" in its name.
+- `1` and `1.0` mean the same.
+- `[`, `]` and `,` can separate values. This is only necessary between two `f*`.
+- Most commands also accept a **duration** in milliseconds at the end, as in the original software. Gradual changes
+  are not supported yet, so it must be 0. Other values cause an error.
+
+Errors are shown in the window of the app, and in its console.
+
+## Simulation
+
+| Command | Values |
+|---|---|
+| /SetSpringSimStepSize | f |
+| /SetSpringSimStepCount | i |
+| /SetDamping, /SetViscosityScale, /SetPropulsionScale | f |
+| /SetGravity | f3 |
+| /ClearSimulation | |
+| /RemoveCreature | s (regular expression without `_reg_`) |
+
+## Body segments
+
+| Command | Values |
+|---|---|
+| /SetBodySegmentSpringLength, ...SpringLengthStiffness, ...SpringDirStiffness, ...SpringDamping | t segment, i spring, f value |
+| /SetBodySegmentPointMass | t segment, i mass point, f mass |
+| /SetBodySegmentWidth | t segment, i mass point, f width |
+| /SetBodySegmentWidth | t segment, f* width of each mass point |
+| /SetBodySegmentDir or /SetBodySegmentSpringDir, /AddBodySegmentDir | t segment, i spring, f3 direction |
+| /ConfigureBodySegmentPointMass, ...SpringLength, ...SpringLengthStiffness, ...SpringDirStiffness, ...SpringDamping, ...Width | t segment, f value for springs that are added later |
+| /ConfigureBodySegmentProperties | t segment, f mass, f length, f length stiffness, f direction stiffness, f damping, f width |
+| /ChangeBodySegment | t segment, f* masses, f* lengths, f* directions, f* widths, f* length stiffnesses, f* direction stiffnesses, f* dampings |
+| /AddBodySegment | [s name], f3 position, f3 direction, i fixed, f width, f duration |
+| /AddBodySegment | s name, f3 direction, f width, s previous segment, i mass point (-1: tip), f duration |
+| /AddBodySegment | s name, s previous segment, i mass point, f3 direction, f width, f width at the root, f duration |
+| /ExtendBodySegment | t segment, f3 direction, f duration |
+| /ExtendBodySegment | t segment, f3 direction, f width, f previous width (negative: keep), f duration |
+| /ExtendBodySegment | t segment, f3 direction, f width, f previous width, f mass, f length stiffness, f direction stiffness, f damping, f duration |
+| /ShrinkBodySegment | t segment, [i number of springs], [f width], f duration |
+| /RemoveBodySegment | t segment |
+| /FractureBodySegment | s segment, i mass point, s name of the new segment |
+| /AppendBodySegments | t segment, t segment that is moved to the tip of the first one |
+| /AttachBodySegments | t segment, t segment, [i mass point] |
+| /DetachBodySegments | t segment, [t segment] |
+
+## Movement
+
+| Command | Values |
+|---|---|
+| /SetBodySegmentPosition | t segment, f3 center |
+| /SetBodySegmentDirection | t segment, f3 direction |
+| /SetPointPosition, /ChangePointPosition | t segment, i mass point, f3 position or offset |
+| /SetBodySegmentAttraction | t segment, i mass point, f3 position, f force (only for one simulation step) |
+| /AddPointAttraction | s name, s segment, i mass point, f3 position, f force |
+| /ChangePointAttraction | t attraction, f3 position, f force |
+| /RemovePointAttraction | t attraction |
+
+## Neurons
+
+| Command | Values |
+|---|---|
+| /CreateNeuron | [s name], f activity, f min, f max, f gain, f decay, f fire threshold, f fire decay, i refractory period |
+| /RemoveNeuron | t neuron (also removes the motor and sensor with the same name) |
+| /ConnectNeurons | t neuron, t neuron, f scale, i delay |
+| /DisconnectNeurons | t neuron, t neuron |
+| /SetNeuronActivity, /AddNeuronActivity, /SetNeuronMinActivity, ...MaxActivity, ...Gain, ...Decay, ...FireThreshold, ...FireDecay | t neuron, f value |
+| /SetNeuronRefractoryPeriod | t neuron, i steps |
+| /SetNeuralConnectionScale | t neuron, t neuron, f scale |
+| /SetNeuralConnectionDelay | t neuron, t neuron, i delay |
+
+## Motors and sensors
+
+| Command | Values |
+|---|---|
+| /CreateDirMotor, /CreateDirSensor | s name, s neuron, s segment, i spring, f3 min direction, f3 max direction |
+| /CreateLengthMotor, /CreateLengthSensor | s name, s neuron, s segment, i spring, f min length, f max length |
+| /RemoveMotor, /RemoveSensor | t |
+| /SetMotorDir, /SetSensorDir | t, f3 min direction, f3 max direction |
+| /SetMotorLength, /SetSensorLength | t, f min length, f max length |
+| /SetMotorEffectScale | t motor, f scale |
+
+## Boundaries
+
+| Command | Values |
+|---|---|
+| /AddBoundary | s name, f2* points, [i 1: creatures stay inside, 0: outside] |
+| /RemoveBoundary | t boundary |
+| /SetBoundaryContour | t boundary, f2* points |
+| /SetBoundaryDepth | t boundary, f2 min and max |
+| /SetBoundaryOuter, ...Active, ...CollisionActive, ...RepulsionActive, ...WrapActive | t boundary, i 0 or 1 |
+| /SetBoundaryRepulsionDistance, /SetBoundaryRepulsionAmount | t boundary, f value |
+| /AddBoundaryAssignment, /RemoveBoundaryAssignment | t segment, s boundary |
+| /AddBoundaryAssignment, /RemoveBoundaryAssignment | s boundary (for all segments) |
+| /RemoveBoundaryAssignment | |
+| /SetBoundaryRegionColor | [t boundary], f4 color |
+| /SetBoundaryRegionVisibility | [t boundary], i 0 or 1 |
+
+## Skeletons
+
+Port 7600 expects `/tracker0/skeleton0`, i visible, and x, y, z of 15 joints.
+
+| Command | Values |
+|---|---|
+| /SetSkeletonTrackerActive | i tracker, i 0 or 1 |
+| /SetSkeletonTrackerPositionOffset, /SetSkeletonTrackerPositionScale | i tracker, f3 |
+| /SetSkeletonXYFlipped | i tracker, i 0 or 1 |
+| /AddSkeletonAttachment | s name, s segment, i mass point, i skeleton, s joint |
+| /AddSkeletonAttachment | s name, s segment, i spring, i skeleton, s joint, s joint, f offset, i mirrored |
+| /SetSkeletonAttachmentOffset | t attachment, f offset |
+| /RemoveSkeletonAttachment | t attachment |
+
+## Files
+
+| Command | Values |
+|---|---|
+| /SaveSimulation, /SaveVisualization | s file |
+| /RestoreSimulation, /RestoreVisualization | s file |
+| /SaveCreature | s segment, s file |
+| /RestoreCreature | s name, f3 position, f3 direction, [f scale], s file |
+
+Files are always saved in `bin/data/saved`, and their names must end with `.json`. Folders in the name are ignored,
+because otherwise every computer in the network could overwrite any file. Files to load can be anywhere. If a file
+is not found, one with the same name in the folders `saved`, `creatures`, `simulations` or `visualizations` of
+`bin/data` is used. So the paths in the original Max patches still work.
+
+## What the app sends
+
+The senders `BodySender` and `CollisionSender` send to port 57120.
+
+| Command | Values | Messages that are sent in each frame |
+|---|---|---|
+| /RegisterBodySegment | s sender, t segment | `/name`, x, y, z of each mass point |
+| /RegisterNeuron | s sender, t neuron | `/name`, activity |
+| /RegisterCollisions | s sender, t segment, s boundary | `/Collision`, segment, mass point, boundary, position |
+| /RegisterRepulsions | s sender, t segment, s boundary | `/Repulsion`, segment, mass point, boundary, position, force |
+
+`/DeregisterBodySegment` and the others have the same values. For collisions and repulsions, the sender can be left
+out. If a segment is assigned to a boundary, x and y are between 0 and 1 within the rectangle around the first one.
+
+## Appearance
+
+| Command | Values |
+|---|---|
+| /HrSurfaceScale, /HrTransWireScale, /HrLongWireScale, /HRLineWidthScale | f (sharp picture) |
+| /BlurLrSurfaceScale, /BlurLrTransWireScale, /BlurLrLongWireScale, /LRLineWidthScale | f (glow) |
+| /FinalScale | f |
+| /SegmentLineWidth, /WingLineWidth | f |
+| /SetBGColor | f4 |
+| /SetLightPos | f3 |
+| /SetLightDiffuseScale, /SetLightAmbientScale, /SetLightSpecularScale, /SetLightSpecularPow | f |
+| /SetSegmentImageIndex, /SetWingImageIndex | i |
+| /ToggleRenderBoundaries, /ToggleRenderSkeletons | |
+| /SegmentColor, /SegmentTextureOffset, /SegmentTextureScale | f4 or f2, t segment |
+| /SegmentTextureColorScale, /SegmentTextureAlphaScale, /SegmentWidthScale | f, t segment |
+| /WingColor, /WingTextureOffset, ... | the same, but with the index of a wing, the names of its segments, or `_reg_...` for one of them |
+| /AddWing, /RemoveWing | s* segments |
+
+## Not supported yet
+
+- `/SetContourTracker...`
+- `/AddSkeletonTraceControl`, `/RemoveSkeletonTraceControl`
+- `/StoreCreatureData`, `/StoreCreatureSettings`, `/ApplyCreatureSettings`
+- `/ViewScale`, `/ViewTranslation`, `/SetVisPerspective`, `/SetVisTranslation`, `/SetVisOrientation`
+
+`/LrSurfaceScale`, `/LrTransWireScale`, `/LrLongWireScale` and `/BlurHr...` have no effect any more, because the
+picture is not drawn in a second resolution.

@@ -34,6 +34,35 @@ void ofApp::setup()
 
 	createCreature();
 	createBoundary();
+	BodyVisualization::get().update();
+	applyTexture();
+	applyRegion();
+	startNetwork();
+}
+
+//--------------------------------------------------------------
+void ofApp::startNetwork()
+{
+	mComManager.setErrorFunction([this](const std::string& error)
+	{
+		mNetworkMessage = error;
+		ofLogWarning("ofApp") << error;
+	});
+	mComManager.controlListener().setDataFolder(ofToDataPath("", true));
+	mComManager.controlListener().setRenderFunctions([this] { return gatherSettings(); }, [this](const RenderSettings& settings) { applySettings(settings); });
+
+	try
+	{
+		mComManager.listenToCommands();
+		mComManager.listenToSkeletons();
+		mNetworkMessage = "OSC: commands at port " + ofToString(ComManager::sControlPort) + ", skeletons at port " + ofToString(ComManager::sSkeletonPort);
+		for (const std::string name : { "BodySender", "CollisionSender" }) mComManager.sender().addSender(name, "127.0.0.1", ComManager::sSendPort);
+	}
+	catch (const OscException& exception)
+	{
+		mNetworkMessage = exception.what();
+		ofLogError("ofApp") << mNetworkMessage;
+	}
 }
 
 //--------------------------------------------------------------
@@ -184,17 +213,33 @@ void ofApp::removeCreatures()
 }
 
 //--------------------------------------------------------------
+RenderSettings ofApp::gatherSettings() const
+{
+	RenderSettings settings;
+	mRenderer.gatherSettings(settings);
+	mPostProcessing.gatherSettings(settings);
+	settings.mShowSkeletons = mShowSkeleton;
+	settings.mShowBoundaries = mShowBoundaries;
+	return settings;
+}
+
+//--------------------------------------------------------------
+void ofApp::applySettings(const RenderSettings& settings)
+{
+	mRenderer.applySettings(settings);
+	mPostProcessing.applySettings(settings);
+	mShowSkeleton = settings.mShowSkeletons;
+	mShowBoundaries = settings.mShowBoundaries;
+}
+
+//--------------------------------------------------------------
 void ofApp::saveAll()
 {
 	try
 	{
 		ofDirectory::createDirectory("saved", true, true);
-		RenderSettings settings;
-		mRenderer.gatherSettings(settings);
-		mPostProcessing.gatherSettings(settings);
-		settings.mShowSkeletons = mShowSkeleton;
 		SerializeTools::get().saveSimulation(ofToDataPath("saved/simulation.json"));
-		SerializeTools::get().saveVisualization(ofToDataPath("saved/visualization.json"), settings);
+		SerializeTools::get().saveVisualization(ofToDataPath("saved/visualization.json"), gatherSettings());
 		mMessage = "saved";
 	}
 	catch (const SerializeException& exception)
@@ -221,10 +266,11 @@ void ofApp::openFile(const std::string& fileName)
 
 		if (text.find("\"GLPanelSettings\"") != std::string::npos)
 		{
-			const RenderSettings settings = tools.deserializeVisualization(text);
-			mRenderer.applySettings(settings);
-			mPostProcessing.applySettings(settings);
-			mShowSkeleton = settings.mShowSkeletons;
+			RenderSettings settings = tools.deserializeVisualization(text);
+			// not part of these files
+			settings.mLight = gatherSettings().mLight;
+			settings.mShowBoundaries = mShowBoundaries;
+			applySettings(settings);
 		}
 		else if (text.find("\"SimulationSettings\"") != std::string::npos)
 		{
@@ -279,26 +325,44 @@ void ofApp::dragEvent(ofDragInfo info)
 //--------------------------------------------------------------
 void ofApp::update()
 {
+	if (mComManager.skeletonsReceived())
+	{
+		mSkeletonMoves = false; // real people instead of the demonstration
+		if (BodySimulation::get().skeletons().empty()) BodySimulation::get().addSkeletons(4);
+	}
+	mComManager.update();
+
 	if (!mPaused)
 	{
 		if (mSkeletonMoves) moveSkeleton();
 		BodySimulation::get().update();
+		mComManager.send();
 	}
 
-	const float textureColorScale = mShowTexture ? 1.0f : 0.0f;
-	for (const auto& segment : BodyVisualization::get().visualBodySegments()) segment->style().mTextureColorScale = textureColorScale;
-	for (const auto& wing : BodyVisualization::get().visualBodyWings()) wing->style().mTextureColorScale = textureColorScale;
-
 	BodyVisualization::get().update();
+	mRenderer.update(BodyVisualization::get());
+}
 
+//--------------------------------------------------------------
+void ofApp::applyTexture()
+{
+	BodyVisualization& visualization = BodyVisualization::get();
+	const float textureColorScale = mShowTexture ? 1.0f : 0.0f;
+	visualization.defaultSegmentStyle().mTextureColorScale = textureColorScale;
+	visualization.defaultWingStyle().mTextureColorScale = textureColorScale;
+	for (const auto& segment : visualization.visualBodySegments()) segment->style().mTextureColorScale = textureColorScale;
+	for (const auto& wing : visualization.visualBodyWings()) wing->style().mTextureColorScale = textureColorScale;
+}
+
+//--------------------------------------------------------------
+void ofApp::applyRegion()
+{
 	VisualBoundary* box = BodyVisualization::get().visualBoundary("box");
 	if (box != nullptr)
 	{
 		box->setRegionVisible(mShowRegion);
 		box->setRegionColor({ { 0.3f, 0.0f, 0.3f, 0.5f } });
 	}
-
-	mRenderer.update(BodyVisualization::get());
 }
 
 //--------------------------------------------------------------
@@ -314,7 +378,7 @@ void ofApp::draw()
 	// boundaries are drawn on top of the creatures
 	mCamera.begin();
 	mBoundaryRenderer.renderRegions(BodyVisualization::get());
-	mBoundaryRenderer.renderLines(BodyVisualization::get());
+	if (mShowBoundaries) mBoundaryRenderer.renderLines(BodyVisualization::get());
 	if (mShowSkeleton) mSkeletonRenderer.render(BodySimulation::get());
 	for (const PointAttraction* attraction : BodySimulation::get().pointAttractions())
 	{
@@ -330,7 +394,8 @@ void ofApp::draw()
 	ofDrawBitmapString("g: glow   f: focus " + std::string(focus.mEnabled ? "on" : "off") + "   up/down: focal plane at " + ofToString(focus.mDistance, 2) + "   left/right: blur " + ofToString(focus.mMaxBlur, 0), 20, 50);
 	ofDrawBitmapString("b: boundary   r: filled region   a: attraction", 20, 70);
 	ofDrawBitmapString("w: save   e: load   n: next creature   k: skeleton   j: show/hide skeleton   or drop a file on the window", 20, 90);
-	ofDrawBitmapString(mMessage, 20, 120);
+	ofDrawBitmapString(mNetworkMessage, 20, 110);
+	ofDrawBitmapString(mMessage, 20, 140);
 }
 
 //--------------------------------------------------------------
@@ -365,7 +430,11 @@ void ofApp::keyPressed(int key)
 	if (key == 's') mShowSurface = !mShowSurface;
 	else if (key == 'l') mShowLongLines = !mShowLongLines;
 	else if (key == 'c') mShowCrossLines = !mShowCrossLines;
-	else if (key == 't') mShowTexture = !mShowTexture;
+	else if (key == 't')
+	{
+		mShowTexture = !mShowTexture;
+		applyTexture();
+	}
 	else if (key == '+') mLineWidth = std::min(mLineWidth + 1.0f, 20.0f);
 	else if (key == '-') mLineWidth = std::max(mLineWidth - 1.0f, 1.0f);
 	else if (key == ' ') mPaused = !mPaused;
@@ -380,7 +449,11 @@ void ofApp::keyPressed(int key)
 	else if (key == 'n') openNextCreature();
 	else if (key == 'k') createSkeletonCreatures();
 	else if (key == 'j') mShowSkeleton = !mShowSkeleton;
-	else if (key == 'r') mShowRegion = !mShowRegion;
+	else if (key == 'r')
+	{
+		mShowRegion = !mShowRegion;
+		applyRegion();
+	}
 	else if (key == 'a') toggleAttraction();
 	else if (key == 'f') focus.mEnabled = !focus.mEnabled;
 	else if (key == OF_KEY_UP) focus.mDistance += 0.05f;

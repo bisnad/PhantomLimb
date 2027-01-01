@@ -35,6 +35,7 @@ class BodyVisualization : public Singleton<BodyVisualization>
 public:
     /// Call this after BodySimulation::update().
     void update();
+    void updateBoundaries(); ///< only adds and updates the visual boundaries
 
     /// The outline of all segments.
     const CrossSection& crossSection() const { return mCrossSection; }
@@ -67,7 +68,6 @@ protected:
 
     void updateSegments();
     void updateWings();
-    void updateBoundaries();
 
     CrossSection mCrossSection;
     VisualStyle mDefaultSegmentStyle;

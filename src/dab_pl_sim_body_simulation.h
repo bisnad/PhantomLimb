@@ -30,6 +30,7 @@ namespace dab
 namespace pl
 {
 
+class ContactListener;
 class Neuron;
 class Solver;
 
@@ -111,6 +112,10 @@ public:
     /// Boundaries that are assigned to a segment, in the order in which they were assigned.
     std::vector<Boundary*> segmentBoundaries(const std::string& pSegmentName) const;
 
+    /// Is told when creatures touch a boundary. nullptr: nobody
+    ContactListener* contactListener() const { return mContactListener; }
+    void setContactListener(ContactListener* pContactListener) { mContactListener = pContactListener; }
+
     // Skeletons belong to the simulation. They are numbered from 0.
 
     const std::vector<std::unique_ptr<Skeleton>>& skeletons() const { return mSkeletons; }
@@ -185,6 +190,7 @@ protected:
     std::vector<std::unique_ptr<Skeleton>> mSkeletons;
     NameList<Boundary> mBoundaries;
     std::vector<BoundaryAssignment> mBoundaryAssignments;
+    ContactListener* mContactListener;
     std::unordered_set<const MassPoint*> mRepelledPoints; ///< only used within updateRepulsion()
 };
 

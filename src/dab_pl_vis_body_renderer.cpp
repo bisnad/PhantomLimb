@@ -36,6 +36,7 @@ BodyRenderer::applySettings(const RenderSettings& pSettings)
     mWingLineWidth = pSettings.mWingLineWidth;
     mSegmentImages.applySettings(pSettings.mSegmentImages);
     mWingImages.applySettings(pSettings.mWingImages);
+    mLight = pSettings.mLight;
 }
 
 void
@@ -45,6 +46,7 @@ BodyRenderer::gatherSettings(RenderSettings& pSettings) const
     pSettings.mWingLineWidth = mWingLineWidth;
     pSettings.mSegmentImages = mSegmentImages.settings();
     pSettings.mWingImages = mWingImages.settings();
+    pSettings.mLight = mLight;
 }
 
 template<typename ObjectList>
@@ -134,7 +136,7 @@ BodyRenderer::render(const std::vector<DrawItem*>& pItems, const ofShader& pShad
 
     pShader.begin();
 
-    pShader.setUniform3f("lightPosition", mLight.mPosition);
+    pShader.setUniform3f("lightPosition", mLight.mPosition.x(), mLight.mPosition.y(), mLight.mPosition.z());
     pShader.setUniform1f("diffuseLightScale", mLight.mDiffuseScale);
     pShader.setUniform1f("ambientLightScale", mLight.mAmbientScale);
     pShader.setUniform1f("specularLightScale", mLight.mSpecularScale);

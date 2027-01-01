@@ -1,6 +1,7 @@
 #pragma once
 
 #include "ofMain.h"
+#include "dab_pl_com_manager.h"
 #include "dab_pl_vis_body_renderer.h"
 #include "dab_pl_vis_boundary_renderer.h"
 #include "dab_pl_vis_post_processing.h"
@@ -28,8 +29,14 @@ class ofApp : public ofBaseApp
 		void loadAll();
 		void openFile(const std::string& fileName); ///< a creature, simulation or visualization
 		void openNextCreature(); ///< in data/creatures
+		void startNetwork(); ///< receives commands and skeletons, and sends the state of creatures
+		dab::pl::RenderSettings gatherSettings() const;
+		void applySettings(const dab::pl::RenderSettings& settings);
+		void applyTexture(); ///< to all creatures, and those that are added later
+		void applyRegion();
 		void updateGlow(); ///< applies the values that can be changed with the keyboard
 
+		dab::pl::ComManager mComManager;
 		dab::pl::BodyRenderer mRenderer;
 		dab::pl::BoundaryRenderer mBoundaryRenderer;
 		dab::pl::SkeletonRenderer mSkeletonRenderer;
@@ -43,9 +50,11 @@ class ofApp : public ofBaseApp
 		bool mShowGlow = true;
 		bool mShowRegion = false;
 		bool mShowSkeleton = true;
+		bool mShowBoundaries = true;
 		bool mSkeletonMoves = false;
 		float mSkeletonTime = 0.0f;
 		float mLineWidth = 1.0f;
 		int mCreatureIndex = -1;
 		std::string mMessage;
+		std::string mNetworkMessage;
 };

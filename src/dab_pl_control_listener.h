@@ -1,0 +1,98 @@
+/** \file dab_pl_control_listener.h
+*/
+
+#pragma once
+
+#include "dab_pl_osc_signature.h"
+#include "dab_pl_vis_render_settings.h"
+
+#include <functional>
+#include <map>
+#include <string>
+#include <vector>
+
+namespace dab
+{
+
+namespace pl
+{
+
+class SimulationSender;
+class SkeletonTracker;
+
+/// Executes commands such as "/SetNeuronActivity neuron0 0.5". It understands the messages of the original
+/// software. A complete list is in docs/osc_commands.md.
+///
+/// Objects are selected by name or by index. A negative index selects all of them. A name that starts with
+/// "_reg_" is a regular expression: "_reg_creature0" selects everything with "creature0" in its name.
+///
+/// Gradual changes are not supported yet: commands with a duration only work if it is zero or negative.
+class ControlListener
+{
+public:
+    using GatherSettings = std::function<RenderSettings()>;
+    using ApplySettings = std::function<void(const RenderSettings&)>;
+
+    /// Both must exist longer than the listener.
+    ControlListener(SimulationSender& pSender, SkeletonTracker& pSkeletonTracker);
+
+    ControlListener(const ControlListener& pListener) = delete;
+    ControlListener& operator=(const ControlListener& pListener) = delete;
+
+    /// Without these functions, commands that change how everything is drawn are not available.
+    void setRenderFunctions(const GatherSettings& pGather, const ApplySettings& pApply);
+
+    /// Files are saved in the subfolder "saved" of this folder, no matter which path is in the message.
+    /// Otherwise, every computer in the network could overwrite any file. Files to load can be anywhere. If
+    /// they are not found, files with the same name in "saved", "creatures", "simulations" and
+    /// "visualizations" are used.
+    void setDataFolder(const std::string& pDataFolder) { mDataFolder = pDataFolder; }
+
+    /// Throws an OscException if the message is not a valid command, or if it can't be executed. Don't call
+    /// this while the simulation is updated.
+    void execute(const OscMessage& pMessage);
+
+    std::vector<std::string> commandNames() const; ///< without those that are not supported
+
+protected:
+    using Function = std::function<void(const OscArguments&)>;
+
+    struct Command
+    {
+        std::string mSignatureText;
+        OscSignature mSignature;
+        Function mFunction;
+    };
+
+    void add(const std::string& pAddress, const std::string& pSignature, const Function& pFunction);
+    void addSimulationCommands();
+    void addSegmentCommands();
+    void addStructureCommands();
+    void addMovementCommands();
+    void addNeuronCommands();
+    void addMotorCommands();
+    void addSensorCommands();
+    void addBoundaryCommands();
+    void addSkeletonCommands();
+    void addFileCommands();
+    void addSenderCommands();
+    void addRenderCommands();
+    void addStyleCommands();
+    void addUnsupportedCommands();
+
+    void changeSettings(const std::function<void(RenderSettings&)>& pChange);
+    std::string saveFileName(const std::string& pFileName) const;
+    std::string loadFileName(const std::string& pFileName) const;
+
+    SimulationSender& mSender;
+    SkeletonTracker& mSkeletonTracker;
+    GatherSettings mGatherSettings;
+    ApplySettings mApplySettings;
+    std::string mDataFolder;
+    std::multimap<std::string, Command> mCommands;
+    std::map<std::string, std::string> mUnsupportedCommands; ///< with the reason
+};
+
+} // namespace pl
+
+} // namespace dab
