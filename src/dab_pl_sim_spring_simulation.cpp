@@ -10,11 +10,34 @@ using namespace dab;
 using namespace dab::pl;
 
 SpringSimulation::SpringSimulation()
-: mGravity(Vectorf<3>::Zero())
+: mSpace(SimulationSpace::Spatial)
+, mGravity(Vectorf<3>::Zero())
 , mDamping(0.1f)
 , mViscosityScale(0.02f)
 , mPropulsionScale(0.02f)
 {}
+
+void
+SpringSimulation::setSpace(SimulationSpace pSpace)
+{
+    mSpace = pSpace;
+
+    for (MassPoint* point : mMassPoints) keepInSpace(point);
+    for (Spring* spring : mSprings) spring->setSpace(mSpace);
+    for (Spring* spring : mSprings) spring->update(); // now that all directions are up to date
+}
+
+void
+SpringSimulation::keepInSpace(MassPoint* pMassPoint) const
+{
+    if (mSpace != SimulationSpace::Planar) return;
+
+    pMassPoint->position().z() = 0.0f;
+    pMassPoint->backupPosition().z() = 0.0f;
+    pMassPoint->velocity().z() = 0.0f;
+    pMassPoint->backupVelocity().z() = 0.0f;
+    pMassPoint->force().z() = 0.0f;
+}
 
 void
 SpringSimulation::addSpring(Spring* pSpring)
@@ -23,6 +46,16 @@ SpringSimulation::addSpring(Spring* pSpring)
 
     addMassPoint(pSpring->massPoint1());
     addMassPoint(pSpring->massPoint2());
+
+    pSpring->setSpace(mSpace);
+    if (mSpace == SimulationSpace::Planar) pSpring->update();
+}
+
+void
+SpringSimulation::addSpring(AngledSpring* pSpring)
+{
+    addSpring(static_cast<Spring*>(pSpring));
+    mAngledSprings.push_back(pSpring);
 }
 
 void
@@ -37,6 +70,7 @@ SpringSimulation::removeSpring(Spring* pSpring)
 {
     mSprings.erase(std::remove(mSprings.begin(), mSprings.end(), pSpring), mSprings.end());
     mDirSprings.erase(std::remove(mDirSprings.begin(), mDirSprings.end(), pSpring), mDirSprings.end());
+    mAngledSprings.erase(std::remove(mAngledSprings.begin(), mAngledSprings.end(), pSpring), mAngledSprings.end());
 
     if (!checkMassPointInSpring(pSpring->massPoint1())) removeMassPoint(pSpring->massPoint1());
     if (!checkMassPointInSpring(pSpring->massPoint2())) removeMassPoint(pSpring->massPoint2());
@@ -48,6 +82,7 @@ SpringSimulation::addMassPoint(MassPoint* pMassPoint)
     if (std::find(mMassPoints.begin(), mMassPoints.end(), pMassPoint) == mMassPoints.end())
     {
         mMassPoints.push_back(pMassPoint);
+        keepInSpace(pMassPoint);
     }
 }
 
@@ -112,7 +147,7 @@ SpringSimulation::updateDir()
         const Vectorf<3> prefTipPos = hingePos + spring->worldRestDir() * spring->length();
 
         // levers
-        const Eigen::Quaternionf prefRotation = MathTools::refToDirection(spring->worldRestDir());
+        const Eigen::Quaternionf prefRotation = spring->refToDirection(spring->worldRestDir());
         const Vectorf<3> dampingForce = (hinge->velocity() - tip->velocity()) * spring->damping();
         Vectorf<3> force = Vectorf<3>::Zero();
 
@@ -137,6 +172,57 @@ SpringSimulation::updateDir()
 
         tip->addForce(force);
         hinge->addForce(-force);
+    }
+}
+
+void
+SpringSimulation::updateAngle()
+{
+    // A torque turns the spring towards its preferred direction, and the previous spring the
+    // opposite way. Each torque is made of two opposite forces at the ends of its spring.
+    const float dampingScale = 0.25f; // keeps long chains stable if the damping is strong
+    const float minLength = 1e-6f;
+
+    for (AngledSpring* spring : mAngledSprings)
+    {
+        if (spring->angleStiffness() <= 0.0f) continue;
+
+        Spring* prevSpring = spring->firstPrevSpring();
+        if (prevSpring == nullptr) continue;
+
+        const float length = spring->length();
+        const float prevLength = prevSpring->length();
+        if (length < minLength || prevLength < minLength) continue;
+
+        MassPoint* tip = spring->massPoint2();
+        MassPoint* hinge = spring->massPoint1();
+        MassPoint* root = prevSpring->massPoint1();
+        const Vectorf<3>& dir = spring->direction();
+        const Vectorf<3>& prevDir = prevSpring->direction();
+
+        // shortest turn to the preferred direction
+        Vectorf<3> axis = dir.cross(spring->worldRestDir());
+        const float sine = axis.norm();
+        const float cosine = dir.dot(spring->worldRestDir());
+        if (sine > 1e-6f) axis /= sine;
+        else axis = spring->refToDirection(dir) * Vectorf<3>::UnitZ(); // (nearly) 0 or 180 degrees: any axis will do
+        const float angle = std::atan2(sine, cosine);
+
+        // how fast the joint is turning
+        const Vectorf<3> turn = dir.cross(tip->velocity() - hinge->velocity()) / length;
+        const Vectorf<3> prevTurn = prevDir.cross(hinge->velocity() - root->velocity()) / prevLength;
+
+        // The lever arm makes the stiffness comparable to that of the other springs, whatever the
+        // lengths are. Using the shorter spring keeps very short springs stable.
+        const float arm = std::min(length, prevLength);
+        const Vectorf<3> torque = (axis * angle * spring->angleStiffness() - (turn - prevTurn) * spring->damping() * dampingScale) * arm * arm;
+
+        const Vectorf<3> tipForce = torque.cross(dir) / length;
+        const Vectorf<3> rootForce = torque.cross(prevDir) / prevLength;
+
+        tip->addForce(tipForce);
+        root->addForce(rootForce);
+        hinge->addForce(-tipForce - rootForce);
     }
 }
 
@@ -194,6 +280,8 @@ SpringSimulation::solve(const LeapFrogSolver& pSolver)
 {
     for (MassPoint* point : mMassPoints)
     {
+        keepInSpace(point);
+
         Vectorf<3>& force = point->force();
 
         for (int d = 0; d < 3; ++d)
@@ -218,6 +306,10 @@ SpringSimulation::solve(const LeapFrogSolver& pSolver)
 void
 SpringSimulation::update()
 {
-    for (MassPoint* point : mMassPoints) point->update();
+    for (MassPoint* point : mMassPoints)
+    {
+        point->update();
+        keepInSpace(point);
+    }
     for (Spring* spring : mSprings) spring->update();
 }

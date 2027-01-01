@@ -18,7 +18,7 @@ public:
     DirSpring(MassPoint* pMassPoint1, MassPoint* pMassPoint2);
     DirSpring(MassPoint* pMassPoint1, MassPoint* pMassPoint2, float pRestLength, float pStiffness, const Vectorf<3>& pRestDir, float pDirStiffness, float pDamping);
 
-    /// Preferred direction, relative to the previous spring.
+    /// Preferred direction, relative to the previous spring. Its z component is ignored in planar space.
     const Vectorf<3>& restDir() const { return mRestDir; }
     void setRestDir(const Vectorf<3>& pDir);
 

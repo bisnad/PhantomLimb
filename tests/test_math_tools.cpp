@@ -122,6 +122,24 @@ TEST_CASE("abs2rel and rel2abs are inverses")
     }
 }
 
+TEST_CASE("planar rotations always turn around the z axis, and are accurate near -X too")
+{
+    for (float y : { 0.0f, 1e-6f, -1e-6f, 1e-3f, -3e-3f, 4e-3f, 0.1f, -1.0f, 5.0f })
+    {
+        for (float x : { -1.0f, 1.0f })
+        {
+            CAPTURE(x);
+            CAPTURE(y);
+            const Vectorf<3> dir(x, y, 0.0f);
+            const Eigen::Quaternionf rotation = MathTools::refToPlanarDirection(dir);
+
+            CHECK(rotation.x() == 0.0f);
+            CHECK(rotation.y() == 0.0f);
+            CHECK(distance(rotation * MathTools::refDir(), dir.normalized()) < 1e-6f);
+        }
+    }
+}
+
 TEST_CASE("the length of the rotated direction is preserved")
 {
     const Vectorf<3> dir(0.0f, 3.0f, 4.0f);

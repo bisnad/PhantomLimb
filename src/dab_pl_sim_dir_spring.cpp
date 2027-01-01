@@ -35,10 +35,15 @@ DirSpring::update()
 {
     Spring::update();
 
-    const Spring* prevSpring = firstPrevSpring();
-    const Vectorf<3> prevDir = prevSpring != nullptr ? prevSpring->direction() : MathTools::refDir();
-    const Eigen::Quaternionf rotation = MathTools::refToDirection(prevDir);
+    const Eigen::Quaternionf rotation = refToDirection(prevDirection());
+    Vectorf<3> restDir = mRestDir;
 
-    mWorldRestDir = (rotation * mRestDir).normalized();
+    if (mSpace == SimulationSpace::Planar)
+    {
+        restDir.z() = 0.0f;
+        if (restDir.norm() < 1e-4f) restDir = MathTools::refDir(); // nothing left: go straight on
+    }
+
+    mWorldRestDir = (rotation * restDir).normalized();
     mLocalDir = rotation.conjugate() * mDirection;
 }

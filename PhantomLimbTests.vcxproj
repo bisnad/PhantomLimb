@@ -59,6 +59,8 @@
     <ClCompile Include="tests\test_mass_point.cpp" />
     <ClCompile Include="tests\test_spring.cpp" />
     <ClCompile Include="tests\test_spring_simulation.cpp" />
+    <ClCompile Include="tests\test_angled_spring.cpp" />
+    <ClCompile Include="tests\test_planar_mode.cpp" />
     <ClInclude Include="tests\doctest.h" />
     <ClInclude Include="tests\spring_test_tools.h" />
   </ItemGroup>
@@ -71,7 +73,9 @@
     <ClCompile Include="src\dab_pl_sim_spring.cpp" />
     <ClInclude Include="src\dab_pl_sim_spring.h" />
     <ClCompile Include="src\dab_pl_sim_dir_spring.cpp" />
+    <ClCompile Include="src\dab_pl_sim_angled_spring.cpp" />
     <ClInclude Include="src\dab_pl_sim_dir_spring.h" />
+    <ClInclude Include="src\dab_pl_sim_angled_spring.h" />
     <ClCompile Include="src\dab_pl_sim_leapfrog_solver.cpp" />
     <ClInclude Include="src\dab_pl_sim_leapfrog_solver.h" />
     <ClCompile Include="src\dab_pl_sim_spring_simulation.cpp" />

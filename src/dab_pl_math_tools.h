@@ -25,6 +25,9 @@ public:
     /// Roll is arbitrary, and unstable if pDirection is close to -refDir().
     static Eigen::Quaternionf refToDirection(const Vectorf<3>& pDirection);
 
+    /// The same for directions in the XY plane. Always turns around the z axis, and is stable everywhere.
+    static Eigen::Quaternionf refToPlanarDirection(const Vectorf<3>& pDirection);
+
     /// Rotate pDirection from the frame of the previous direction into world space.
     /// Roll is arbitrary, and unstable if pPrevDirection is close to -refDir().
     static Vectorf<3> rel2absDirection(const Vectorf<3>& pPrevDirection, const Vectorf<3>& pDirection);

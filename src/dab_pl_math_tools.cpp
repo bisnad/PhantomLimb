@@ -3,6 +3,8 @@
 
 #include "dab_pl_math_tools.h"
 
+#include <cmath>
+
 using namespace dab;
 using namespace dab::pl;
 
@@ -11,6 +13,12 @@ MathTools::refToDirection(const Vectorf<3>& pDirection)
 {
     // normalized() corrects the rounding error that FromTwoVectors has for nearly opposite vectors
     return Eigen::Quaternionf::FromTwoVectors(MathTools::refDir(), pDirection).normalized();
+}
+
+Eigen::Quaternionf
+MathTools::refToPlanarDirection(const Vectorf<3>& pDirection)
+{
+    return Eigen::Quaternionf(Eigen::AngleAxisf(std::atan2(pDirection.y(), pDirection.x()), Vectorf<3>::UnitZ()));
 }
 
 Vectorf<3>

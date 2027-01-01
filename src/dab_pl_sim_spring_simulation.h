@@ -12,6 +12,7 @@
 #include "dab_pl_sim_mass_point.h"
 #include "dab_pl_sim_spring.h"
 #include "dab_pl_sim_dir_spring.h"
+#include "dab_pl_sim_angled_spring.h"
 #include "dab_pl_sim_leapfrog_solver.h"
 
 #include <vector>
@@ -31,6 +32,10 @@ class SpringSimulation : public Singleton<SpringSimulation>
 public:
     SpringSimulation();
 
+    /// Switches between 3D (the default) and 2D. Changing to planar moves all points to z = 0.
+    SimulationSpace space() const { return mSpace; }
+    void setSpace(SimulationSpace pSpace);
+
     const std::vector<MassPoint*>& massPoints() const { return mMassPoints; }
     std::vector<MassPoint*>& massPoints() { return mMassPoints; }
     const std::vector<Spring*>& springs() const { return mSprings; }
@@ -38,8 +43,12 @@ public:
     const std::vector<DirSpring*>& dirSprings() const { return mDirSprings; }
     std::vector<DirSpring*>& dirSprings() { return mDirSprings; }
 
+    const std::vector<AngledSpring*>& angledSprings() const { return mAngledSprings; }
+    std::vector<AngledSpring*>& angledSprings() { return mAngledSprings; }
+
     void addSpring(Spring* pSpring);
     void addSpring(DirSpring* pSpring);
+    void addSpring(AngledSpring* pSpring);
 
     /// Removes any kind of spring, and the mass points that no other spring uses.
     void removeSpring(Spring* pSpring);
@@ -59,6 +68,7 @@ public:
     // these functions add forces to the mass points
     void updateLength();
     void updateDir();
+    void updateAngle();
     void updateGravity();
     void updateDamping();
     void updatePropulsion();
@@ -70,9 +80,15 @@ public:
 protected:
     bool checkMassPointInSpring(const MassPoint* pMassPoint) const;
 
+    /// Moves a point to the XY plane, if the space is planar.
+    void keepInSpace(MassPoint* pMassPoint) const;
+
     std::vector<MassPoint*> mMassPoints;
-    std::vector<Spring*> mSprings; ///< all springs, including the directional ones
+    std::vector<Spring*> mSprings; ///< all springs, including the directional and angled ones
     std::vector<DirSpring*> mDirSprings;
+    std::vector<AngledSpring*> mAngledSprings;
+
+    SimulationSpace mSpace;
 
     Vectorf<3> mGravity;
     float mDamping;

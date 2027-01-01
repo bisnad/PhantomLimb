@@ -27,7 +27,7 @@ class TestSimulation
 public:
     ~TestSimulation()
     {
-        for (dab::pl::DirSpring3D* spring : springs)
+        for (dab::pl::Spring3D* spring : springs)
         {
             sim.removeSpring(spring);
             delete spring;
@@ -37,9 +37,19 @@ public:
     dab::pl::DirSpring3D* add(dab::pl::MassPoint3D* pPoint1, dab::pl::MassPoint3D* pPoint2, const Vec3& pRestDir,
         float pRestLength = sLength, float pStiffness = sStiffness, float pDirStiffness = sDirStiffness, float pDamping = sDamping)
     {
-        springs.push_back(new dab::pl::DirSpring3D(pPoint1, pPoint2, pRestLength, pStiffness, pRestDir, pDirStiffness, pDamping));
-        sim.addSpring(springs.back());
-        return springs.back();
+        dab::pl::DirSpring3D* spring = new dab::pl::DirSpring3D(pPoint1, pPoint2, pRestLength, pStiffness, pRestDir, pDirStiffness, pDamping);
+        springs.push_back(spring);
+        sim.addSpring(spring);
+        return spring;
+    }
+
+    dab::pl::AngledSpring3D* addAngled(dab::pl::MassPoint3D* pPoint1, dab::pl::MassPoint3D* pPoint2, float pRestAngle1, float pRestAngle2 = 0.0f,
+        float pRestLength = sLength, float pStiffness = sStiffness, float pAngleStiffness = sDirStiffness, float pDamping = sDamping)
+    {
+        dab::pl::AngledSpring3D* spring = new dab::pl::AngledSpring3D(pPoint1, pPoint2, pRestLength, pStiffness, pRestAngle1, pRestAngle2, pAngleStiffness, pDamping);
+        springs.push_back(spring);
+        sim.addSpring(spring);
+        return spring;
     }
 
     /// One simulation step, in the same order as in BodySimulation::update().
@@ -52,6 +62,7 @@ public:
         solve();
 
         sim.updateDir();
+        sim.updateAngle();
         solve();
     }
 
@@ -64,7 +75,7 @@ public:
 
     dab::pl::SpringSimulation3D sim;
     dab::pl::LeapFrogSolver solver;
-    std::vector<dab::pl::DirSpring3D*> springs;
+    std::vector<dab::pl::Spring3D*> springs;
 };
 
 /// A straight chain of 8 springs that wants to bend, with a side branch of 2 springs. The root is fixed.

@@ -11,6 +11,12 @@ namespace dab
 namespace pl
 {
 
+enum class SimulationSpace
+{
+    Spatial, ///< 3D
+    Planar   ///< 2D: everything stays in the XY plane, at z = 0
+};
+
 /// Connects two mass points and tries to keep them at a given distance.
 /// Deleting a spring also deletes those of its mass points that no other spring uses.
 /// Remove a spring from the simulation before deleting it.
@@ -37,6 +43,13 @@ public:
     /// The first spring that ends where this spring starts, or nullptr.
     Spring* firstPrevSpring() const;
 
+    /// Set by the simulation when the spring is added to it.
+    SimulationSpace space() const { return mSpace; }
+    void setSpace(SimulationSpace pSpace);
+
+    /// Rotation that takes the reference direction to pDirection, depending on the space.
+    Eigen::Quaternionf refToDirection(const Vectorf<3>& pDirection) const;
+
     float length() const { return mLength; }
     const Vectorf<3>& direction() const { return mDirection; } ///< from mass point 1 to 2, normalised
 
@@ -51,6 +64,10 @@ public:
     virtual void update();
 
 protected:
+    /// Direction of the previous spring, or the reference direction if there is none.
+    Vectorf<3> prevDirection() const;
+
+    SimulationSpace mSpace;
     float mLength;
     float mRestLength;
     Vectorf<3> mDirection;

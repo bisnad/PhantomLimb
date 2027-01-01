@@ -30,7 +30,8 @@ Spring::Spring(MassPoint* pMassPoint1, MassPoint* pMassPoint2)
 {}
 
 Spring::Spring(MassPoint* pMassPoint1, MassPoint* pMassPoint2, float pRestLength, float pStiffness, float pDamping)
-: mLength(1.0f)
+: mSpace(SimulationSpace::Spatial)
+, mLength(1.0f)
 , mRestLength(pRestLength)
 , mDirection(Vectorf<3>::Zero())
 , mStiffness(pStiffness)
@@ -97,6 +98,29 @@ Spring::firstPrevSpring() const
 }
 
 void
+Spring::setSpace(SimulationSpace pSpace)
+{
+    if (pSpace == mSpace) return;
+
+    mSpace = pSpace;
+    update();
+}
+
+Eigen::Quaternionf
+Spring::refToDirection(const Vectorf<3>& pDirection) const
+{
+    return mSpace == SimulationSpace::Planar ? MathTools::refToPlanarDirection(pDirection) : MathTools::refToDirection(pDirection);
+}
+
+Vectorf<3>
+Spring::prevDirection() const
+{
+    const Spring* prevSpring = firstPrevSpring();
+
+    return prevSpring != nullptr ? prevSpring->mDirection : MathTools::refDir();
+}
+
+void
 Spring::update()
 {
     Vectorf<3>& position1 = mMassPoint1->position();
@@ -104,7 +128,9 @@ Spring::update()
 
     if (position1 == position2)
     {
-        for (int d = 0; d < 3; ++d)
+        const int dim = mSpace == SimulationSpace::Planar ? 2 : 3;
+
+        for (int d = 0; d < dim; ++d)
         {
             position1[d] += randomNudge();
             position2[d] += randomNudge();
