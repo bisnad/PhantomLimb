@@ -133,6 +133,30 @@
     <ClCompile Include="src\dab_pl_sim_neural_simulation.cpp">
       <Filter>src</Filter>
     </ClCompile>
+    <ClCompile Include="src\dab_pl_vis_curve_tools.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="src\dab_pl_vis_cross_section.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="src\dab_pl_vis_grid_mesh.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="src\dab_pl_vis_visual_body_segment.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="src\dab_pl_vis_visual_body_wing.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="src\dab_pl_vis_body_visualization.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="src\dab_pl_vis_image_list.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="src\dab_pl_vis_body_renderer.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
     <ClCompile Include="src\dab_pl_sim_motor_neuron.cpp">
       <Filter>src</Filter>
     </ClCompile>
@@ -1332,6 +1356,33 @@
       <Filter>src</Filter>
     </ClInclude>
     <ClInclude Include="src\dab_pl_sim_neural_simulation.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="src\dab_pl_vis_curve_tools.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="src\dab_pl_vis_cross_section.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="src\dab_pl_vis_grid_mesh.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="src\dab_pl_vis_visual_object.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="src\dab_pl_vis_visual_body_segment.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="src\dab_pl_vis_visual_body_wing.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="src\dab_pl_vis_body_visualization.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="src\dab_pl_vis_image_list.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="src\dab_pl_vis_body_renderer.h">
       <Filter>src</Filter>
     </ClInclude>
     <ClInclude Include="src\dab_pl_sim_motor_neuron.h">
