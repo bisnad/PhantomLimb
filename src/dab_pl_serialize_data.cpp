@@ -125,6 +125,7 @@ writeSegmentValues(const SegmentData& pSegment)
         { "PointMass", pSegment.mPointMass },
         { "Width", pSegment.mWidth } };
     writeSpringType(pSegment.mSpringType, "SpringType", data);
+    if (pSegment.mSpringType == SpringType::Angled) data["SpringTwistStiffness"] = pSegment.mSpringTwistStiffness;
 
     return data;
 }
@@ -163,6 +164,13 @@ writeCreatures(const CreatureData& pCreatures, json& pData)
             { "DirStiffness", spring.mDirStiffness },
             { "Damping", spring.mDamping } };
         writeSpringType(spring.mType, "Type", data);
+        if (spring.mType == SpringType::Angled)
+        {
+            data["TwistStiffness"] = spring.mTwistStiffness;
+            data["RestTwist"] = spring.mRestTwist;
+            data["Normal"] = toJson(spring.mNormal);
+            data["RollSpeed"] = spring.mRollSpeed;
+        }
         springs.push_back({ { "Spring", data } });
     }
 
@@ -391,6 +399,7 @@ readSegmentValues(const JsonReader& pData, SegmentData& pSegment)
     pSegment.mSpringLength = pData.get<float>("SpringLength");
     pSegment.mSpringLengthStiffness = pData.get<float>("SpringLengthStiffness");
     pSegment.mSpringDirStiffness = pData.get<float>("SpringDirStiffness");
+    pSegment.mSpringTwistStiffness = pData.has("SpringTwistStiffness") ? pData.get<float>("SpringTwistStiffness") : pSegment.mSpringDirStiffness;
     pSegment.mSpringDamping = pData.get<float>("SpringDamping");
     pSegment.mPointMass = pData.get<float>("PointMass");
     pSegment.mWidth = pData.get<float>("Width");
@@ -483,6 +492,15 @@ readCreatures(const JsonReader& pData)
         spring.mDirStiffness = data.get<float>("DirStiffness");
         spring.mDamping = data.get<float>("Damping");
         spring.mType = readSpringType(data, "Type");
+        spring.mTwistKnown = spring.mType == SpringType::Angled && data.has("Normal");
+        spring.mTwistStiffness = spring.mDirStiffness;
+        if (spring.mTwistKnown)
+        {
+            spring.mTwistStiffness = data.get<float>("TwistStiffness");
+            spring.mRestTwist = data.get<float>("RestTwist");
+            spring.mNormal = data.vector<3>("Normal");
+            spring.mRollSpeed = data.get<float>("RollSpeed");
+        }
         creatures.mSprings.push_back(spring);
     }
 

@@ -53,7 +53,11 @@ Creature::Creature(const std::string& pSegmentName)
         const BodySegment* nodeSegment = pNode->bodySegment();
         SegmentShape shape;
         shape.mName = nodeSegment->name();
-        for (const DirSpring* spring : nodeSegment->springs()) shape.mSprings.push_back({ spring->length(), spring->restLength(), spring->restDir() });
+        for (const DirSpring* spring : nodeSegment->springs())
+        {
+            const AngledSpring* angledSpring = dynamic_cast<const AngledSpring*>(spring);
+            shape.mSprings.push_back({ spring->length(), spring->restLength(), spring->restDir(), angledSpring != nullptr ? angledSpring->restTwist() : 0.0f, spring->frame().col(1) });
+        }
         for (size_t pI = 0; !shape.mSprings.empty() && pI <= shape.mSprings.size(); ++pI) shape.mPositions.push_back(nodeSegment->massPoint(static_cast<unsigned int>(pI))->position());
         springCount += shape.mSprings.size();
         mShapes.push_back(shape);
@@ -241,6 +245,21 @@ Creature::reset(float pAngle) const
             spring->setRestLength(shape.mSprings[dI].mRestLength);
             // the other directions are relative to the previous spring
             spring->setRestDir(spring->firstPrevSpring() == nullptr ? Vectorf<3>(rotation * restDir) : restDir);
+        }
+    }
+
+    SpringSimulation::get().update();
+
+    for (size_t sI = 0; sI < mShapes.size(); ++sI)
+    {
+        for (size_t dI = 0; dI < mShapes[sI].mSprings.size(); ++dI)
+        {
+            AngledSpring* spring = dynamic_cast<AngledSpring*>(bodySegments[sI]->springs()[dI]);
+            if (spring == nullptr) continue;
+
+            spring->setRestTwist(mShapes[sI].mSprings[dI].mRestTwist);
+            spring->setNormal(rotation * mShapes[sI].mSprings[dI].mNormal);
+            spring->setRollSpeed(0.0f);
         }
     }
 

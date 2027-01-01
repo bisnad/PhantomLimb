@@ -39,6 +39,7 @@ struct SettingsReset : public doctest::IReporter
         BodySegment::configureSpringLength(0.05f);
         BodySegment::configureSpringLengthStiffness(0.9f);
         BodySegment::configureSpringDirStiffness(0.1f);
+        BodySegment::configureSpringTwistStiffness(0.1f);
         BodySegment::configureSpringDamping(0.3f);
         BodySegment::configurePointMass(0.1f);
         BodySegment::configureWidth(0.0f);

@@ -156,7 +156,7 @@ TEST_CASE("bending can't push or turn a creature as a whole")
 
         if (!flat)
         {
-            // two mass points can't take up a torque around their own axis, so only the bending is balanced
+            // the rest makes the springs roll, see test_spring_twist.cpp
             const Vec3 bendingAxis = world.trunk->spring(0)->direction().cross(world.trunk->spring(1)->direction());
             if (bendingAxis.norm() < 0.1f) continue;
             torque = bendingAxis.normalized() * bendingAxis.normalized().dot(torque);

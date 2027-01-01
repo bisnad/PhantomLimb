@@ -59,6 +59,13 @@ struct SpringData
     float mDirStiffness = 0.0f;
     SpringType mType = SpringType::Directed;
     float mDamping = 0.0f;
+
+    // only for angled springs
+    bool mTwistKnown = false; ///< not in files from before springs could roll
+    float mTwistStiffness = 0.0f;
+    float mRestTwist = 0.0f;
+    Vectorf<3> mNormal = Vectorf<3>::UnitY();
+    float mRollSpeed = 0.0f;
 };
 
 /// A motor or sensor.
@@ -93,6 +100,7 @@ struct SegmentData
     float mPointMass = 0.0f;
     float mSpringLengthStiffness = 0.0f;
     float mSpringDirStiffness = 0.0f;
+    float mSpringTwistStiffness = 0.0f;
     float mSpringDamping = 0.0f;
     float mWidth = 0.0f;
 

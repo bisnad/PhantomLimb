@@ -104,6 +104,7 @@ protected:
     bool checkMassPointInSpring(const MassPoint* pMassPoint) const;
 
     void updateSprings();
+    void addGyroscopicForce(AngledSpring* pSpring) const;
 
     /// Moves a point to the XY plane, if the space is planar.
     void keepInSpace(MassPoint* pMassPoint) const;
@@ -113,7 +114,9 @@ protected:
     std::vector<DirSpring*> mDirSprings;
     std::vector<AngledSpring*> mAngledSprings;
 
-    std::vector<MassPoint*> mMovingPoints; ///< only used within solve()
+    // only used within solve()
+    std::vector<MassPoint*> mMovingPoints;
+    std::vector<AngledSpring*> mRollingSprings;
 
     SimulationSpace mSpace;
 

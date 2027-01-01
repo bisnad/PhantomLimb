@@ -159,6 +159,14 @@ SerializeTools::gather(const std::vector<const BodySegment*>& pSegments, bool pA
         data.mDirStiffness = spring.dirStiffness();
         data.mType = spring.type();
         data.mDamping = spring.damping();
+        if (const AngledSpring* angledSpring = dynamic_cast<const AngledSpring*>(&spring))
+        {
+            data.mTwistKnown = true;
+            data.mTwistStiffness = angledSpring->twistStiffness();
+            data.mRestTwist = angledSpring->restTwist();
+            data.mNormal = angledSpring->normal();
+            data.mRollSpeed = angledSpring->rollSpeed();
+        }
         creatures.mSprings.push_back(data);
     }
 
@@ -177,6 +185,7 @@ SerializeTools::gather(const std::vector<const BodySegment*>& pSegments, bool pA
         data.mPointMass = segment->mPointMass;
         data.mSpringLengthStiffness = segment->mSpringLengthStiffness;
         data.mSpringDirStiffness = segment->mSpringDirStiffness;
+        data.mSpringTwistStiffness = segment->mSpringTwistStiffness;
         data.mSpringDamping = segment->mSpringDamping;
         data.mWidth = segment->mWidth;
         data.mRootFixed = segment->mRootFixed;
@@ -402,6 +411,7 @@ SerializeTools::serializeSimulation() const
     data.mSegmentDefaults.mSpringLength = BodySegment::sSpringLength;
     data.mSegmentDefaults.mSpringLengthStiffness = BodySegment::sSpringLengthStiffness;
     data.mSegmentDefaults.mSpringDirStiffness = BodySegment::sSpringDirStiffness;
+    data.mSegmentDefaults.mSpringTwistStiffness = BodySegment::sSpringTwistStiffness;
     data.mSegmentDefaults.mSpringDamping = BodySegment::sSpringDamping;
     data.mSegmentDefaults.mPointMass = BodySegment::sPointMass;
     data.mSegmentDefaults.mWidth = BodySegment::sWidth;
@@ -487,7 +497,11 @@ SerializeTools::transform(CreatureData& pCreature, const Vectorf<3>& pPosition, 
         point.mVelocity = rotation * point.mVelocity;
     }
     for (SegmentData& segment : pCreature.mSegments) segment.mRootPosition = pPosition + rotation * (segment.mRootPosition - center) * pScale;
-    for (SpringData& spring : pCreature.mSprings) spring.mRestLength *= pScale;
+    for (SpringData& spring : pCreature.mSprings)
+    {
+        spring.mRestLength *= pScale;
+        spring.mNormal = rotation * spring.mNormal;
+    }
 }
 
 void
@@ -590,6 +604,26 @@ SerializeTools::create(const CreatureData& pCreatures, bool pReplaceSkeletonNeur
         springSimulation.addSpring(springs[index]);
     }
 
+    // The twist needs the frames of the previous springs, so all of them come first. If the twist is not known, the
+    // springs are at rest the way they are.
+    std::vector<std::pair<const SpringData*, AngledSpring*>> angledSprings;
+    for (const auto& spring : springs)
+    {
+        if (AngledSpring* angledSpring = dynamic_cast<AngledSpring*>(spring.second)) angledSprings.push_back({ &pCreatures.mSprings[spring.first], angledSpring });
+    }
+    for (const auto& spring : angledSprings)
+    {
+        spring.second->setNormal(spring.first->mTwistKnown ? spring.first->mNormal : Vectorf<3>(AngledSpring::referenceFrame(spring.second->direction()).col(1)));
+        spring.second->setRollSpeed(spring.first->mRollSpeed);
+        spring.second->setTwistStiffness(spring.first->mTwistStiffness);
+        spring.second->setRestTwist(spring.first->mRestTwist);
+    }
+    for (const auto& spring : angledSprings)
+    {
+        spring.second->updateRestDirection();
+        if (!spring.first->mTwistKnown) spring.second->setRestTwist(spring.second->twist());
+    }
+
     std::vector<BodySegment*> segments;
     for (const SegmentData& data : pCreatures.mSegments)
     {
@@ -603,6 +637,7 @@ SerializeTools::create(const CreatureData& pCreatures, bool pReplaceSkeletonNeur
         segment->mPointMass = data.mPointMass;
         segment->mSpringLengthStiffness = data.mSpringLengthStiffness;
         segment->mSpringDirStiffness = data.mSpringDirStiffness;
+        segment->mSpringTwistStiffness = data.mSpringTwistStiffness;
         segment->mSpringDamping = data.mSpringDamping;
         segment->mWidth = data.mWidth;
         // not fixRoot() and fixTip(), because the mass points have the right mass already
@@ -736,6 +771,7 @@ SerializeTools::deserializeSimulation(const std::string& pText)
     BodySegment::configureSpringLength(data.mSegmentDefaults.mSpringLength);
     BodySegment::configureSpringLengthStiffness(data.mSegmentDefaults.mSpringLengthStiffness);
     BodySegment::configureSpringDirStiffness(data.mSegmentDefaults.mSpringDirStiffness);
+    BodySegment::configureSpringTwistStiffness(data.mSegmentDefaults.mSpringTwistStiffness);
     BodySegment::configureSpringDamping(data.mSegmentDefaults.mSpringDamping);
     BodySegment::configurePointMass(data.mSegmentDefaults.mPointMass);
     BodySegment::configureWidth(data.mSegmentDefaults.mWidth);

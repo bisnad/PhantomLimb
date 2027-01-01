@@ -184,7 +184,7 @@ SpringSimulation::updateAngle()
 
     for (AngledSpring* spring : mAngledSprings)
     {
-        if (spring->angleStiffness() <= 0.0f) continue;
+        if (spring->angleStiffness() <= 0.0f && spring->twistStiffness() <= 0.0f) continue;
 
         Spring* prevSpring = spring->firstPrevSpring();
         if (prevSpring == nullptr) continue;
@@ -204,17 +204,26 @@ SpringSimulation::updateAngle()
         const float sine = axis.norm();
         const float cosine = dir.dot(spring->worldRestDir());
         if (sine > 1e-6f) axis /= sine;
-        else axis = spring->refToDirection(dir) * Vectorf<3>::UnitZ(); // (nearly) 0 or 180 degrees: any axis will do
+        else axis = spring->frame().col(2); // (nearly) 0 or 180 degrees: any axis will do
         const float angle = std::atan2(sine, cosine);
 
         // how fast the joint is turning
-        const Vectorf<3> turn = dir.cross(tip->velocity() - hinge->velocity()) / length;
-        const Vectorf<3> prevTurn = prevDir.cross(hinge->velocity() - root->velocity()) / prevLength;
+        const Vectorf<3> turn = dir.cross(tip->velocity() - hinge->velocity()) / length + dir * spring->rollSpeed();
+        const Vectorf<3> prevTurn = prevDir.cross(hinge->velocity() - root->velocity()) / prevLength + prevDir * prevSpring->rollSpeed();
+
+        // The twist changes if the spring rolls, but also if its direction turns around the preferred direction.
+        // That is why its torque lies in the middle between both directions. It gets larger if the joint is bent
+        // more, which is limited here (from 120 degrees on).
+        const float sum = std::max(0.0f, 1.0f + cosine);
+        const float scale = sum > 0.5f ? sum : std::max(std::sqrt(0.5f * sum), 1e-3f);
+        const Vectorf<3> twistTorque = (dir + spring->worldRestDir()) * (-spring->relTwist() * spring->twistStiffness() / scale);
 
         // The lever arm makes the stiffness comparable to that of the other springs, whatever the
-        // lengths are. Using the shorter spring keeps very short springs stable.
-        const float arm = std::min(length, prevLength);
-        const Vectorf<3> torque = (axis * angle * spring->angleStiffness() - (turn - prevTurn) * spring->damping() * dampingScale) * arm * arm;
+        // lengths are. Using the shorter spring keeps very short springs stable. The arm depends on the rest
+        // lengths, because otherwise the joint would gain energy when its springs are stretched. Only springs that
+        // are pressed together to less than half of their length get weaker.
+        const float arm = std::min({ spring->restLength(), prevSpring->restLength(), 2.0f * length, 2.0f * prevLength });
+        const Vectorf<3> torque = (axis * angle * spring->angleStiffness() + twistTorque - (turn - prevTurn) * spring->damping() * dampingScale) * arm * arm;
 
         const Vectorf<3> tipForce = torque.cross(dir) / length;
         const Vectorf<3> rootForce = torque.cross(prevDir) / prevLength;
@@ -222,6 +231,10 @@ SpringSimulation::updateAngle()
         tip->addForce(tipForce);
         root->addForce(rootForce);
         hinge->addForce(-tipForce - rootForce);
+
+        // what the mass points can't take up makes the springs roll
+        spring->addRollTorque(torque.dot(dir));
+        prevSpring->addRollTorque(-torque.dot(prevDir));
     }
 }
 
@@ -236,6 +249,9 @@ void
 SpringSimulation::updateDamping()
 {
     for (MassPoint* point : mMassPoints) point->addForce(point->velocity() * -mDamping);
+
+    // the same as for two mass points that turn around their centre
+    for (AngledSpring* spring : mAngledSprings) spring->addRollTorque(-0.5f * mDamping * spring->restLength() * spring->restLength() * spring->rollSpeed());
 }
 
 void
@@ -276,6 +292,9 @@ SpringSimulation::updatePropulsion()
 
         point1->addForce(propulsionForce - viscosityForce);
     }
+
+    // rolling doesn't propel, but the medium slows it down
+    for (AngledSpring* spring : mAngledSprings) spring->addRollTorque(-0.5f * mViscosityScale * spring->restLength() * spring->restLength() * spring->rollSpeed());
 }
 
 void
@@ -289,9 +308,18 @@ SpringSimulation::solve(const Solver& pSolver, const ForceFunction& pAddForces)
         if (point->mass() > 0.0f) mMovingPoints.push_back(point);
     }
 
+    mRollingSprings.clear();
+
+    for (AngledSpring* spring : mAngledSprings)
+    {
+        if (mSpace == SimulationSpace::Spatial && spring->rollInertia() > 0.0f) mRollingSprings.push_back(spring);
+    }
+
+    // The solver treats the roll of a spring like an additional point that moves along X.
     const int pointCount = static_cast<int>(mMovingPoints.size());
-    Solver::Vectors startPositions(3, pointCount);
-    Solver::Vectors startVelocities(3, pointCount);
+    const int rollCount = static_cast<int>(mRollingSprings.size());
+    Solver::Vectors startPositions = Solver::Vectors::Zero(3, pointCount + rollCount);
+    Solver::Vectors startVelocities = Solver::Vectors::Zero(3, pointCount + rollCount);
     Solver::Vectors externalForces(3, pointCount);
 
     for (int pI = 0; pI < pointCount; ++pI)
@@ -299,6 +327,11 @@ SpringSimulation::solve(const Solver& pSolver, const ForceFunction& pAddForces)
         startPositions.col(pI) = mMovingPoints[pI]->position();
         startVelocities.col(pI) = mMovingPoints[pI]->velocity();
         externalForces.col(pI) = mMovingPoints[pI]->force();
+    }
+    for (int rI = 0; rI < rollCount; ++rI)
+    {
+        mRollingSprings[rI]->keepFrame();
+        startVelocities(0, pointCount + rI) = mRollingSprings[rI]->rollSpeed();
     }
 
     const auto calcAccelerations = [&](const Solver::Vectors& pPositions, const Solver::Vectors& pVelocities, Solver::Vectors& pAccelerations)
@@ -317,11 +350,28 @@ SpringSimulation::solve(const Solver& pSolver, const ForceFunction& pAddForces)
             point->velocity() = pVelocities.col(pI);
             point->force() = externalForces.col(pI);
         }
+        for (int rI = 0; rI < rollCount; ++rI)
+        {
+            AngledSpring* spring = mRollingSprings[rI];
+            const float roll = pPositions(0, pointCount + rI);
+
+            moved = moved || roll != spring->roll();
+            spring->setRoll(roll);
+            spring->setRollSpeed(pVelocities(0, pointCount + rI));
+        }
+        for (AngledSpring* spring : mAngledSprings) spring->clearRollTorque();
 
         if (moved) updateSprings();
         pAddForces();
+        for (AngledSpring* spring : mRollingSprings) addGyroscopicForce(spring);
 
-        pAccelerations.resize(3, pointCount);
+        pAccelerations = Solver::Vectors::Zero(3, pointCount + rollCount);
+
+        for (int rI = 0; rI < rollCount; ++rI)
+        {
+            const float acceleration = mRollingSprings[rI]->rollTorque() / mRollingSprings[rI]->rollInertia();
+            if (!std::isnan(acceleration)) pAccelerations(0, pointCount + rI) = acceleration;
+        }
 
         for (int pI = 0; pI < pointCount; ++pI)
         {
@@ -354,9 +404,36 @@ SpringSimulation::solve(const Solver& pSolver, const ForceFunction& pAddForces)
         }
     }
 
+    for (int rI = 0; rI < rollCount; ++rI)
+    {
+        AngledSpring* spring = mRollingSprings[rI];
+        const float roll = positions(0, pointCount + rI);
+        const float speed = velocities(0, pointCount + rI);
+        const bool valid = std::isfinite(roll) && std::isfinite(speed);
+        spring->setRoll(valid ? roll : 0.0f);
+        spring->setRollSpeed(valid ? speed : startVelocities(0, pointCount + rI));
+    }
+
     for (MassPoint* point : mMassPoints) point->setForce(Vectorf<3>::Zero());
+    for (AngledSpring* spring : mAngledSprings) spring->clearRollTorque();
 
     update();
+}
+
+void
+SpringSimulation::addGyroscopicForce(AngledSpring* pSpring) const
+{
+    const float minLength = 1e-6f;
+    if (pSpring->rollSpeed() == 0.0f || pSpring->length() < minLength) return;
+
+    // turning the axis of a rolling spring needs a torque
+    const Vectorf<3>& dir = pSpring->direction();
+    const Vectorf<3> velocity = pSpring->massPoint2()->velocity() - pSpring->massPoint1()->velocity();
+    const Vectorf<3> dirChange = (velocity - dir * dir.dot(velocity)) / pSpring->length();
+    const Vectorf<3> force = dir.cross(dirChange) * (pSpring->rollInertia() * pSpring->rollSpeed() / pSpring->length());
+
+    pSpring->massPoint2()->addForce(force);
+    pSpring->massPoint1()->addForce(-force);
 }
 
 void
@@ -365,6 +442,7 @@ SpringSimulation::update()
     for (MassPoint* point : mMassPoints) keepInSpace(point);
 
     updateSprings();
+    for (AngledSpring* spring : mAngledSprings) spring->keepFrame();
 }
 
 void

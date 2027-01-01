@@ -76,6 +76,10 @@ protected:
         float mLength;
         float mRestLength;
         Vectorf<3> mRestDir;
+
+        // only for angled springs
+        float mRestTwist;
+        Vectorf<3> mNormal;
     };
 
     struct SegmentShape

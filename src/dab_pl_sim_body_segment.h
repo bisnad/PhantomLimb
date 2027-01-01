@@ -83,6 +83,7 @@ public:
     static void configureSpringLength(float pSpringLength) { sSpringLength = pSpringLength; }
     static void configureSpringLengthStiffness(float pSpringLengthStiffness) { sSpringLengthStiffness = pSpringLengthStiffness; }
     static void configureSpringDirStiffness(float pSpringDirStiffness) { sSpringDirStiffness = pSpringDirStiffness; }
+    static void configureSpringTwistStiffness(float pSpringTwistStiffness) { sSpringTwistStiffness = pSpringTwistStiffness; } ///< only for angled springs
     static void configureSpringDamping(float pSpringDamping) { sSpringDamping = pSpringDamping; }
     static void configurePointMass(float pPointMass) { sPointMass = pPointMass; }
     static void configureWidth(float pWidth) { sWidth = pWidth; }
@@ -94,6 +95,7 @@ public:
     void setSpringLength(float pSpringLength) { mSpringLength = pSpringLength; }
     void setSpringLengthStiffness(float pSpringLengthStiffness) { mSpringLengthStiffness = pSpringLengthStiffness; }
     void setSpringDirStiffness(float pSpringDirStiffness) { mSpringDirStiffness = pSpringDirStiffness; }
+    void setSpringTwistStiffness(float pSpringTwistStiffness) { mSpringTwistStiffness = pSpringTwistStiffness; }
     void setSpringDamping(float pSpringDamping) { mSpringDamping = pSpringDamping; }
     void setPointMass(float pPointMass) { mPointMass = pPointMass; }
     void setWidth(float pWidth) { mWidth = pWidth; }
@@ -107,6 +109,7 @@ public:
     void setSpringLength(int pSpringIndex, float pSpringLength);
     void setSpringLengthStiffness(int pSpringIndex, float pSpringLengthStiffness);
     void setSpringDirStiffness(int pSpringIndex, float pSpringDirStiffness);
+    void setSpringTwistStiffness(int pSpringIndex, float pSpringTwistStiffness); ///< ignores directed springs
     void setSpringDamping(int pSpringIndex, float pSpringDamping);
     void setPointMass(int pPointIndex, float pPointMass); ///< also releases fixed points
     void setWidth(int pWidthIndex, float pWidth);
@@ -146,6 +149,9 @@ public:
 protected:
     static std::string nextName();
 
+    /// Axes that the direction of a new spring is relative to, if it starts at the end of pPrevSpring.
+    Eigen::Matrix3f frameForNewSpring(const Spring& pPrevSpring) const;
+
     void addMotorNeuron(MotorNeuron* pMotor);
     void removeMotorNeuron(MotorNeuron* pMotor);
     void addSensorNeuron(SensorNeuron* pSensor);
@@ -162,6 +168,7 @@ protected:
     static float sSpringLength;
     static float sSpringLengthStiffness;
     static float sSpringDirStiffness;
+    static float sSpringTwistStiffness;
     static float sSpringDamping;
     static float sPointMass;
     static float sWidth;
@@ -174,6 +181,7 @@ protected:
     float mPointMass;
     float mSpringLengthStiffness;
     float mSpringDirStiffness;
+    float mSpringTwistStiffness;
     float mSpringDamping;
     bool mRootFixed;
     bool mTipFixed;

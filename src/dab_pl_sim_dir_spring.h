@@ -36,6 +36,9 @@ public:
 
     void updateRestDirection() override;
 
+    /// Axes of the previous spring, which restDir() and localDir() are relative to.
+    virtual Eigen::Matrix3f prevFrame() const { return refToDirection(prevDirection()); }
+
 protected:
     Vectorf<3> mRestDir;
     float mDirStiffness;

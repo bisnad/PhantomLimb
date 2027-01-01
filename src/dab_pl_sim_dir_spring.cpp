@@ -33,7 +33,7 @@ DirSpring::setRestDir(const Vectorf<3>& pDir)
 void
 DirSpring::updateRestDirection()
 {
-    const Eigen::Matrix3f rotation = refToDirection(prevDirection());
+    const Eigen::Matrix3f rotation = prevFrame();
     Vectorf<3> restDir = mRestDir;
 
     if (mSpace == SimulationSpace::Planar)

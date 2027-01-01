@@ -57,6 +57,14 @@ public:
     /// Rotation that takes the reference direction to pDirection, depending on the space.
     Eigen::Matrix3f refToDirection(const Vectorf<3>& pDirection) const;
 
+    /// Axes of the spring in world space. X is the direction. The others depend on the direction only, unless the
+    /// spring can roll around its own axis.
+    virtual Eigen::Matrix3f frame() const { return refToDirection(mDirection); }
+
+    // only for springs that can roll
+    virtual float rollSpeed() const { return 0.0f; }
+    virtual void addRollTorque(float) {}
+
     float length() const { return mLength; }
     const Vectorf<3>& direction() const { return mDirection; } ///< from mass point 1 to 2, normalised
 
@@ -72,7 +80,7 @@ public:
 
     /// The two parts of update(). The second part needs the up to date direction of the previous
     /// spring, so the simulation first calls the first part for all springs.
-    void updateDirection();
+    virtual void updateDirection();
     virtual void updateRestDirection() {}
 
 protected:
