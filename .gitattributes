@@ -1,0 +1,5 @@
+# same content on Windows and macOS
+* text=auto
+*.sln     text eol=crlf
+*.vcxproj text eol=crlf
+*.filters text eol=crlf

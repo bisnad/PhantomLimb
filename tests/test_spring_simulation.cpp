@@ -1,0 +1,208 @@
+/** \file test_spring_simulation.cpp
+*/
+
+#include "doctest.h"
+#include "spring_test_tools.h"
+
+#include <cmath>
+#include <limits>
+
+using namespace dab::pl;
+using namespace spring_test;
+
+TEST_SUITE("LeapFrogSolver")
+{
+
+TEST_CASE("one step: the new velocity is used for the new position")
+{
+    LeapFrogSolver solver;
+    solver.setTimeStep(0.5f);
+    Vec3 position, velocity;
+    solver.solve(Vec3(1, 0, 0), Vec3(0, 2, 0), Vec3(0, 0, 4), position, velocity);
+
+    CHECK((velocity - Vec3(0, 2, 2)).norm() < 1e-6f);
+    CHECK((position - Vec3(1, 1, 1)).norm() < 1e-6f);
+}
+
+}
+
+TEST_SUITE("SpringSimulation")
+{
+
+TEST_CASE("adding and removing springs keeps track of the mass points")
+{
+    MassPoint3D* a = new MassPoint3D(1.0f, Vec3(0, 0, 0));
+    MassPoint3D* b = new MassPoint3D(1.0f, Vec3(1, 0, 0));
+    MassPoint3D* c = new MassPoint3D(1.0f, Vec3(2, 0, 0));
+    DirSpring3D* first = new DirSpring3D(a, b);
+    DirSpring3D* second = new DirSpring3D(b, c);
+    SpringSimulation3D sim;
+    sim.addSpring(first);
+    sim.addSpring(second);
+
+    CHECK(sim.springs().size() == 2);
+    CHECK(sim.dirSprings().size() == 2);
+    CHECK(sim.massPoints().size() == 3); // b is shared
+
+    sim.removeSpring(first);
+    delete first; // also deletes a, but not b
+    CHECK(sim.springs().size() == 1);
+    REQUIRE(sim.massPoints().size() == 2);
+    CHECK(sim.massPoints()[0] == b);
+    CHECK(sim.massPoints()[1] == c);
+
+    sim.removeSpring(second);
+    delete second;
+    CHECK(sim.springs().empty());
+    CHECK(sim.dirSprings().empty());
+    CHECK(sim.massPoints().empty());
+}
+
+TEST_CASE("a directional spring can be removed through a pointer to its base class")
+{
+    DirSpring3D* spring = new DirSpring3D(new MassPoint3D(1.0f, Vec3(0, 0, 0)), new MassPoint3D(1.0f, Vec3(1, 0, 0)));
+    SpringSimulation3D sim;
+    sim.addSpring(spring);
+
+    Spring3D* base = spring;
+    sim.removeSpring(base);
+    CHECK(sim.springs().empty());
+    CHECK(sim.dirSprings().empty());
+    delete base;
+}
+
+TEST_CASE("a stretched spring pulls its points together with equal and opposite forces")
+{
+    TestSimulation t;
+    DirSpring3D* spring = t.add(new MassPoint3D(1.0f, Vec3(0, 0, 0)), new MassPoint3D(1.0f, Vec3(0, 3, 0)), Vec3(1, 0, 0), 1.0f, 0.5f);
+    t.sim.updateLength();
+
+    CHECK((spring->massPoint1()->force() - Vec3(0, 1, 0)).norm() < 1e-6f); // 0.5 * (3 - 1)
+    CHECK((spring->massPoint2()->force() - Vec3(0, -1, 0)).norm() < 1e-6f);
+}
+
+TEST_CASE("a spring at rest stays at rest")
+{
+    TestSimulation t;
+    MassPoint3D* middle = new MassPoint3D(sMass, Vec3(sLength, 0, 0));
+    t.add(new MassPoint3D(sMass, Vec3(0, 0, 0)), middle, Vec3(1, 0, 0));
+    DirSpring3D* last = t.add(middle, new MassPoint3D(sMass, Vec3(2.0f * sLength, 0, 0)), Vec3(1, 0, 0));
+    for (int i = 0; i < 1000; ++i) t.step();
+
+    CHECK((last->massPoint2()->position() - Vec3(2.0f * sLength, 0, 0)).norm() < 1e-4f);
+}
+
+TEST_CASE("a stretched spring settles at its rest length")
+{
+    TestSimulation t;
+    DirSpring3D* spring = t.add(new MassPoint3D(sMass, Vec3(0, 0, 0)), new MassPoint3D(sMass, Vec3(0, 2.0f * sLength, 0)), Vec3(1, 0, 0));
+    for (int i = 0; i < 2000; ++i) t.step();
+
+    CHECK(spring->length() == doctest::Approx(sLength).epsilon(0.01));
+}
+
+TEST_CASE("a bent pair of springs turns towards its rest direction")
+{
+    TestSimulation t;
+    MassPoint3D* middle = new MassPoint3D(sMass, Vec3(sLength, 0, 0));
+    t.add(new MassPoint3D(0.0f, Vec3(0, 0, 0)), middle, Vec3(1, 0, 0));
+    DirSpring3D* spring = t.add(middle, new MassPoint3D(sMass, Vec3(sLength, sLength, 0)), Vec3(1, 0, 0));
+    CHECK(spring->localDir().dot(spring->restDir()) < 0.01f);
+
+    for (int i = 0; i < 2000; ++i) t.step();
+    CHECK(spring->localDir().dot(spring->restDir()) > 0.99f);
+}
+
+TEST_CASE("mass points with zero mass do not move")
+{
+    TestSimulation t;
+    t.sim.setGravity(Vec3(0, -0.01f, 0));
+    DirSpring3D* spring = t.add(new MassPoint3D(0.0f, Vec3(1, 2, 3)), new MassPoint3D(sMass, Vec3(1.1f, 2, 3)), Vec3(1, 0, 0));
+    for (int i = 0; i < 100; ++i) t.step();
+
+    CHECK(spring->massPoint1()->position() == Vec3(1, 2, 3));
+    CHECK(spring->massPoint1()->velocity() == Vec3::Zero());
+    CHECK(spring->massPoint2()->position().y() < 2.0f);
+}
+
+TEST_CASE("an invalid force does not spoil the position")
+{
+    TestSimulation t;
+    DirSpring3D* spring = t.add(new MassPoint3D(1.0f, Vec3(0, 0, 0)), new MassPoint3D(1.0f, Vec3(1, 0, 0)), Vec3(1, 0, 0));
+    spring->massPoint2()->addForce(Vec3(std::numeric_limits<float>::quiet_NaN(), 0, 0));
+    t.solve();
+
+    CHECK(spring->massPoint2()->position() == Vec3(1, 0, 0));
+}
+
+TEST_CASE("propulsion pushes a sideways moving spring along its own direction")
+{
+    TestSimulation t;
+    DirSpring3D* spring = t.add(new MassPoint3D(1.0f, Vec3(0, 0, 0)), new MassPoint3D(1.0f, Vec3(1, 0, 0)), Vec3(1, 0, 0));
+    spring->massPoint1()->setVelocity(Vec3(0, 1, 0));
+    t.sim.setPropulsionScale(0.5f);
+    t.sim.setViscosityScale(0.0f);
+    t.sim.updatePropulsion();
+
+    CHECK((spring->massPoint1()->force() - Vec3(-0.5f, 0, 0)).norm() < 1e-5f);
+}
+
+// The following two behaviours are unusual, but the original software has them
+// and its creatures were tuned with them.
+
+TEST_CASE("original behaviour: gravity is a force and does not depend on the mass")
+{
+    TestSimulation t;
+    t.sim.setGravity(Vec3(0, -1, 0));
+    DirSpring3D* spring = t.add(new MassPoint3D(1.0f, Vec3(0, 0, 0)), new MassPoint3D(5.0f, Vec3(1, 0, 0)), Vec3(1, 0, 0));
+    t.sim.updateGravity();
+
+    CHECK(spring->massPoint1()->force() == Vec3(0, -1, 0));
+    CHECK(spring->massPoint2()->force() == Vec3(0, -1, 0));
+}
+
+TEST_CASE("original behaviour: propulsion does not depend on the spring length")
+{
+    Vec3 forces[2];
+    const float lengths[2] = { 1.0f, 10.0f };
+
+    for (int i = 0; i < 2; ++i)
+    {
+        TestSimulation t;
+        DirSpring3D* spring = t.add(new MassPoint3D(1.0f, Vec3(0, 0, 0)), new MassPoint3D(1.0f, Vec3(lengths[i], 0, 0)), Vec3(1, 0, 0));
+        spring->massPoint1()->setVelocity(Vec3(0, 1, 0));
+        t.sim.updatePropulsion();
+        forces[i] = spring->massPoint1()->force();
+    }
+
+    CHECK(forces[0].norm() > 0.0f);
+    CHECK((forces[0] - forces[1]).norm() < 1e-6f);
+}
+
+// Recorded with the code as ported from the original software, before it was refactored.
+// If this fails, the simulation behaves differently than before.
+TEST_CASE("reference run: a creature moves as recorded")
+{
+    struct Record { int step; Vec3 tip; Vec3 branchTip; };
+    const Record records[] =
+    {
+        { 20, Vec3(0.2155745f, 0.0747269f, -0.0323053f), Vec3(0.1147247f, 0.0041920f, 0.0473577f) },
+        { 100, Vec3(0.1287427f, -0.0181190f, 0.0025036f), Vec3(0.0627670f, -0.0840315f, 0.0447830f) },
+        { 200, Vec3(-0.0271768f, -0.2460796f, -0.0012064f), Vec3(-0.0431510f, -0.1649105f, 0.0559260f) },
+        { 2000, Vec3(0.1390870f, -0.2955789f, 0.1822472f), Vec3(0.0464858f, -0.2097232f, 0.1429289f) },
+    };
+
+    ReferenceCreature creature;
+    int step = 0;
+
+    for (const Record& record : records)
+    {
+        for (; step < record.step; ++step) creature.step();
+
+        CAPTURE(step);
+        CHECK((creature.tip->position() - record.tip).norm() < 1e-4f);
+        CHECK((creature.branchTip->position() - record.branchTip).norm() < 1e-4f);
+    }
+}
+
+}

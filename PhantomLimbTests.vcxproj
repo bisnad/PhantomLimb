@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{2B60D730-4BB2-4474-AC64-DEFDEAFE3C1E}</ProjectGuid>
+    <Keyword>Win32Proj</Keyword>
+    <RootNamespace>PhantomLimbTests</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <CharacterSet>Unicode</CharacterSet>
+    <PlatformToolset>v143</PlatformToolset>
+    <UseDebugLibraries Condition="'$(Configuration)'=='Debug'">true</UseDebugLibraries>
+    <UseDebugLibraries Condition="'$(Configuration)'=='Release'">false</UseDebugLibraries>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <PropertyGroup Label="UserMacros">
+    <OfAddonsDir>$(ProjectDir)..\..\..\..\Programming\of_v0.11.2\addons</OfAddonsDir>
+  </PropertyGroup>
+  <PropertyGroup>
+    <OutDir>$(ProjectDir)bin\tests\$(Platform)\$(Configuration)\</OutDir>
+    <IntDir>$(ProjectDir)obj\tests\$(Platform)\$(Configuration)\</IntDir>
+  </PropertyGroup>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <LanguageStandard>stdcpp14</LanguageStandard>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <AdditionalIncludeDirectories>$(ProjectDir)src;$(ProjectDir)tests;$(OfAddonsDir)\ofxDabBase\src;$(OfAddonsDir)\ofxDabMath\libs\eigen3\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <Link>
+      <SubSystem>Console</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+  </ItemDefinitionGroup>
+  <!-- tests -->
+  <ItemGroup>
+    <ClCompile Include="tests\test_main.cpp" />
+    <ClCompile Include="tests\test_math_tools.cpp" />
+    <ClCompile Include="tests\test_mass_point.cpp" />
+    <ClCompile Include="tests\test_spring.cpp" />
+    <ClCompile Include="tests\test_spring_simulation.cpp" />
+    <ClInclude Include="tests\doctest.h" />
+    <ClInclude Include="tests\spring_test_tools.h" />
+  </ItemGroup>
+  <!-- sources under test -->
+  <ItemGroup>
+    <ClCompile Include="src\dab_pl_math_tools.cpp" />
+    <ClInclude Include="src\dab_pl_math_tools.h" />
+    <ClCompile Include="src\dab_pl_sim_mass_point.cpp" />
+    <ClInclude Include="src\dab_pl_sim_mass_point.h" />
+    <ClCompile Include="src\dab_pl_sim_spring.cpp" />
+    <ClInclude Include="src\dab_pl_sim_spring.h" />
+    <ClCompile Include="src\dab_pl_sim_dir_spring.cpp" />
+    <ClInclude Include="src\dab_pl_sim_dir_spring.h" />
+    <ClCompile Include="src\dab_pl_sim_leapfrog_solver.cpp" />
+    <ClInclude Include="src\dab_pl_sim_leapfrog_solver.h" />
+    <ClCompile Include="src\dab_pl_sim_spring_simulation.cpp" />
+    <ClInclude Include="src\dab_pl_sim_spring_simulation.h" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>

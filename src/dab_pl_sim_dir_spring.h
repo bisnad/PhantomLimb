@@ -1,0 +1,47 @@
+/** \file dab_pl_sim_dir_spring.h
+*/
+
+#pragma once
+
+#include "dab_pl_sim_spring.h"
+
+namespace dab
+{
+
+namespace pl
+{
+
+/// A spring that also tries to keep a direction relative to the previous spring.
+class DirSpring : public Spring
+{
+public:
+    DirSpring(MassPoint* pMassPoint1, MassPoint* pMassPoint2);
+    DirSpring(MassPoint* pMassPoint1, MassPoint* pMassPoint2, float pRestLength, float pStiffness, const Vectorf<3>& pRestDir, float pDirStiffness, float pDamping);
+
+    /// Preferred direction, relative to the previous spring.
+    const Vectorf<3>& restDir() const { return mRestDir; }
+    void setRestDir(const Vectorf<3>& pDir);
+
+    /// Preferred direction in world space.
+    const Vectorf<3>& worldRestDir() const { return mWorldRestDir; }
+
+    /// Current direction, relative to the previous spring.
+    const Vectorf<3>& localDir() const { return mLocalDir; }
+
+    float dirStiffness() const { return mDirStiffness; }
+    void setDirStiffness(float pDirStiffness) { mDirStiffness = pDirStiffness; }
+
+    void update() override;
+
+protected:
+    Vectorf<3> mRestDir;
+    float mDirStiffness;
+    Vectorf<3> mWorldRestDir;
+    Vectorf<3> mLocalDir;
+};
+
+using DirSpring3D = DirSpring;
+
+} // namespace pl
+
+} // namespace dab

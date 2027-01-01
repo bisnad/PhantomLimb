@@ -1,0 +1,13 @@
+# Visual Studio
+.vs/
+*.user
+
+# build output
+/obj/
+/bin/*
+# files the app loads at run time
+!/bin/data/
+
+# macOS
+.DS_Store
+xcuserdata/

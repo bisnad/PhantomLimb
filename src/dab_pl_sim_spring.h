@@ -1,0 +1,71 @@
+/** \file dab_pl_sim_spring.h
+*/
+
+#pragma once
+
+#include "dab_pl_sim_mass_point.h"
+
+namespace dab
+{
+
+namespace pl
+{
+
+/// Connects two mass points and tries to keep them at a given distance.
+/// Deleting a spring also deletes those of its mass points that no other spring uses.
+/// Remove a spring from the simulation before deleting it.
+class Spring
+{
+public:
+    Spring(MassPoint* pMassPoint1, MassPoint* pMassPoint2);
+    Spring(MassPoint* pMassPoint1, MassPoint* pMassPoint2, float pRestLength, float pStiffness, float pDamping);
+    virtual ~Spring();
+
+    // a copy would share and delete the same mass points
+    Spring(const Spring& pSpring) = delete;
+    Spring& operator=(const Spring& pSpring) = delete;
+
+    const MassPoint* massPoint1() const { return mMassPoint1; }
+    const MassPoint* massPoint2() const { return mMassPoint2; }
+    MassPoint* massPoint1() { return mMassPoint1; }
+    MassPoint* massPoint2() { return mMassPoint2; }
+
+    void setMassPoint1(MassPoint* pMassPoint1);
+    void setMassPoint2(MassPoint* pMassPoint2);
+    void setMassPoints(MassPoint* pMassPoint1, MassPoint* pMassPoint2);
+
+    /// The first spring that ends where this spring starts, or nullptr.
+    Spring* firstPrevSpring() const;
+
+    float length() const { return mLength; }
+    const Vectorf<3>& direction() const { return mDirection; } ///< from mass point 1 to 2, normalised
+
+    float restLength() const { return mRestLength; }
+    void setRestLength(float pRestLength) { mRestLength = pRestLength; }
+    float stiffness() const { return mStiffness; }
+    void setStiffness(float pStiffness) { mStiffness = pStiffness; }
+    float damping() const { return mDamping; }
+    void setDamping(float pDamping) { mDamping = pDamping; }
+
+    /// Updates length and direction from the positions of the mass points.
+    virtual void update();
+
+protected:
+    float mLength;
+    float mRestLength;
+    Vectorf<3> mDirection;
+    float mStiffness;
+    float mDamping;
+    MassPoint* mMassPoint1;
+    MassPoint* mMassPoint2;
+
+private:
+    void connect(MassPoint* pMassPoint);
+    void disconnect(MassPoint* pMassPoint);
+};
+
+using Spring3D = Spring;
+
+} // namespace pl
+
+} // namespace dab
