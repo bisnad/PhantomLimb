@@ -473,7 +473,7 @@ TEST_SUITE("ControlListener")
         CHECK(n1->refractoryPeriod() == 5);
         CHECK(error("/SetNeuronRefractoryPeriod n1 -1") != "");
 
-        run("/ConnectNeurons _reg_n[1-2] n2 -0.17 3");
+        run("/ConnectNeurons _reg_^n[1-2]$ n2 -0.17 3");
         const Neuron* n2 = neurons.neuron("n2");
         CHECK(n2->inputConnectionCount() == 2);
         CHECK(connection(n1, n2)->scale() == -0.17f);
@@ -483,10 +483,10 @@ TEST_SUITE("ControlListener")
         CHECK(connection(n1, n2)->scale() == 0.5f);
         CHECK(connection(n1, n2)->delay() == 7);
         CHECK(connection(n2, n2)->delay() == 3);
-        run("/DisconnectNeurons n1 _reg_n");
+        run("/DisconnectNeurons n1 _reg_^n");
         CHECK(n2->inputConnectionCount() == 1);
 
-        run("/RemoveNeuron _reg_n[1-2]");
+        run("/RemoveNeuron _reg_^n[1-2]$");
         CHECK(neurons.neuron("n1") == nullptr);
         CHECK(neurons.neuron("n2") == nullptr);
     }

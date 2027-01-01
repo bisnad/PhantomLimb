@@ -178,9 +178,11 @@ TEST_CASE("original behaviour: collisions stop a falling creature, but not its v
     for (const Vec3& position : world.positions())
     {
         // Positions are corrected once per step, so at the end of a step, points are outside by the distance
-        // they move in one time step: 0.05 * gravity / damping
-        CHECK((position.y() > -0.026f) == assigned);
-        CHECK((position.z() < 1.02f) == assigned);
+        // they move in one time step, 0.05 * gravity / damping = 0.025, and a bit more because of the springs.
+        // This depends on the random numbers that separate points at the same position. Without a collision,
+        // the points are several units away.
+        CHECK((position.y() > -0.05f) == assigned);
+        CHECK((position.z() < 1.05f) == assigned);
     }
 }
 
