@@ -293,9 +293,9 @@ BodySimulation::skeleton(unsigned int pSkeletonIndex) const
 }
 
 void
-BodySimulation::addSkeletons(int pSkeletonCount)
+BodySimulation::addSkeletons(int pSkeletonCount, const std::shared_ptr<const SkeletonFormat>& pFormat)
 {
-    for (int sI = 0; sI < pSkeletonCount; ++sI) mSkeletons.emplace_back(new Skeleton(static_cast<int>(mSkeletons.size())));
+    for (int sI = 0; sI < pSkeletonCount; ++sI) mSkeletons.emplace_back(new Skeleton(static_cast<int>(mSkeletons.size()), pFormat));
 }
 
 void

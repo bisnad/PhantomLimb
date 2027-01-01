@@ -957,15 +957,23 @@ ControlListener::addSkeletonCommands()
     add("/SetSkeletonTrackerPositionScale", "i f3", [tracker](const OscArguments& a) { tracker(a).mPositionScale = a.vector<3>(1); });
     add("/SetSkeletonXYFlipped", "i i", [tracker](const OscArguments& a) { tracker(a).mXYFlipped = a.flag(1); });
 
-    const auto joint = [](const std::string& pName)
+    add("/SetSkeletonFormat", "i s", [this, tracker](const OscArguments& a) // tracker, file or name
     {
-        SkeletonJoint result = SkeletonJoint::Torso;
-        if (!Skeleton::findJoint(pName, result)) throw OscException("there is no joint '" + pName + "'");
-        return result;
+        tracker(a);
+        mSkeletonTracker.setFormat(a.integer(0), a.text(1) == SkeletonFormat::standard()->name() ? SkeletonFormat::standard() : SkeletonFormat::load(formatFileName(a.text(1))));
+    });
+
+    // the skeleton can be added later, or get the format of its tracker when it moves
+    const auto joint = [this](const OscArguments& a, size_t pIndex)
+    {
+        const std::string& name = a.text(pIndex);
+        const Skeleton* skeleton = BodySimulation::get().skeleton(a.integer(3));
+        if (!mSkeletonTracker.hasJoint(name) && (skeleton == nullptr || skeleton->format()->findJoint(name) < 0)) throw OscException("there is no joint '" + name + "'");
+        return name;
     };
     const auto addPoint = [joint](const OscArguments& a) // name, segment, mass point, skeleton, joint
     {
-        const SkeletonJoint target = joint(a.text(4));
+        const std::string target = joint(a, 4);
         requirePoint(*byName(BodySimulation::get().bodySegments(), a.text(1), "body segment"), a.integer(2));
         requireRange(a.integer(3), 0, 99, "the skeleton");
 
@@ -974,8 +982,8 @@ ControlListener::addSkeletonCommands()
     };
     const auto addSpring = [joint](const OscArguments& a) // name, segment, spring, skeleton, joint 1, joint 2, offset, mirrored
     {
-        const SkeletonJoint joint1 = joint(a.text(4));
-        const SkeletonJoint joint2 = joint(a.text(5));
+        const std::string joint1 = joint(a, 4);
+        const std::string joint2 = joint(a, 5);
         const BodySegment* segment = byName(BodySimulation::get().bodySegments(), a.text(1), "body segment");
         requirePoint(*segment, a.integer(2));
         requirePoint(*segment, a.integer(2) + 1);
@@ -1019,6 +1027,22 @@ ControlListener::loadFileName(const std::string& pFileName) const
     }
 
     throw OscException("the file " + pFileName + " was not found");
+}
+
+std::string
+ControlListener::formatFileName(const std::string& pName) const
+{
+    // during development, the formats are in the folder of the project and the data is in bin/data
+    for (const std::string& folder : { mDataFolder + "/skeletons/", mDataFolder + "/../../configs/skeleton/", std::string() })
+    {
+        for (const char* ending : { "", ".json", "_config.json" })
+        {
+            const std::string fileName = folder + pName + ending;
+            if (std::ifstream(fileName).good()) return fileName;
+        }
+    }
+
+    throw OscException("the skeleton format " + pName + " was not found");
 }
 
 void

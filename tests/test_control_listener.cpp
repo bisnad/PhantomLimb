@@ -664,6 +664,9 @@ TEST_SUITE("ControlListener")
         CHECK(tracker.settings(0)->mXYFlipped);
         CHECK(error("/SetSkeletonTrackerActive 5 1") != "");
 
+        CHECK(error("/SetSkeletonFormat 5 standard") != "");
+        CHECK(error("/SetSkeletonFormat 0 NoSuchFormat") == "/SetSkeletonFormat: the skeleton format NoSuchFormat was not found");
+
         run("/AddSkeletonAttachment point worm0 [ 2 ] [ 0 ] Head");
         run("/AddSkeletonAttachment spring worm1 [ 0 ] [ 0 ] RightElbow RightHand 0.5 1");
         const SkeletonAttachment* point = body.skeletonAttachment("point");

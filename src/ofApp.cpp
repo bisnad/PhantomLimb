@@ -269,6 +269,7 @@ void ofApp::openFile(const std::string& fileName)
 	try
 	{
 		const std::string text = ofBufferFromFile(fileName).getText();
+		std::string note;
 
 		if (text.find("\"GLPanelSettings\"") != std::string::npos)
 		{
@@ -294,6 +295,14 @@ void ofApp::openFile(const std::string& fileName)
 			BodySimulation::get().removeBoundaries();
 			tools.deserializeSimulation(text);
 		}
+		else if (text.find("\"jointNames\"") != std::string::npos)
+		{
+			// for the next tracking data. Simulations can also contain formats, so they are recognised before.
+			const auto format = SkeletonFormat::load(fileName);
+			mComManager.skeletonTracker().setFormat(0, format);
+			for (const std::string& warning : format->warnings()) ofLogWarning("ofApp") << ofFilePath::getFileName(fileName) << ": " << warning;
+			if (!format->warnings().empty()) note = ". Warning: " + format->warnings().front();
+		}
 		else
 		{
 			const CreatureData creature = SerializeFormat::readCreature(text);
@@ -309,7 +318,7 @@ void ofApp::openFile(const std::string& fileName)
 			mCamera.setPosition(0.0f, 0.0f, std::max(0.05f, box.isEmpty() ? 0.0f : box.diagonal().norm()) * 1.2f);
 			mCamera.lookAt(glm::vec3(0.0f, 0.0f, 0.0f));
 		}
-		mMessage = "loaded " + ofFilePath::getFileName(fileName);
+		mMessage = "loaded " + ofFilePath::getFileName(fileName) + note;
 	}
 	catch (const std::runtime_error& exception) // of the serialization or the evolution
 	{
@@ -453,7 +462,7 @@ void ofApp::update()
 	if (mComManager.skeletonsReceived())
 	{
 		mSkeletonMoves = false; // real people instead of the demonstration
-		if (BodySimulation::get().skeletons().empty()) BodySimulation::get().addSkeletons(4);
+		if (BodySimulation::get().skeletons().empty()) BodySimulation::get().addSkeletons(4, mComManager.skeletonTracker().settings(0)->mFormat);
 	}
 	mComManager.update();
 

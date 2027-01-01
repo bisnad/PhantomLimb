@@ -25,6 +25,35 @@ SkeletonTracker::settings(int pTrackerId)
 }
 
 bool
+SkeletonTracker::setFormat(int pTrackerId, const std::shared_ptr<const SkeletonFormat>& pFormat)
+{
+    SkeletonTrackerSettings* trackerSettings = settings(pTrackerId);
+    if (trackerSettings == nullptr) return false;
+    trackerSettings->mFormat = pFormat;
+
+    // the skeletons of this tracker end where those of the next one start
+    const int start = trackerSettings->mSkeletonIdOffset;
+    for (const auto& skeleton : BodySimulation::get().skeletons())
+    {
+        bool ofOtherTracker = skeleton->id() < start;
+        for (const auto& other : mSettings) ofOtherTracker = ofOtherTracker || (other.second.mSkeletonIdOffset > start && other.second.mSkeletonIdOffset <= skeleton->id());
+        if (!ofOtherTracker) skeleton->setFormat(pFormat);
+    }
+
+    return true;
+}
+
+bool
+SkeletonTracker::hasJoint(const std::string& pName) const
+{
+    for (const auto& settings : mSettings)
+    {
+        if (settings.second.mFormat->findJoint(pName) >= 0) return true;
+    }
+    return false;
+}
+
+bool
 SkeletonTracker::receive(const std::string& pAddress, bool pValid, const std::vector<float>& pCoordinates)
 {
     static const std::regex pattern("/tracker([0-9]{1,6})/skeleton([0-9]{1,6})");
@@ -40,7 +69,7 @@ SkeletonTracker::receive(int pTrackerId, int pSkeletonId, bool pValid, const std
     const SkeletonTrackerSettings* trackerSettings = settings(pTrackerId);
     if (trackerSettings == nullptr) return false;
 
-    SkeletonTrackData data;
+    SkeletonTrackData data(trackerSettings->mFormat);
     data.mSkeletonId = trackerSettings->mSkeletonIdOffset + pSkeletonId;
     data.mValid = pValid && trackerSettings->mActive;
 

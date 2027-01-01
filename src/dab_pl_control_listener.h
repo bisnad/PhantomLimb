@@ -83,6 +83,7 @@ protected:
     void changeSettings(const std::function<void(RenderSettings&)>& pChange);
     std::string saveFileName(const std::string& pFileName) const;
     std::string loadFileName(const std::string& pFileName) const;
+    std::string formatFileName(const std::string& pName) const; ///< of a skeleton format, such as "XSensLive"
 
     SimulationSender& mSender;
     SkeletonTracker& mSkeletonTracker;

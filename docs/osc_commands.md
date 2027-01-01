@@ -107,10 +107,12 @@ Errors are shown in the window of the app, and in its console.
 
 ## Skeletons
 
-Port 7600 expects `/tracker0/skeleton0`, i visible, and x, y, z of 15 joints.
+Port 7600 expects `/tracker0/skeleton0`, i visible, and x, y, z of each joint. Number and order of the joints depend on
+the format of the tracker. See [skeleton_formats.md](skeleton_formats.md).
 
 | Command | Values |
 |---|---|
+| /SetSkeletonFormat | i tracker, s format: `standard`, `Mediapipe`, `XSensLive`, or another file |
 | /SetSkeletonTrackerActive | i tracker, i 0 or 1 |
 | /SetSkeletonTrackerPositionOffset, /SetSkeletonTrackerPositionScale | i tracker, f3 |
 | /SetSkeletonXYFlipped | i tracker, i 0 or 1 |

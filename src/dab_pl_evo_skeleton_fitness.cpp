@@ -80,14 +80,8 @@ SkeletonSpreadFitness::measure(const Creature& pCreature) const
     const Skeleton* skeleton = BodySimulation::get().skeleton(mSkeletonId);
     if (skeleton == nullptr) return -1.0f;
 
-    static const SkeletonJoint bones[][2] = {
-        { SkeletonJoint::LeftShoulder, SkeletonJoint::LeftElbow }, { SkeletonJoint::RightShoulder, SkeletonJoint::RightElbow },
-        { SkeletonJoint::LeftElbow, SkeletonJoint::LeftHand }, { SkeletonJoint::RightElbow, SkeletonJoint::RightHand },
-        { SkeletonJoint::LeftHip, SkeletonJoint::LeftKnee }, { SkeletonJoint::RightHip, SkeletonJoint::RightKnee },
-        { SkeletonJoint::LeftKnee, SkeletonJoint::LeftFoot }, { SkeletonJoint::RightKnee, SkeletonJoint::RightFoot } };
-
     std::vector<Vectorf<3>> skeletonDirections, creatureDirections;
-    for (const auto& bone : bones) skeletonDirections.push_back((skeleton->jointPosition(bone[1]) - skeleton->jointPosition(bone[0])).normalized());
+    for (const SkeletonFormat::Line& limb : skeleton->format()->limbs()) skeletonDirections.push_back((skeleton->jointPosition(limb[1]) - skeleton->jointPosition(limb[0])).normalized());
     for (const DirSpring* spring : pCreature.springs()) creatureDirections.push_back(spring->direction());
 
     return -std::abs(alignment(creatureDirections) - alignment(skeletonDirections));

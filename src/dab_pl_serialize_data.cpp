@@ -198,7 +198,10 @@ writeSkeleton(const SkeletonTrackData& pSkeleton)
     std::vector<float> positions;
     for (const Vectorf<3>& position : pSkeleton.mPositions) positions.insert(positions.end(), position.data(), position.data() + 3);
 
-    return { { "Index", pSkeleton.mSkeletonId }, { "Active", pSkeleton.mValid }, { "Positions", positions } };
+    json data = { { "Index", pSkeleton.mSkeletonId }, { "Active", pSkeleton.mValid }, { "Positions", positions } };
+    if (pSkeleton.mFormat != SkeletonFormat::standard()) data["Format"] = json::parse(pSkeleton.mFormat->serialize());
+
+    return data;
 }
 
 json
@@ -210,8 +213,8 @@ writeSkeletonAttachment(const SkeletonAttachmentData& pAttachment)
         { "MassPoint", pAttachment.mMassPoint },
         { "Spring", pAttachment.mSpring },
         { "Skeleton", pAttachment.mSkeleton },
-        { "SkeletonJoint1", Skeleton::jointName(pAttachment.mJoint1) },
-        { "SkeletonJoint2", pAttachment.mMassPoint >= 0 ? "" : Skeleton::jointName(pAttachment.mJoint2) },
+        { "SkeletonJoint1", pAttachment.mJoint1 },
+        { "SkeletonJoint2", pAttachment.mMassPoint >= 0 ? "" : pAttachment.mJoint2 },
         { "AttachmentOffset", pAttachment.mOffset },
         { "Mirrored", pAttachment.mMirrored ? 1 : 0 },
 
@@ -533,26 +536,28 @@ readSkeletonIndex(const JsonReader& pData, const std::string& pKey)
 SkeletonTrackData
 readSkeleton(const JsonReader& pData)
 {
-    SkeletonTrackData skeleton;
+    SkeletonTrackData skeleton(pData.has("Format") ? SkeletonFormat::parse(pData.child("Format").text(), "") : SkeletonFormat::standard());
     skeleton.mSkeletonId = readSkeletonIndex(pData, "Index");
     skeleton.mValid = pData.get<bool>("Active");
 
-    const std::array<float, SkeletonTrackData::sJointCount * 3> positions = pData.floats<SkeletonTrackData::sJointCount * 3>("Positions");
-    for (int jI = 0; jI < SkeletonTrackData::sJointCount; ++jI) skeleton.mPositions[jI] = Vectorf<3>(positions[jI * 3], positions[jI * 3 + 1], positions[jI * 3 + 2]);
+    const std::vector<float> positions = pData.list<float>("Positions");
+    if (positions.size() != skeleton.mPositions.size() * 3) pData.child("Positions").fail("must have " + std::to_string(skeleton.mPositions.size() * 3) + " values");
+    for (size_t jI = 0; jI < skeleton.mPositions.size(); ++jI) skeleton.mPositions[jI] = Vectorf<3>(positions[jI * 3], positions[jI * 3 + 1], positions[jI * 3 + 2]);
 
     return skeleton;
 }
 
-SkeletonJoint
-readJoint(const JsonReader& pData, const std::string& pKey)
+/// If pFormat is nullptr, the joints are not known, and any name is accepted.
+std::string
+readJoint(const JsonReader& pData, const std::string& pKey, const SkeletonFormat* pFormat)
 {
-    SkeletonJoint joint = SkeletonJoint::Torso;
-    if (!Skeleton::findJoint(pData.get<std::string>(pKey), joint)) pData.child(pKey).fail("is unknown");
+    const std::string joint = pData.get<std::string>(pKey);
+    if (joint.empty() || (pFormat != nullptr && pFormat->findJoint(joint) < 0)) pData.child(pKey).fail("is unknown");
     return joint;
 }
 
 SkeletonAttachmentData
-readSkeletonAttachment(const JsonReader& pData, const std::vector<SegmentData>& pSegments)
+readSkeletonAttachment(const JsonReader& pData, const std::vector<SegmentData>& pSegments, const std::vector<SkeletonTrackData>& pSkeletons)
 {
     SkeletonAttachmentData attachment;
     attachment.mName = pData.get<std::string>("Name");
@@ -560,8 +565,16 @@ readSkeletonAttachment(const JsonReader& pData, const std::vector<SegmentData>& 
     attachment.mMassPoint = pData.get<int>("MassPoint", -1); // missing in some old files
     attachment.mSpring = pData.get<int>("Spring", -1);
     attachment.mSkeleton = readSkeletonIndex(pData, "Skeleton");
-    attachment.mJoint1 = readJoint(pData, "SkeletonJoint1");
-    attachment.mJoint2 = attachment.mMassPoint >= 0 ? attachment.mJoint1 : readJoint(pData, "SkeletonJoint2");
+
+    // old files don't list their skeletons, which always have the standard format
+    const SkeletonFormat* format = pSkeletons.empty() ? SkeletonFormat::standard().get() : nullptr;
+    for (const SkeletonTrackData& skeleton : pSkeletons)
+    {
+        if (skeleton.mSkeletonId == attachment.mSkeleton) format = skeleton.mFormat.get();
+    }
+    attachment.mJoint1 = readJoint(pData, "SkeletonJoint1", format);
+    attachment.mJoint2 = attachment.mMassPoint >= 0 ? attachment.mJoint1 : readJoint(pData, "SkeletonJoint2", format);
+
     attachment.mOffset = pData.get<float>("AttachmentOffset");
     attachment.mMirrored = pData.get<int>("Mirrored") != 0;
     attachment.mStiffness = pData.get<float>("AttachmentStiffness", 1.0f);
@@ -703,7 +716,7 @@ SerializeFormat::readSimulation(const std::string& pText)
     }
     if (reader.has("SkeletonAttachments"))
     {
-        for (const JsonReader& attachment : reader.objects("SkeletonAttachments", "SkeletonAttachment")) simulation.mSkeletonAttachments.push_back(readSkeletonAttachment(attachment, simulation.mCreatures.mSegments));
+        for (const JsonReader& attachment : reader.objects("SkeletonAttachments", "SkeletonAttachment")) simulation.mSkeletonAttachments.push_back(readSkeletonAttachment(attachment, simulation.mCreatures.mSegments, simulation.mSkeletons));
     }
     simulation.mSkeletonCount = countSkeletons(simulation);
 

@@ -31,7 +31,7 @@ protected:
 };
 
 /// The creature spreads its springs in the same way as the person spreads arms and legs. 0 is the best value,
-/// all others are negative.
+/// all others are negative. In formats other than the standard one, all bones of the person are used.
 class SkeletonSpreadFitness : public AverageFitness
 {
 public:

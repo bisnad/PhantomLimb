@@ -27,7 +27,7 @@ class ofApp : public ofBaseApp
 		void removeCreatures();
 		void saveAll(); ///< the simulation and the visualization
 		void loadAll();
-		void openFile(const std::string& fileName); ///< a creature, simulation or visualization
+		void openFile(const std::string& fileName); ///< a creature, simulation, visualization or skeleton format
 		void openNextCreature(); ///< in data/creatures
 		void openNextBody(); ///< a body without a network, for the evolution
 		void toggleEvolution(); ///< evolves the network of the first creature

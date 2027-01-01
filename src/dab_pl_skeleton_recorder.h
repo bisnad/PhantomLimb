@@ -17,13 +17,13 @@ namespace pl
 /// Records the movements of a tracked person, and plays them again and again. Creatures can evolve with a
 /// recording instead of a real person.
 ///
-/// Uses the same JSON files as the original software. The functions for files throw a SerializeException if
+/// Uses the same JSON files as the original software. Those with another skeleton format also contain the format. The functions for files throw a SerializeException if
 /// something goes wrong.
 class SkeletonRecorder
 {
 public:
     void clear();
-    void record(const SkeletonTrackData& pData) { mFrames.push_back(pData); }
+    void record(const SkeletonTrackData& pData); ///< starts again if the format is not the same as before
 
     bool empty() const { return mFrames.empty(); }
     const std::vector<SkeletonTrackData>& frames() const { return mFrames; }

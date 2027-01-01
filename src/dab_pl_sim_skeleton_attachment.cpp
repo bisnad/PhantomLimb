@@ -17,7 +17,7 @@ const float sMinDistance = 0.002f; ///< points that are closer than this are att
 
 } // namespace
 
-SkeletonAttachment::SkeletonAttachment(const std::string& pName, const std::string& pSegmentName, unsigned int pMassPointIndex, unsigned int pSkeletonIndex, SkeletonJoint pJoint)
+SkeletonAttachment::SkeletonAttachment(const std::string& pName, const std::string& pSegmentName, unsigned int pMassPointIndex, unsigned int pSkeletonIndex, const std::string& pJoint)
 : mName(pName)
 , mBodySegment(BodySimulation::get().bodySegment(pSegmentName))
 , mMassPointIndex(static_cast<int>(pMassPointIndex))
@@ -33,7 +33,7 @@ SkeletonAttachment::SkeletonAttachment(const std::string& pName, const std::stri
     BodySimulation::get().addSkeletonAttachment(this);
 }
 
-SkeletonAttachment::SkeletonAttachment(const std::string& pName, const std::string& pSegmentName, unsigned int pSpringIndex, unsigned int pSkeletonIndex, SkeletonJoint pJoint1, SkeletonJoint pJoint2, float pOffset, bool pMirrored)
+SkeletonAttachment::SkeletonAttachment(const std::string& pName, const std::string& pSegmentName, unsigned int pSpringIndex, unsigned int pSkeletonIndex, const std::string& pJoint1, const std::string& pJoint2, float pOffset, bool pMirrored)
 : mName(pName)
 , mBodySegment(BodySimulation::get().bodySegment(pSegmentName))
 , mMassPointIndex(-1)
@@ -49,6 +49,14 @@ SkeletonAttachment::SkeletonAttachment(const std::string& pName, const std::stri
     BodySimulation::get().addSkeletonAttachment(this);
 }
 
+SkeletonAttachment::SkeletonAttachment(const std::string& pName, const std::string& pSegmentName, unsigned int pMassPointIndex, unsigned int pSkeletonIndex, SkeletonJoint pJoint)
+: SkeletonAttachment(pName, pSegmentName, pMassPointIndex, pSkeletonIndex, Skeleton::jointName(pJoint))
+{}
+
+SkeletonAttachment::SkeletonAttachment(const std::string& pName, const std::string& pSegmentName, unsigned int pSpringIndex, unsigned int pSkeletonIndex, SkeletonJoint pJoint1, SkeletonJoint pJoint2, float pOffset, bool pMirrored)
+: SkeletonAttachment(pName, pSegmentName, pSpringIndex, pSkeletonIndex, Skeleton::jointName(pJoint1), Skeleton::jointName(pJoint2), pOffset, pMirrored)
+{}
+
 SkeletonAttachment::~SkeletonAttachment()
 {
     BodySimulation::get().removeSkeletonAttachment(this);
@@ -58,7 +66,17 @@ SkeletonAttachment::~SkeletonAttachment()
 bool
 SkeletonAttachment::valid() const
 {
-    return BodySimulation::get().skeleton(mSkeletonIndex) != nullptr && findPoints()[0] != nullptr;
+    const Skeleton* skeleton = BodySimulation::get().skeleton(mSkeletonIndex);
+    if (skeleton == nullptr || findPoints()[0] == nullptr) return false;
+
+    const std::array<int, 2> joints = findJoints(*skeleton);
+    return joints[0] >= 0 && joints[1] >= 0;
+}
+
+std::array<int, 2>
+SkeletonAttachment::findJoints(const Skeleton& pSkeleton) const
+{
+    return { { pSkeleton.format()->findJoint(mJoint1), pSkeleton.format()->findJoint(mJoint2) } };
 }
 
 void
@@ -143,8 +161,10 @@ SkeletonAttachment::update()
 {
     const Skeleton* skeleton = BodySimulation::get().skeleton(mSkeletonIndex);
     const std::array<MassPoint*, 2> points = findPoints();
+    std::array<int, 2> joints = { { -1, -1 } };
+    if (skeleton != nullptr && skeleton->active()) joints = findJoints(*skeleton);
 
-    if (skeleton == nullptr || !skeleton->active() || points[0] == nullptr)
+    if (joints[0] < 0 || joints[1] < 0 || points[0] == nullptr)
     {
         for (HeldPoint& heldPoint : mHeldPoints) release(heldPoint);
         mFullyAttached = false;
@@ -153,8 +173,8 @@ SkeletonAttachment::update()
 
     for (size_t pI = 0; pI < points.size(); ++pI) hold(mHeldPoints[pI], points[pI]);
 
-    Vectorf<3> position1 = skeleton->jointPosition(mJoint1);
-    Vectorf<3> position2 = skeleton->jointPosition(mJoint2);
+    Vectorf<3> position1 = skeleton->jointPosition(joints[0]);
+    Vectorf<3> position2 = skeleton->jointPosition(joints[1]);
     if (SpringSimulation::get().space() == SimulationSpace::Planar) position1.z() = position2.z() = 0.0f;
 
     // points with a mass of zero are not moved by forces

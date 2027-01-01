@@ -9,29 +9,6 @@
 using namespace dab;
 using namespace dab::pl;
 
-namespace
-{
-
-/// The lines of the original software. They are not the same as the bones of the skeleton.
-const SkeletonJoint sLines[][2] = {
-    { SkeletonJoint::Neck, SkeletonJoint::Head },
-    { SkeletonJoint::Torso, SkeletonJoint::LeftShoulder },
-    { SkeletonJoint::LeftShoulder, SkeletonJoint::LeftElbow },
-    { SkeletonJoint::LeftElbow, SkeletonJoint::LeftHand },
-    { SkeletonJoint::Torso, SkeletonJoint::RightShoulder },
-    { SkeletonJoint::RightShoulder, SkeletonJoint::RightElbow },
-    { SkeletonJoint::RightElbow, SkeletonJoint::RightHand },
-    { SkeletonJoint::Torso, SkeletonJoint::LeftHip },
-    { SkeletonJoint::LeftHip, SkeletonJoint::LeftKnee },
-    { SkeletonJoint::LeftKnee, SkeletonJoint::LeftFoot },
-    { SkeletonJoint::Torso, SkeletonJoint::RightHip },
-    { SkeletonJoint::RightHip, SkeletonJoint::RightKnee },
-    { SkeletonJoint::RightKnee, SkeletonJoint::RightFoot },
-    { SkeletonJoint::LeftShoulder, SkeletonJoint::RightShoulder },
-    { SkeletonJoint::LeftHip, SkeletonJoint::RightHip } };
-
-} // namespace
-
 bool
 SkeletonRenderer::setup()
 {
@@ -46,9 +23,9 @@ SkeletonRenderer::render(const BodySimulation& pSimulation)
     {
         if (!skeleton->active()) continue;
 
-        for (const auto& line : sLines)
+        for (const SkeletonFormat::Line& line : skeleton->format()->lines())
         {
-            for (SkeletonJoint joint : line)
+            for (int joint : line)
             {
                 const Vectorf<3>& position = skeleton->jointPosition(joint);
                 points.push_back(glm::vec3(position.x(), position.y(), position.z()));

@@ -141,7 +141,7 @@ skeletonPose(bool pSpread)
 {
     SkeletonTrackData data;
     data.mValid = true;
-    data.mPositions.fill(Vec3::Zero());
+    data.mPositions.assign(data.mPositions.size(), Vec3::Zero());
     const auto set = [&data](SkeletonJoint pJoint, float pX, float pY) { data.position(pJoint) = Vec3(pX, pY, 0.0f); };
     const float x = pSpread ? 0.2f : 0.0f;
     const float y = pSpread ? 0.0f : 0.2f;

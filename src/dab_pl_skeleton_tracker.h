@@ -3,9 +3,10 @@
 
 #pragma once
 
-#include "dab_pl_math_tools.h"
+#include "dab_pl_sim_skeleton_format.h"
 
 #include <map>
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -18,6 +19,7 @@ namespace pl
 /// How the data of one tracking camera is converted to the coordinates of the simulation.
 struct SkeletonTrackerSettings
 {
+    std::shared_ptr<const SkeletonFormat> mFormat = SkeletonFormat::standard(); ///< of the data. Use SkeletonTracker::setFormat() to change it
     bool mActive = true; ///< if false, the skeletons of this tracker are not visible
     int mSkeletonIdOffset = 0; ///< added to the ids, so that each tracker has its own skeletons
     Vectorf<3> mPositionScale = Vectorf<3>(1.0f, 1.0f, 1.0f);
@@ -40,8 +42,15 @@ public:
     /// Settings that can be changed. Returns nullptr if there is no tracker with this id.
     SkeletonTrackerSettings* settings(int pTrackerId);
 
+    /// Also changes the existing skeletons of this tracker, so that creatures can be connected to them before the
+    /// first data arrives. Returns false if there is no tracker with this id.
+    bool setFormat(int pTrackerId, const std::shared_ptr<const SkeletonFormat>& pFormat);
+
+    /// Whether one of the trackers has a joint with this name.
+    bool hasJoint(const std::string& pName) const;
+
     /// pAddress has the form "/tracker0/skeleton1". pCoordinates contains x, y and z for each joint, in the
-    /// order of SkeletonJoint. It can be empty if pValid is false.
+    /// order of the format. It can be empty if pValid is false.
     ///
     /// Returns false if the message is ignored, because the address or the number of coordinates is wrong,
     /// or because there is no such tracker.

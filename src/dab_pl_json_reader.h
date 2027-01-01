@@ -98,6 +98,8 @@ public:
         return result;
     }
 
+    std::string text() const { return mData->dump(); } ///< this part of the JSON text
+
     [[noreturn]] void fail(const std::string& pProblem) const { throw SerializeException(mPath + " " + pProblem); }
 
 protected:

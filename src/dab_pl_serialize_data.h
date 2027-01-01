@@ -130,8 +130,8 @@ struct SkeletonAttachmentData
     int mMassPoint = -1; ///< -1 if a spring is attached
     int mSpring = -1;
     int mSkeleton = 0;
-    SkeletonJoint mJoint1 = SkeletonJoint::Torso;
-    SkeletonJoint mJoint2 = SkeletonJoint::Torso;
+    std::string mJoint1;
+    std::string mJoint2; ///< same as mJoint1 if a mass point is attached
     float mOffset = 0.0f;
     bool mMirrored = false;
     float mStiffness = 1.0f;

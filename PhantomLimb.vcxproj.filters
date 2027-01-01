@@ -208,6 +208,9 @@
     <ClCompile Include="src\dab_pl_sim_skeleton_attachment.cpp">
       <Filter>src</Filter>
     </ClCompile>
+    <ClCompile Include="src\dab_pl_sim_skeleton_format.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
     <ClCompile Include="src\dab_pl_sim_skeleton.cpp">
       <Filter>src</Filter>
     </ClCompile>
@@ -1545,6 +1548,9 @@
       <Filter>src</Filter>
     </ClInclude>
     <ClInclude Include="src\dab_pl_sim_skeleton_attachment.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="src\dab_pl_sim_skeleton_format.h">
       <Filter>src</Filter>
     </ClInclude>
     <ClInclude Include="src\dab_pl_sim_skeleton.h">

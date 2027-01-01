@@ -85,6 +85,7 @@
       <WarningLevel>TurnOffAllWarnings</WarningLevel>
     </ClCompile>
     <ClCompile Include="tests\test_skeleton.cpp" />
+    <ClCompile Include="tests\test_skeleton_format.cpp" />
     <ClCompile Include="tests\test_serialize_tools.cpp" />
     <ClCompile Include="tests\test_boundary_simulation.cpp" />
     <ClCompile Include="tests\test_body_visualization.cpp" />
@@ -135,6 +136,7 @@
     <ClCompile Include="src\dab_pl_skeleton_tracker.cpp" />
     <ClCompile Include="src\dab_pl_sim_skeleton_attachment.cpp" />
     <ClCompile Include="src\dab_pl_sim_skeleton.cpp" />
+    <ClCompile Include="src\dab_pl_sim_skeleton_format.cpp" />
     <ClCompile Include="src\dab_pl_serialize_tools.cpp" />
     <ClCompile Include="src\dab_pl_serialize_data.cpp" />
     <ClCompile Include="src\clipper\clipper.cpp" />
@@ -193,6 +195,7 @@
     <ClInclude Include="src\dab_pl_skeleton_tracker.h" />
     <ClInclude Include="src\dab_pl_sim_skeleton_attachment.h" />
     <ClInclude Include="src\dab_pl_sim_skeleton.h" />
+    <ClInclude Include="src\dab_pl_sim_skeleton_format.h" />
     <ClInclude Include="src\dab_pl_vis_render_settings.h" />
     <ClInclude Include="src\dab_pl_json_writer.h" />
     <ClInclude Include="src\dab_pl_json_reader.h" />

@@ -61,14 +61,14 @@ ComManager::update()
 void
 ComManager::updateSkeleton(const OscMessage& pMessage)
 {
-    static const OscSignature visible("i f45");
+    static const OscSignature visible("i f*");
     static const OscSignature invisible("i");
 
     OscArguments arguments;
     std::vector<float> coordinates;
     if (visible.match(pMessage, arguments) >= 0) coordinates = arguments.numbers(1);
-    else if (invisible.match(pMessage, arguments) < 0) throw OscException(pMessage.mAddress + ": wrong values, expected (i f45) or (i)");
+    else if (invisible.match(pMessage, arguments) < 0) throw OscException(pMessage.mAddress + ": wrong values, expected (i f*) or (i)");
 
-    if (!mSkeletonTracker.receive(pMessage.mAddress, arguments.flag(0), coordinates)) throw OscException(pMessage.mAddress + ": not a valid skeleton");
+    if (!mSkeletonTracker.receive(pMessage.mAddress, arguments.flag(0), coordinates)) throw OscException(pMessage.mAddress + ": not a valid skeleton. The tracker or the number of values (" + std::to_string(coordinates.size()) + ") is wrong");
     mSkeletonsReceived = true;
 }

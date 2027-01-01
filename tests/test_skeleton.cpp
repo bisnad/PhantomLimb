@@ -72,7 +72,7 @@ struct SkeletonWorld
     {
         SkeletonTrackData data;
         data.mValid = true;
-        for (int jI = 0; jI < SkeletonTrackData::sJointCount; ++jI) data.mPositions[jI] = Vec3(0.1f * jI, 0.05f * (jI % 4), 0.02f * (jI % 3)) + pOffset;
+        for (int jI = 0; jI < data.mFormat->jointCount(); ++jI) data.mPositions[jI] = Vec3(0.1f * jI, 0.05f * (jI % 4), 0.02f * (jI % 3)) + pOffset;
         return data;
     }
 
@@ -121,14 +121,10 @@ TEST_CASE("skeletons have a neuron for each joint and a sensor for each bone")
 
 TEST_CASE("joint names")
 {
-    for (int jI = 0; jI < SkeletonTrackData::sJointCount; ++jI)
-    {
-        SkeletonJoint joint = SkeletonJoint::Torso;
-        CHECK(Skeleton::findJoint(Skeleton::jointName(static_cast<SkeletonJoint>(jI)), joint));
-        CHECK(static_cast<int>(joint) == jI);
-    }
-    SkeletonJoint joint = SkeletonJoint::Neck;
-    CHECK_FALSE(Skeleton::findJoint("Nose", joint));
+    const SkeletonFormat& format = *SkeletonFormat::standard();
+    CHECK(format.jointCount() == 15);
+    for (int jI = 0; jI < format.jointCount(); ++jI) CHECK(format.findJoint(Skeleton::jointName(static_cast<SkeletonJoint>(jI))) == jI);
+    CHECK(format.findJoint("Nose") == -1);
     CHECK(Skeleton::jointName(SkeletonJoint::RightFoot) == "RightFoot");
 }
 

@@ -120,7 +120,7 @@ public:
 
     const std::vector<std::unique_ptr<Skeleton>>& skeletons() const { return mSkeletons; }
     Skeleton* skeleton(unsigned int pSkeletonIndex) const;
-    void addSkeletons(int pSkeletonCount);
+    void addSkeletons(int pSkeletonCount, const std::shared_ptr<const SkeletonFormat>& pFormat = SkeletonFormat::standard());
 
     /// Moves the skeleton with the id in the data. Nothing happens if it doesn't exist.
     void updateSkeleton(const SkeletonTrackData& pTrackData);

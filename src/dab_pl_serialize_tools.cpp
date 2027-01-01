@@ -322,10 +322,10 @@ SerializeTools::gatherSkeletons(SimulationData& pData)
 
     for (const auto& skeleton : bodySimulation.skeletons())
     {
-        SkeletonTrackData data;
+        SkeletonTrackData data(skeleton->format());
         data.mSkeletonId = skeleton->id();
         data.mValid = skeleton->active();
-        for (int jI = 0; jI < SkeletonTrackData::sJointCount; ++jI) data.mPositions[jI] = skeleton->jointPosition(static_cast<SkeletonJoint>(jI));
+        for (int jI = 0; jI < skeleton->format()->jointCount(); ++jI) data.mPositions[jI] = skeleton->jointPosition(jI);
         pData.mSkeletons.push_back(data);
     }
 
@@ -348,6 +348,7 @@ SerializeTools::gatherSkeletons(SimulationData& pData)
     {
         // an attachment to something that doesn't exist couldn't be loaded
         if (attachment->findPoints()[0] == nullptr) continue;
+        if (bodySimulation.skeleton(attachment->skeletonIndex()) != nullptr && !attachment->valid()) continue;
 
         SkeletonAttachmentData data;
         data.mName = attachment->name();
@@ -726,6 +727,9 @@ SerializeTools::deserializeSimulation(const std::string& pText)
 
     // before the creatures, so that the sensors have the same order as before
     bodySimulation.addSkeletons(data.mSkeletonCount - static_cast<int>(bodySimulation.skeletons().size()));
+    std::vector<std::shared_ptr<const SkeletonFormat>> formats(data.mSkeletonCount, SkeletonFormat::standard());
+    for (const SkeletonTrackData& skeleton : data.mSkeletons) formats[skeleton.mSkeletonId] = skeleton.mFormat;
+    for (size_t sI = 0; sI < formats.size(); ++sI) bodySimulation.skeleton(static_cast<unsigned int>(sI))->setFormat(formats[sI]);
     for (const ActuatorData& sensorData : data.mSkeletonSensors)
     {
         DirSensor* sensor = dynamic_cast<DirSensor*>(bodySimulation.sensorNeuron(sensorData.mName));
