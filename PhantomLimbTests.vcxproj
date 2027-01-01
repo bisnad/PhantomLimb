@@ -64,6 +64,7 @@
     <ClCompile Include="tests\test_neural_simulation.cpp" />
     <ClCompile Include="tests\test_body_segment.cpp" />
     <ClCompile Include="tests\test_motors_and_sensors.cpp" />
+    <ClCompile Include="tests\test_body_simulation.cpp" />
     <ClInclude Include="tests\doctest.h" />
     <ClInclude Include="tests\spring_test_tools.h" />
   </ItemGroup>

@@ -2,9 +2,52 @@
  */
 
 #include "dab_pl_sim_body_simulation.h"
+#include "dab_pl_sim_leapfrog_solver.h"
+#include "dab_pl_sim_neural_simulation.h"
+#include "dab_pl_sim_spring_simulation.h"
 
 using namespace dab;
 using namespace dab::pl;
+
+BodySimulation::BodySimulation()
+: mSpringSimStepSize(0.05f)
+, mSpringSimStepCount(50)
+, mSolver(&LeapFrogSolver::get())
+{}
+
+void
+BodySimulation::update()
+{
+    for (int sI = 0; sI < mSpringSimStepCount; ++sI) updateSprings();
+
+    NeuralSimulation::get().update();
+    updateSensors();
+    updateMotors();
+}
+
+void
+BodySimulation::updateSprings()
+{
+    SpringSimulation& simulation = SpringSimulation::get();
+    mSolver->setTimeStep(mSpringSimStepSize);
+
+    // The forces are split into two groups, and time moves on for each of them, as in the original
+    // software. Creatures would move differently if all forces were calculated together.
+
+    simulation.solve(*mSolver, [&simulation]
+    {
+        simulation.updateGravity();
+        simulation.updateDamping();
+        simulation.updatePropulsion();
+        simulation.updateLength();
+    });
+
+    simulation.solve(*mSolver, [&simulation]
+    {
+        simulation.updateDir();
+        simulation.updateAngle();
+    });
+}
 
 BodySegment*
 BodySimulation::bodySegment(unsigned int pSegmentIndex) const

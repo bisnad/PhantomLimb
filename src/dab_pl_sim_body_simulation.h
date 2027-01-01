@@ -24,9 +24,12 @@ namespace pl
 {
 
 class Neuron;
+class Solver;
 
-/// Gives access to all body segments, motors and sensors. They register themselves here, and the
-/// simulation does not own them.
+/// Runs the whole simulation of the creatures: their springs, neurons, sensors and motors.
+///
+/// It also gives access to all body segments, motors and sensors. They register themselves here, and
+/// the simulation does not own them.
 ///
 /// Functions with a name return nullptr if there is no match. Functions with a name pattern use regular
 /// expressions, and return an empty list if the pattern is invalid.
@@ -37,6 +40,23 @@ public:
     friend class MotorNeuron;
     friend class Neuron;
     friend class SensorNeuron;
+
+    BodySimulation();
+
+    /// Calculates one frame: first several steps of the spring simulation, then one step of the neural
+    /// simulation, and finally the sensors and the motors.
+    void update();
+
+    /// Duration and number of the spring simulation steps in each frame. Default: 50 steps of 0.05.
+    float springStepSize() const { return mSpringSimStepSize; }
+    int springStepCount() const { return mSpringSimStepCount; }
+    void setSpringSimStepSize(float pSpringSimStepSize) { mSpringSimStepSize = pSpringSimStepSize; }
+    void setSpringSimStepCount(int pSpringSimStepCount) { mSpringSimStepCount = pSpringSimStepCount; }
+
+    /// The solver of the spring simulation. Default: LeapFrogSolver::get(), as in the original software.
+    /// Its time step is set by update(). A new solver must exist as long as it is used here.
+    const Solver& solver() const { return *mSolver; }
+    void setSolver(Solver& pSolver) { mSolver = &pSolver; }
 
     const std::vector<BodySegment*>& bodySegments() const { return mBodySegments.all(); }
     BodySegment* bodySegment(unsigned int pSegmentIndex) const;
@@ -55,8 +75,9 @@ public:
     /// Neurons that belong to a motor or sensor. See NeuralSimulation::removeIsolatedNeurons().
     std::vector<const Neuron*> usedNeurons() const;
 
-    // to be called in this order, after the neural simulation has been updated
+    // these functions are called by update()
 
+    void updateSprings(); ///< one step
     void updateSensors();
     void updateMotors();
 
@@ -76,6 +97,10 @@ protected:
 
     /// Deletes the motors and sensors of a neuron that is being deleted.
     void removeNeuron(const Neuron* pNeuron);
+
+    float mSpringSimStepSize;
+    int mSpringSimStepCount;
+    Solver* mSolver;
 
     NameList<BodySegment> mBodySegments;
     NameList<MotorNeuron> mMotorNeurons;
