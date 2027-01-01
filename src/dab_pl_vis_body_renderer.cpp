@@ -20,6 +20,9 @@ BodyRenderer::setup()
     success = mSegmentLineShader.load("shaders/body.vert", "shaders/body_segment.frag", "shaders/body_line.geom") && success;
     success = mWingLineShader.load("shaders/body.vert", "shaders/body_wing.frag", "shaders/body_line.geom") && success;
 
+    success = mDepthShader.load("shaders/body.vert", "shaders/body_depth.frag") && success;
+    success = mDepthLineShader.load("shaders/body.vert", "shaders/body_depth.frag", "shaders/body_line.geom") && success;
+
     success = mSegmentImages.add("textures/segmentTexture_2_1.jpg") && success;
     success = mWingImages.add("textures/wingTexture_2_1.jpg") && success;
 
@@ -76,30 +79,34 @@ BodyRenderer::update(const BodyVisualization& pVisualization)
 }
 
 void
-BodyRenderer::renderSurface()
+BodyRenderer::renderSurface(Output pOutput)
 {
-    render(&DrawItem::mSurface, GL_TRIANGLES, 1.0f);
+    render(&DrawItem::mSurface, GL_TRIANGLES, 1.0f, pOutput);
 }
 
 void
-BodyRenderer::renderLongWire(float pLineWidthScale)
+BodyRenderer::renderLongWire(float pLineWidthScale, Output pOutput)
 {
-    render(&DrawItem::mLongLines, GL_LINES, pLineWidthScale);
+    render(&DrawItem::mLongLines, GL_LINES, pLineWidthScale, pOutput);
 }
 
 void
-BodyRenderer::renderTransWire(float pLineWidthScale)
+BodyRenderer::renderTransWire(float pLineWidthScale, Output pOutput)
 {
-    render(&DrawItem::mCrossLines, GL_LINES, pLineWidthScale);
+    render(&DrawItem::mCrossLines, GL_LINES, pLineWidthScale, pOutput);
 }
 
 void
-BodyRenderer::render(IndexRange DrawItem::* pRange, int pDrawMode, float pLineWidthScale)
+BodyRenderer::render(IndexRange DrawItem::* pRange, int pDrawMode, float pLineWidthScale, Output pOutput)
 {
     const bool lines = pDrawMode == GL_LINES;
 
-    render(mWingOrder, lines ? mWingLineShader : mWingShader, mWingImages, pRange, pDrawMode, mWingLineWidth * pLineWidthScale);
-    render(mSegmentOrder, lines ? mSegmentLineShader : mSegmentShader, mSegmentImages, pRange, pDrawMode, mSegmentLineWidth * pLineWidthScale);
+    const ofShader* wingShader = lines ? &mWingLineShader : &mWingShader;
+    const ofShader* segmentShader = lines ? &mSegmentLineShader : &mSegmentShader;
+    if (pOutput == Output::Depth) wingShader = segmentShader = lines ? &mDepthLineShader : &mDepthShader;
+
+    render(mWingOrder, *wingShader, mWingImages, pRange, pDrawMode, mWingLineWidth * pLineWidthScale);
+    render(mSegmentOrder, *segmentShader, mSegmentImages, pRange, pDrawMode, mSegmentLineWidth * pLineWidthScale);
 }
 
 void

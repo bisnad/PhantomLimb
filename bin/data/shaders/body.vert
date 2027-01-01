@@ -15,6 +15,7 @@ out VertexData
     vec3 normal;
     vec3 lightDir;
     vec2 texCoord;
+    float eyeDepth;
 } vertexOut;
 
 void main()
@@ -24,6 +25,7 @@ void main()
     vertexOut.normal = transpose(inverse(mat3(modelViewMatrix))) * normal;
     vertexOut.lightDir = normalize(lightPosition - eyePosition.xyz);
     vertexOut.texCoord = texcoord;
+    vertexOut.eyeDepth = -eyePosition.z;
 
     gl_Position = projectionMatrix * eyePosition;
 }

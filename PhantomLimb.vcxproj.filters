@@ -157,6 +157,9 @@
     <ClCompile Include="src\dab_pl_vis_body_renderer.cpp">
       <Filter>src</Filter>
     </ClCompile>
+    <ClCompile Include="src\dab_pl_vis_post_processing.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
     <ClCompile Include="src\dab_pl_sim_motor_neuron.cpp">
       <Filter>src</Filter>
     </ClCompile>
@@ -1383,6 +1386,9 @@
       <Filter>src</Filter>
     </ClInclude>
     <ClInclude Include="src\dab_pl_vis_body_renderer.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="src\dab_pl_vis_post_processing.h">
       <Filter>src</Filter>
     </ClInclude>
     <ClInclude Include="src\dab_pl_sim_motor_neuron.h">

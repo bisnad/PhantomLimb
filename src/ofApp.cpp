@@ -13,9 +13,14 @@ using namespace dab::pl;
 void ofApp::setup()
 {
 	ofSetFrameRate(33); // as in the original software
-	ofBackground(255);
+	ofBackground(0);
 
 	if (!mRenderer.setup()) ofLogError("ofApp") << "shaders or textures are missing in " << ofToDataPath("", true);
+
+	if (!mPostProcessing.setup(ofGetWidth(), ofGetHeight())) ofLogError("ofApp") << "the glow and focus effects are not available";
+	updateGlow();
+	mPostProcessing.focus().mDistance = 0.9f;
+	mPostProcessing.focus().mFalloff = 0.4f;
 
 	mCamera.setNearClip(0.01f);
 	mCamera.setFarClip(100.0f);
@@ -40,7 +45,7 @@ void ofApp::createCreature()
 	visualization.defaultSegmentStyle().mColor = { { 0.6f, 0.85f, 1.0f, 1.0f } };
 	visualization.defaultSegmentStyle().mTextureScale = Vectorf<2>(0.05f, 1.0f / 6.0f);
 	visualization.defaultSegmentStyle().mTextureAlphaScale = 0.0f;
-	visualization.defaultWingStyle().mColor = { { 0.2f, 0.4f, 0.8f, 0.3f } };
+	visualization.defaultWingStyle().mColor = { { 0.3f, 0.5f, 1.0f, 0.5f } };
 	visualization.defaultWingStyle().mTextureAlphaScale = 0.0f;
 	visualization.defaultWingStyle().mTextureScale = Vectorf<2>(1.0f / 8.0f, 1.0f / 64.0f);
 
@@ -95,19 +100,48 @@ void ofApp::update()
 //--------------------------------------------------------------
 void ofApp::draw()
 {
+	// without this, the camera doesn't react to the mouse
 	mCamera.begin();
-	if (mShowSurface) mRenderer.renderSurface();
-	if (mShowLongLines) mRenderer.renderLongWire(mLineWidth);
-	if (mShowCrossLines) mRenderer.renderTransWire(mLineWidth);
 	mCamera.end();
 
-	ofSetColor(80);
+	mPostProcessing.render(mRenderer, mCamera);
+	mPostProcessing.draw(0.0f, 0.0f, ofGetWidth(), ofGetHeight());
+
+	const FocusSettings& focus = mPostProcessing.focus();
+	ofSetColor(160);
 	ofDrawBitmapString("s: surface   l: long lines   c: cross lines   t: texture   +/-: line width   space: pause", 20, 30);
+	ofDrawBitmapString("g: glow   f: focus " + std::string(focus.mEnabled ? "on" : "off") + "   up/down: focal plane at " + ofToString(focus.mDistance, 2) + "   left/right: blur " + ofToString(focus.mMaxBlur, 0), 20, 50);
+}
+
+//--------------------------------------------------------------
+void ofApp::updateGlow()
+{
+	GlowSettings& glow = mPostProcessing.glow();
+	glow.mSurfaceScale = mShowSurface ? 1.2f : 0.0f;
+	glow.mLongWireScale = mShowLongLines ? 1.0f : 0.0f;
+	glow.mTransWireScale = mShowCrossLines ? 1.0f : 0.0f;
+	glow.mLineWidthScale = mLineWidth;
+
+	const float glowScale = mShowGlow ? 1.5f : 0.0f;
+	glow.mBlurSurfaceScale = glow.mSurfaceScale * glowScale;
+	glow.mBlurLongWireScale = glow.mLongWireScale * glowScale;
+	glow.mBlurTransWireScale = glow.mTransWireScale * glowScale;
+	glow.mBlurLineWidthScale = mLineWidth * 2.0f;
+	glow.mBlurRadius = 6;
+	glow.mBlurPasses = 2;
+}
+
+//--------------------------------------------------------------
+void ofApp::windowResized(int w, int h)
+{
+	mPostProcessing.resize(w, h);
 }
 
 //--------------------------------------------------------------
 void ofApp::keyPressed(int key)
 {
+	FocusSettings& focus = mPostProcessing.focus();
+
 	if (key == 's') mShowSurface = !mShowSurface;
 	else if (key == 'l') mShowLongLines = !mShowLongLines;
 	else if (key == 'c') mShowCrossLines = !mShowCrossLines;
@@ -115,4 +149,12 @@ void ofApp::keyPressed(int key)
 	else if (key == '+') mLineWidth = std::min(mLineWidth + 1.0f, 20.0f);
 	else if (key == '-') mLineWidth = std::max(mLineWidth - 1.0f, 1.0f);
 	else if (key == ' ') mPaused = !mPaused;
+	else if (key == 'g') mShowGlow = !mShowGlow;
+	else if (key == 'f') focus.mEnabled = !focus.mEnabled;
+	else if (key == OF_KEY_UP) focus.mDistance += 0.05f;
+	else if (key == OF_KEY_DOWN) focus.mDistance = std::max(focus.mDistance - 0.05f, 0.05f);
+	else if (key == OF_KEY_RIGHT) focus.mMaxBlur = std::min(focus.mMaxBlur + 2.0f, 40.0f);
+	else if (key == OF_KEY_LEFT) focus.mMaxBlur = std::max(focus.mMaxBlur - 2.0f, 0.0f);
+
+	updateGlow();
 }

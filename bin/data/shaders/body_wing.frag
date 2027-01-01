@@ -12,6 +12,7 @@ in VertexData
     vec3 normal;
     vec3 lightDir;
     vec2 texCoord;
+    float eyeDepth;
 } vertexIn;
 
 out vec4 fragmentColor;

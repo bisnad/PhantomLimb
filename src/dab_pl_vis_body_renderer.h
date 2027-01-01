@@ -34,15 +34,21 @@ struct LightSettings
 class BodyRenderer
 {
 public:
+    enum class Output
+    {
+        Color,
+        Depth ///< the red channel contains the distance from the camera
+    };
+
     /// Loads the shaders and the default textures. Needs an OpenGL context, so call it in ofApp::setup().
     bool setup();
 
     /// Sends the meshes to the graphics card. Call this after BodyVisualization::update().
     void update(const BodyVisualization& pVisualization);
 
-    void renderSurface();
-    void renderLongWire(float pLineWidthScale = 1.0f); ///< lines along the body
-    void renderTransWire(float pLineWidthScale = 1.0f); ///< lines across the body
+    void renderSurface(Output pOutput = Output::Color);
+    void renderLongWire(float pLineWidthScale = 1.0f, Output pOutput = Output::Color); ///< lines along the body
+    void renderTransWire(float pLineWidthScale = 1.0f, Output pOutput = Output::Color); ///< lines across the body
 
     LightSettings& light() { return mLight; }
 
@@ -71,13 +77,15 @@ protected:
     /// Objects that are not in pObjects any more are removed from pItems.
     template<typename ObjectList> static void updateItems(const ObjectList& pObjects, DrawItems& pItems, std::vector<DrawItem*>& pOrder);
 
-    void render(IndexRange DrawItem::* pRange, int pDrawMode, float pLineWidthScale);
+    void render(IndexRange DrawItem::* pRange, int pDrawMode, float pLineWidthScale, Output pOutput);
     void render(const std::vector<DrawItem*>& pItems, const ofShader& pShader, const ImageList& pImages, IndexRange DrawItem::* pRange, int pDrawMode, float pLineWidth);
 
     ofShader mSegmentShader;
     ofShader mWingShader;
     ofShader mSegmentLineShader;
     ofShader mWingLineShader;
+    ofShader mDepthShader;
+    ofShader mDepthLineShader;
 
     LightSettings mLight;
     ImageList mSegmentImages;
