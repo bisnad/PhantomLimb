@@ -2007,7 +2007,7 @@ BodySimulation::update()
     
 	NeuralSimulation& neuralSimulation = NeuralSimulation::get();
 	//neuralSimulation.update();
-    neuralSimulation.updateNew();
+    neuralSimulation.update();
     
 	int sensorNeuronCount = mSensorNeurons.size();
 	for( int sI=0; sI<sensorNeuronCount; ++sI ) mSensorNeurons[sI]->update();

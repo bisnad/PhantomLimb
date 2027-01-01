@@ -61,6 +61,7 @@
     <ClCompile Include="tests\test_spring_simulation.cpp" />
     <ClCompile Include="tests\test_angled_spring.cpp" />
     <ClCompile Include="tests\test_planar_mode.cpp" />
+    <ClCompile Include="tests\test_neural_simulation.cpp" />
     <ClInclude Include="tests\doctest.h" />
     <ClInclude Include="tests\spring_test_tools.h" />
   </ItemGroup>
@@ -79,10 +80,16 @@
     <ClCompile Include="src\dab_pl_sim_euler_solver.cpp" />
     <ClCompile Include="src\dab_pl_sim_leapfrog_solver.cpp" />
     <ClCompile Include="src\dab_pl_sim_runge_kutta_solver.cpp" />
+    <ClCompile Include="src\dab_pl_sim_neuron.cpp" />
+    <ClCompile Include="src\dab_pl_sim_neural_connection.cpp" />
+    <ClCompile Include="src\dab_pl_sim_neural_simulation.cpp" />
     <ClInclude Include="src\dab_pl_sim_solver.h" />
     <ClInclude Include="src\dab_pl_sim_euler_solver.h" />
     <ClInclude Include="src\dab_pl_sim_leapfrog_solver.h" />
     <ClInclude Include="src\dab_pl_sim_runge_kutta_solver.h" />
+    <ClInclude Include="src\dab_pl_sim_neuron.h" />
+    <ClInclude Include="src\dab_pl_sim_neural_connection.h" />
+    <ClInclude Include="src\dab_pl_sim_neural_simulation.h" />
     <ClCompile Include="src\dab_pl_sim_spring_simulation.cpp" />
     <ClInclude Include="src\dab_pl_sim_spring_simulation.h" />
   </ItemGroup>
