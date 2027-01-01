@@ -112,6 +112,9 @@
     <ClCompile Include="src\dab_pl_sim_dir_spring.cpp">
       <Filter>src</Filter>
     </ClCompile>
+    <ClCompile Include="src\dab_pl_evo_walker_builder.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
     <ClCompile Include="src\dab_pl_sim_ground.cpp">
       <Filter>src</Filter>
     </ClCompile>
@@ -1449,6 +1452,9 @@
       <Filter>src</Filter>
     </ClInclude>
     <ClInclude Include="src\dab_pl_sim_dir_spring.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="src\dab_pl_evo_walker_builder.h">
       <Filter>src</Filter>
     </ClInclude>
     <ClInclude Include="src\dab_pl_sim_ground.h">

@@ -185,6 +185,7 @@
     <ClCompile Include="src\dab_pl_sim_spring.cpp" />
     <ClCompile Include="src\dab_pl_sim_dir_spring.cpp" />
     <ClCompile Include="src\dab_pl_sim_ground.cpp" />
+    <ClCompile Include="src\dab_pl_evo_walker_builder.cpp" />
     <ClCompile Include="src\dab_pl_sim_angle_spring.cpp" />
     <ClCompile Include="src\dab_pl_sim_euler_solver.cpp" />
     <ClCompile Include="src\dab_pl_sim_leapfrog_solver.cpp" />
@@ -289,6 +290,7 @@
     <ClInclude Include="src\dab_pl_sim_spring.h" />
     <ClInclude Include="src\dab_pl_sim_dir_spring.h" />
     <ClInclude Include="src\dab_pl_sim_ground.h" />
+    <ClInclude Include="src\dab_pl_evo_walker_builder.h" />
     <ClInclude Include="src\dab_pl_sim_angle_spring.h" />
     <ClInclude Include="src\dab_pl_sim_solver.h" />
     <ClInclude Include="src\dab_pl_sim_euler_solver.h" />

@@ -7,7 +7,7 @@ simulation, and the best ones become the parents of the next generation.
 
 | Key | |
 |---|---|
-| z | next body without a network: worm, six legs, star |
+| z | next body: worm, six legs, star (all without a network), and a walker (see below) |
 | n | next creature with a network, or drop a creature file on the window |
 | u | directed or angled springs for these bodies |
 | m | what the creature should achieve (only before the start) |
@@ -88,6 +88,17 @@ creature files don't.
 - The joints must be strong enough to carry the body. A stiffness (`/SetBodySegmentSpringDirStiffness`) of 1 is enough
   for a small creature with six legs and a gravity of 0.001.
 - Use angled springs. Directed springs can turn a creature without touching the ground.
+
+### The walker
+
+Press `z` four times to get a creature with six legs that stands on the ground. It also switches on the ground and a
+physical medium with little resistance, and the camera follows it. The next creature gets the previous settings back.
+`simulations/walker.json` contains the same.
+
+It walks with a simple gait from the beginning, about 5 times the length of its trunk in 8 seconds. Like an insect, it
+stands on three legs while the other three move forward. Its network has only four neurons and no sensors: one clock
+for each group of legs, and one neuron that lifts them. Key `v` starts an evolution with variations of this gait. See
+`WalkerBuilder` in the source code.
 
 ## Two kinds of evolution
 

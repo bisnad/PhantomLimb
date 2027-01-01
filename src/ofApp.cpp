@@ -2,7 +2,9 @@
 #include "dab_pl_evo_exception.h"
 #include "dab_pl_evo_manager.h"
 #include "dab_pl_evo_movement_fitness.h"
+#include "dab_pl_evo_creature.h"
 #include "dab_pl_evo_network_builder.h"
+#include "dab_pl_evo_walker_builder.h"
 #include "dab_pl_math_tools.h"
 #include "dab_pl_serialize_tools.h"
 #include "dab_pl_sim_body_segment.h"
@@ -226,6 +228,16 @@ void ofApp::removeCreatures()
 	BodySimulation::get().removeSkeletons();
 	BodySimulation::get().removeBodySegments();
 	NeuralSimulation::get().removeNeurons();
+
+	if (mWalkerOpen)
+	{
+		SpringSimulation3D& simulation = SpringSimulation3D::get();
+		simulation.setMedium(mPreviousMedium);
+		simulation.setDrag(mPreviousDrag);
+		simulation.ground() = mPreviousGround;
+		simulation.setGravity(mPreviousGravity);
+		mWalkerOpen = false;
+	}
 }
 
 //--------------------------------------------------------------
@@ -322,6 +334,7 @@ void ofApp::openFile(const std::string& fileName)
 			tools.deserializeCreature(text, "creature0", Vectorf<3>::Zero(), Vectorf<3>::Zero(), 1.0f);
 			BodySimulation::get().addBoundaryAssignment("box");
 
+			mCamera.setTarget(glm::vec3(0.0f, 0.0f, 0.0f));
 			// look at the creature from the front
 			Eigen::AlignedBox3f box;
 			for (const MassPointData& point : creature.mMassPoints) box.extend(point.mPosition);
@@ -353,8 +366,57 @@ void ofApp::openNextCreature()
 //--------------------------------------------------------------
 void ofApp::openNextBody()
 {
-	mBodyIndex = (mBodyIndex + 1) % 3;
-	openBody();
+	mBodyIndex = (mBodyIndex + 1) % 4;
+	if (mBodyIndex == 3) openWalker();
+	else openBody();
+}
+
+//--------------------------------------------------------------
+void ofApp::openWalker()
+{
+	removeCreatures();
+
+	SpringSimulation3D& simulation = SpringSimulation3D::get();
+	mPreviousMedium = simulation.medium();
+	mPreviousDrag = simulation.drag();
+	mPreviousGround = simulation.ground();
+	mPreviousGravity = simulation.gravity();
+	mWalkerOpen = true;
+
+	// nearly no resistance, as in air
+	simulation.setMedium(Medium::Physical);
+	simulation.setDrag(0.05f);
+	simulation.ground() = Ground();
+	simulation.ground().setActive(true);
+	applyGravity();
+
+	BodyVisualization::get().defaultSegmentStyle().mWidthScale = 1.0f;
+	WalkerBuilder::buildBody("creature0_", 0.0f);
+	WalkerBuilder::buildGait("creature0_");
+	mWalkerPosition = Creature("creature0_segment0").center();
+
+	// no box, because it would walk against its walls
+	mCamera.setTarget(glm::vec3(0.0f, 0.0f, 0.0f));
+	mCamera.setPosition(0.25f, 0.2f, 0.4f);
+	mCamera.lookAt(glm::vec3(0.0f, 0.0f, 0.0f));
+	mMessage = "this body walks on the ground with a simple gait. Press v to let it evolve.";
+}
+
+//--------------------------------------------------------------
+void ofApp::followWalker()
+{
+	if (!mWalkerOpen || BodySimulation::get().bodySegment("creature0_segment0") == nullptr) return;
+
+	const Vectorf<3> position = Creature("creature0_segment0").center();
+	const glm::vec3 movement(position.x() - mWalkerPosition.x(), 0.0f, position.z() - mWalkerPosition.z());
+	mWalkerPosition = position;
+	// the camera controls the position itself while a mouse button is pressed
+	if (!std::isfinite(glm::length(movement)) || ofGetMousePressed()) return;
+
+	const glm::quat orientation = mCamera.getOrientationQuat();
+	mCamera.setTarget(mCamera.getTarget().getPosition() + movement);
+	mCamera.setPosition(mCamera.getPosition() + movement);
+	mCamera.setOrientation(orientation);
 }
 
 //--------------------------------------------------------------
@@ -397,6 +459,7 @@ void ofApp::openBody()
 	BodySegment::configureSpringType(SpringType::Directed);
 
 	BodySimulation::get().addBoundaryAssignment("box");
+	mCamera.setTarget(glm::vec3(0.0f, 0.0f, 0.0f));
 	mCamera.setPosition(0.0f, 0.0f, 1.0f);
 	mCamera.lookAt(glm::vec3(0.0f, 0.0f, 0.0f));
 	mMessage = "this body with " + std::string(mBodySpringType == SpringType::Angled ? "angled" : "directed") + " springs has no neural network yet. Press v to let it evolve.";
@@ -498,6 +561,7 @@ void ofApp::update()
 		while (mFastEvolution && evolution.active() && ofGetElapsedTimef() - startTime < 0.02f); // leaves time for drawing
 		mComManager.send();
 	}
+	followWalker();
 
 	BodyVisualization::get().update();
 	mRenderer.update(BodyVisualization::get());
@@ -659,6 +723,7 @@ void ofApp::keyPressed(int key)
 	else if (key == 'k') createSkeletonCreatures();
 	else if (key == 'v') toggleEvolution();
 	else if (key == 'z') openNextBody();
+	else if (key == 'u' && mBodyIndex == 3) mMessage = "this body always has angled springs";
 	else if (key == 'u' && mBodyIndex >= 0 && !EvolutionManager::get().active())
 	{
 		mBodySpringType = mBodySpringType == SpringType::Angled ? SpringType::Directed : SpringType::Angled;
