@@ -61,6 +61,14 @@ TEST_CASE("springs register with their mass points")
     CHECK(second->firstPrevSpring() == nullptr);
 }
 
+TEST_CASE("a fixed mass point stays in place if another point lies at the same position")
+{
+    Spring3D spring(new MassPoint3D(0.0f, Vec3(1, 2, 3)), new MassPoint3D(1.0f, Vec3(1, 2, 3)));
+
+    CHECK(spring.massPoint1()->position() == Vec3(1, 2, 3));
+    CHECK(spring.length() > 0.0f);
+}
+
 }
 
 TEST_SUITE("DirSpring")

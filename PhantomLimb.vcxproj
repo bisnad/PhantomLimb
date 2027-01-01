@@ -187,6 +187,7 @@
     <ClCompile Include="src\dab_pl_sim_angled_spring.cpp" />
     <ClCompile Include="src\dab_pl_sim_euler_solver.cpp" />
     <ClCompile Include="src\dab_pl_sim_leapfrog_solver.cpp" />
+    <ClCompile Include="src\dab_pl_sim_runge_kutta_solver.cpp" />
     <ClCompile Include="src\dab_pl_sim_spring_simulation.cpp" />
     <ClCompile Include="src\main.cpp" />
     <ClCompile Include="src\ofApp.cpp" />
@@ -229,6 +230,7 @@
     <ClInclude Include="src\dab_pl_sim_solver.h" />
     <ClInclude Include="src\dab_pl_sim_euler_solver.h" />
     <ClInclude Include="src\dab_pl_sim_leapfrog_solver.h" />
+    <ClInclude Include="src\dab_pl_sim_runge_kutta_solver.h" />
     <ClInclude Include="src\dab_pl_sim_spring_simulation.h" />
     <ClInclude Include="src\ofApp.h" />
     <ClInclude Include="..\..\..\..\Programming\of_v0.11.2\addons\ofxDabBase\src\dab_array.h" />

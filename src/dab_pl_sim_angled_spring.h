@@ -43,7 +43,7 @@ public:
     float angleStiffness() const { return mAngleStiffness; }
     void setAngleStiffness(float pAngleStiffness) { mAngleStiffness = pAngleStiffness; }
 
-    void update() override;
+    void updateRestDirection() override;
 
 protected:
     float mRestAngle1;

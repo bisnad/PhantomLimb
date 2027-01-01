@@ -60,8 +60,13 @@ public:
     float damping() const { return mDamping; }
     void setDamping(float pDamping) { mDamping = pDamping; }
 
-    /// Updates length and direction from the positions of the mass points.
-    virtual void update();
+    /// Updates everything that depends on the positions of the mass points.
+    void update();
+
+    /// The two parts of update(). The second part needs the up to date direction of the previous
+    /// spring, so the simulation first calls the first part for all springs.
+    void updateDirection();
+    virtual void updateRestDirection() {}
 
 protected:
     /// Direction of the previous spring, or the reference direction if there is none.

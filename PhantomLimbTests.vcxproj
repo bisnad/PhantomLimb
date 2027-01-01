@@ -78,9 +78,11 @@
     <ClInclude Include="src\dab_pl_sim_angled_spring.h" />
     <ClCompile Include="src\dab_pl_sim_euler_solver.cpp" />
     <ClCompile Include="src\dab_pl_sim_leapfrog_solver.cpp" />
+    <ClCompile Include="src\dab_pl_sim_runge_kutta_solver.cpp" />
     <ClInclude Include="src\dab_pl_sim_solver.h" />
     <ClInclude Include="src\dab_pl_sim_euler_solver.h" />
     <ClInclude Include="src\dab_pl_sim_leapfrog_solver.h" />
+    <ClInclude Include="src\dab_pl_sim_runge_kutta_solver.h" />
     <ClCompile Include="src\dab_pl_sim_spring_simulation.cpp" />
     <ClInclude Include="src\dab_pl_sim_spring_simulation.h" />
   </ItemGroup>

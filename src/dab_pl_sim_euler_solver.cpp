@@ -7,8 +7,11 @@ using namespace dab;
 using namespace dab::pl;
 
 void
-EulerSolver::solve(const Vectorf<3>& pInputPosition, const Vectorf<3>& pInputVelocity, const Vectorf<3>& pInputAcceleration, Vectorf<3>& pOutputPosition, Vectorf<3>& pOutputVelocity) const
+EulerSolver::solve(Vectors& pPositions, Vectors& pVelocities, const AccelerationFunction& pCalcAccelerations) const
 {
-    pOutputVelocity = pInputVelocity + pInputAcceleration * mTimeStep;
-    pOutputPosition = pInputPosition + pInputVelocity * mTimeStep;
+    Vectors accelerations;
+    pCalcAccelerations(pPositions, pVelocities, accelerations);
+
+    pPositions += pVelocities * mTimeStep;
+    pVelocities += accelerations * mTimeStep;
 }

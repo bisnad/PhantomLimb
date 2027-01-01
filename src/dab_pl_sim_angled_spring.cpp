@@ -27,7 +27,7 @@ AngledSpring::AngledSpring(MassPoint* pMassPoint1, MassPoint* pMassPoint2)
 , mRestAngle2(0.0f)
 , mAngleStiffness(0.1f)
 {
-    AngledSpring::update();
+    AngledSpring::updateRestDirection();
 }
 
 AngledSpring::AngledSpring(MassPoint* pMassPoint1, MassPoint* pMassPoint2, float pRestLength, float pStiffness, float pRestAngle1, float pAngleStiffness, float pDamping)
@@ -40,21 +40,21 @@ AngledSpring::AngledSpring(MassPoint* pMassPoint1, MassPoint* pMassPoint2, float
 , mRestAngle2(pRestAngle2)
 , mAngleStiffness(pAngleStiffness)
 {
-    AngledSpring::update();
+    AngledSpring::updateRestDirection();
 }
 
 void
 AngledSpring::setRestAngle1(float pRestAngle1)
 {
     mRestAngle1 = pRestAngle1;
-    update();
+    updateRestDirection();
 }
 
 void
 AngledSpring::setRestAngle2(float pRestAngle2)
 {
     mRestAngle2 = pRestAngle2;
-    update();
+    updateRestDirection();
 }
 
 float
@@ -70,10 +70,8 @@ AngledSpring::relAngle2() const
 }
 
 void
-AngledSpring::update()
+AngledSpring::updateRestDirection()
 {
-    Spring::update();
-
     const Eigen::Matrix3f rotation = refToDirection(prevDirection());
     const Vectorf<3> localDir = rotation.transpose() * mDirection;
     mAngle1 = std::atan2(localDir.y(), localDir.x());

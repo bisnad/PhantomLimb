@@ -16,7 +16,9 @@
 #include "dab_pl_sim_solver.h"
 #include "dab_pl_sim_euler_solver.h"
 #include "dab_pl_sim_leapfrog_solver.h"
+#include "dab_pl_sim_runge_kutta_solver.h"
 
+#include <functional>
 #include <vector>
 
 namespace dab
@@ -28,10 +30,19 @@ namespace pl
 /// Calculates the forces in a network of springs and moves its mass points.
 /// The simulation does not own the springs.
 ///
-/// One step consists of: the update...() functions that add forces, then solve(), then update().
+/// Example for one step:
+///
+///     simulation.solve(solver, [&]
+///     {
+///         simulation.updateGravity();
+///         simulation.updateLength();
+///     });
 class SpringSimulation : public Singleton<SpringSimulation>
 {
 public:
+    /// Adds forces to the mass points, based on their current positions and velocities.
+    using ForceFunction = std::function<void()>;
+
     SpringSimulation();
 
     /// Switches between 3D (the default) and 2D. Changing to planar moves all points to z = 0.
@@ -75,12 +86,23 @@ public:
     void updateDamping();
     void updatePropulsion();
 
-    /// Calculates the next positions and velocities with any solver. They take effect with update().
-    void solve(const Solver& pSolver);
+    /// Moves all mass points forward by one time step of the solver.
+    ///
+    /// The solver calls pAddForces whenever it needs the forces, possibly several times per step and
+    /// for positions that it only tries out. Therefore pAddForces must do nothing but add forces. In
+    /// particular, it must not change positions, such as for collisions, or add or remove springs.
+    ///
+    /// Forces that were added to mass points before the call act during the whole step.
+    /// All forces are cleared at the end.
+    void solve(const Solver& pSolver, const ForceFunction& pAddForces);
+
+    /// Call this after changing positions from outside, so that the springs are up to date.
     void update();
 
 protected:
     bool checkMassPointInSpring(const MassPoint* pMassPoint) const;
+
+    void updateSprings();
 
     /// Moves a point to the XY plane, if the space is planar.
     void keepInSpace(MassPoint* pMassPoint) const;
@@ -89,6 +111,8 @@ protected:
     std::vector<Spring*> mSprings; ///< all springs, including the directional and angled ones
     std::vector<DirSpring*> mDirSprings;
     std::vector<AngledSpring*> mAngledSprings;
+
+    std::vector<MassPoint*> mMovingPoints; ///< only used within solve()
 
     SimulationSpace mSpace;
 

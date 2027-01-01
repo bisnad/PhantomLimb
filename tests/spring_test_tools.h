@@ -25,6 +25,12 @@ const float sTimeStep = 0.05f;
 class TestSimulation
 {
 public:
+    TestSimulation()
+    : solver(&leapFrog)
+    {
+        leapFrog.setTimeStep(sTimeStep);
+    }
+
     ~TestSimulation()
     {
         for (dab::pl::Spring3D* spring : springs)
@@ -55,26 +61,28 @@ public:
     /// One simulation step, in the same order as in BodySimulation::update().
     void step()
     {
-        sim.updateGravity();
-        sim.updateDamping();
-        sim.updatePropulsion();
-        sim.updateLength();
-        solve();
-
-        sim.updateDir();
-        sim.updateAngle();
-        solve();
+        solve([this]
+        {
+            sim.updateGravity();
+            sim.updateDamping();
+            sim.updatePropulsion();
+            sim.updateLength();
+        });
+        solve([this]
+        {
+            sim.updateDir();
+            sim.updateAngle();
+        });
     }
 
-    void solve()
+    void solve(const dab::pl::SpringSimulation3D::ForceFunction& pAddForces)
     {
-        solver.setTimeStep(sTimeStep);
-        sim.solve(solver);
-        sim.update();
+        sim.solve(*solver, pAddForces);
     }
 
     dab::pl::SpringSimulation3D sim;
-    dab::pl::LeapFrogSolver solver;
+    dab::pl::LeapFrogSolver leapFrog;
+    dab::pl::Solver* solver; ///< leapfrog, unless a test changes it
     std::vector<dab::pl::Spring3D*> springs;
 };
 

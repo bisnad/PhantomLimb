@@ -11,7 +11,7 @@ DirSpring::DirSpring(MassPoint* pMassPoint1, MassPoint* pMassPoint2)
 , mRestDir(MathTools::refDir())
 , mDirStiffness(0.1f)
 {
-    DirSpring::update();
+    DirSpring::updateRestDirection();
 }
 
 DirSpring::DirSpring(MassPoint* pMassPoint1, MassPoint* pMassPoint2, float pRestLength, float pStiffness, const Vectorf<3>& pRestDir, float pDirStiffness, float pDamping)
@@ -19,7 +19,7 @@ DirSpring::DirSpring(MassPoint* pMassPoint1, MassPoint* pMassPoint2, float pRest
 , mRestDir(pRestDir)
 , mDirStiffness(pDirStiffness)
 {
-    DirSpring::update();
+    DirSpring::updateRestDirection();
 }
 
 void
@@ -27,14 +27,12 @@ DirSpring::setRestDir(const Vectorf<3>& pDir)
 {
     mRestDir = pDir.normalized();
 
-    update();
+    updateRestDirection();
 }
 
 void
-DirSpring::update()
+DirSpring::updateRestDirection()
 {
-    Spring::update();
-
     const Eigen::Matrix3f rotation = refToDirection(prevDirection());
     Vectorf<3> restDir = mRestDir;
 

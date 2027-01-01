@@ -22,9 +22,8 @@ SpringSimulation::setSpace(SimulationSpace pSpace)
 {
     mSpace = pSpace;
 
-    for (MassPoint* point : mMassPoints) keepInSpace(point);
     for (Spring* spring : mSprings) spring->setSpace(mSpace);
-    for (Spring* spring : mSprings) spring->update(); // now that all directions are up to date
+    update();
 }
 
 void
@@ -33,9 +32,7 @@ SpringSimulation::keepInSpace(MassPoint* pMassPoint) const
     if (mSpace != SimulationSpace::Planar) return;
 
     pMassPoint->position().z() = 0.0f;
-    pMassPoint->backupPosition().z() = 0.0f;
     pMassPoint->velocity().z() = 0.0f;
-    pMassPoint->backupVelocity().z() = 0.0f;
     pMassPoint->force().z() = 0.0f;
 }
 
@@ -276,40 +273,97 @@ SpringSimulation::updatePropulsion()
 }
 
 void
-SpringSimulation::solve(const Solver& pSolver)
+SpringSimulation::solve(const Solver& pSolver, const ForceFunction& pAddForces)
 {
+    mMovingPoints.clear();
+
     for (MassPoint* point : mMassPoints)
     {
         keepInSpace(point);
+        if (point->mass() > 0.0f) mMovingPoints.push_back(point);
+    }
 
-        Vectorf<3>& force = point->force();
+    const int pointCount = static_cast<int>(mMovingPoints.size());
+    Solver::Vectors startPositions(3, pointCount);
+    Solver::Vectors startVelocities(3, pointCount);
+    Solver::Vectors externalForces(3, pointCount);
 
-        for (int d = 0; d < 3; ++d)
+    for (int pI = 0; pI < pointCount; ++pI)
+    {
+        startPositions.col(pI) = mMovingPoints[pI]->position();
+        startVelocities.col(pI) = mMovingPoints[pI]->velocity();
+        externalForces.col(pI) = mMovingPoints[pI]->force();
+    }
+
+    const auto calcAccelerations = [&](const Solver::Vectors& pPositions, const Solver::Vectors& pVelocities, Solver::Vectors& pAccelerations)
+    {
+        bool moved = false;
+
+        for (int pI = 0; pI < pointCount; ++pI)
         {
-            if (std::isnan(force[d])) force[d] = 0.0f;
+            MassPoint* point = mMovingPoints[pI];
+
+            if (point->position() != pPositions.col(pI))
+            {
+                point->position() = pPositions.col(pI);
+                moved = true;
+            }
+            point->velocity() = pVelocities.col(pI);
+            point->force() = externalForces.col(pI);
         }
 
-        if (point->mass() > 0.0f)
-        {
-            pSolver.solve(point->position(), point->velocity(), force / point->mass(), point->backupPosition(), point->backupVelocity());
-        }
+        if (moved) updateSprings();
+        pAddForces();
 
-        // keep the previous values if the results are invalid
+        pAccelerations.resize(3, pointCount);
+
+        for (int pI = 0; pI < pointCount; ++pI)
+        {
+            MassPoint* point = mMovingPoints[pI];
+            Vectorf<3>& force = point->force();
+
+            for (int d = 0; d < 3; ++d)
+            {
+                if (std::isnan(force[d])) force[d] = 0.0f;
+            }
+            if (mSpace == SimulationSpace::Planar) force.z() = 0.0f;
+
+            pAccelerations.col(pI) = force / point->mass();
+        }
+    };
+
+    Solver::Vectors positions = startPositions;
+    Solver::Vectors velocities = startVelocities;
+    pSolver.solve(positions, velocities, calcAccelerations);
+
+    for (int pI = 0; pI < pointCount; ++pI)
+    {
         for (int d = 0; d < 3; ++d)
         {
-            if (std::isnan(point->backupPosition()[d])) point->backupPosition()[d] = point->position()[d];
-            if (std::isnan(point->backupVelocity()[d])) point->backupVelocity()[d] = point->velocity()[d];
+            // keep the previous values if the results are invalid
+            const float position = positions(d, pI);
+            const float velocity = velocities(d, pI);
+            mMovingPoints[pI]->position()[d] = std::isnan(position) ? startPositions(d, pI) : position;
+            mMovingPoints[pI]->velocity()[d] = std::isnan(velocity) ? startVelocities(d, pI) : velocity;
         }
     }
+
+    for (MassPoint* point : mMassPoints) point->setForce(Vectorf<3>::Zero());
+
+    update();
 }
 
 void
 SpringSimulation::update()
 {
-    for (MassPoint* point : mMassPoints)
-    {
-        point->update();
-        keepInSpace(point);
-    }
-    for (Spring* spring : mSprings) spring->update();
+    for (MassPoint* point : mMassPoints) keepInSpace(point);
+
+    updateSprings();
+}
+
+void
+SpringSimulation::updateSprings()
+{
+    for (Spring* spring : mSprings) spring->updateDirection();
+    for (Spring* spring : mSprings) spring->updateRestDirection();
 }

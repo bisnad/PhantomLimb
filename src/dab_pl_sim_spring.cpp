@@ -42,7 +42,7 @@ Spring::Spring(MassPoint* pMassPoint1, MassPoint* pMassPoint2, float pRestLength
     connect(mMassPoint1);
     connect(mMassPoint2);
 
-    Spring::update();
+    updateDirection();
 }
 
 Spring::~Spring()
@@ -123,6 +123,13 @@ Spring::prevDirection() const
 void
 Spring::update()
 {
+    updateDirection();
+    updateRestDirection();
+}
+
+void
+Spring::updateDirection()
+{
     Vectorf<3>& position1 = mMassPoint1->position();
     Vectorf<3>& position2 = mMassPoint2->position();
 
@@ -132,8 +139,12 @@ Spring::update()
 
         for (int d = 0; d < dim; ++d)
         {
-            position1[d] += randomNudge();
-            position2[d] += randomNudge();
+            const float nudge1 = randomNudge();
+            const float nudge2 = randomNudge();
+
+            // fixed points stay where they are, unless both are fixed
+            if (mMassPoint1->mass() > 0.0f || mMassPoint2->mass() <= 0.0f) position1[d] += nudge1;
+            if (mMassPoint2->mass() > 0.0f || mMassPoint1->mass() <= 0.0f) position2[d] += nudge2;
         }
     }
 

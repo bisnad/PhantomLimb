@@ -31,7 +31,7 @@ public:
     float dirStiffness() const { return mDirStiffness; }
     void setDirStiffness(float pDirStiffness) { mDirStiffness = pDirStiffness; }
 
-    void update() override;
+    void updateRestDirection() override;
 
 protected:
     Vectorf<3> mRestDir;
