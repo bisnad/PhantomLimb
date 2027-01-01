@@ -5,7 +5,9 @@
 #include "dab_pl_json_reader.h"
 #include "dab_pl_json_writer.h"
 
+#include <algorithm>
 #include <map>
+#include <regex>
 #include <set>
 
 using namespace dab;
@@ -191,6 +193,36 @@ writeCreatures(const CreatureData& pCreatures, json& pData)
 }
 
 json
+writeSkeleton(const SkeletonTrackData& pSkeleton)
+{
+    std::vector<float> positions;
+    for (const Vectorf<3>& position : pSkeleton.mPositions) positions.insert(positions.end(), position.data(), position.data() + 3);
+
+    return { { "Index", pSkeleton.mSkeletonId }, { "Active", pSkeleton.mValid }, { "Positions", positions } };
+}
+
+json
+writeSkeletonAttachment(const SkeletonAttachmentData& pAttachment)
+{
+    json data = {
+        { "Name", pAttachment.mName },
+        { "Segment", pAttachment.mSegment },
+        { "MassPoint", pAttachment.mMassPoint },
+        { "Spring", pAttachment.mSpring },
+        { "Skeleton", pAttachment.mSkeleton },
+        { "SkeletonJoint1", Skeleton::jointName(pAttachment.mJoint1) },
+        { "SkeletonJoint2", pAttachment.mMassPoint >= 0 ? "" : Skeleton::jointName(pAttachment.mJoint2) },
+        { "AttachmentOffset", pAttachment.mOffset },
+        { "Mirrored", pAttachment.mMirrored ? 1 : 0 },
+
+        // not in files of the original software
+        { "AttachmentStiffness", pAttachment.mStiffness } };
+    if (pAttachment.mMassesKnown) data["OriginalMasses"] = pAttachment.mMasses;
+
+    return data;
+}
+
+json
 writeBoundary(const Boundary& pBoundary, size_t pIndex)
 {
     std::vector<float> coordinates;
@@ -283,8 +315,9 @@ readConnection(const JsonReader& pData)
     return connection;
 }
 
+/// Returns either the ones of body segments or the ones without a segment, which belong to skeletons.
 std::vector<ActuatorData>
-readActuators(const JsonReader& pData, const std::string& pListKey, const std::string& pObjectKey, bool pMotors)
+readActuators(const JsonReader& pData, const std::string& pListKey, const std::string& pObjectKey, bool pMotors, bool pSkeletons = false)
 {
     std::vector<ActuatorData> actuators;
 
@@ -297,8 +330,7 @@ readActuators(const JsonReader& pData, const std::string& pListKey, const std::s
         actuator.mSpring = data.get<int>("Spring");
         actuator.mEffectScale = data.get<float>("EffectScale", 1.0f);
 
-        // The sensors of skeletons have no segment. The skeletons create them.
-        if (actuator.mSegment.empty()) continue;
+        if (actuator.mSegment.empty() != pSkeletons) continue;
 
         if (pMotors)
         {
@@ -490,6 +522,79 @@ readBoundary(const JsonReader& pData)
     return boundary;
 }
 
+const int sMaxSkeletonCount = 100; ///< so that a faulty file can't create millions of them
+
+int
+readSkeletonIndex(const JsonReader& pData, const std::string& pKey)
+{
+    return readIndex(pData, pKey, sMaxSkeletonCount);
+}
+
+SkeletonTrackData
+readSkeleton(const JsonReader& pData)
+{
+    SkeletonTrackData skeleton;
+    skeleton.mSkeletonId = readSkeletonIndex(pData, "Index");
+    skeleton.mValid = pData.get<bool>("Active");
+
+    const std::array<float, SkeletonTrackData::sJointCount * 3> positions = pData.floats<SkeletonTrackData::sJointCount * 3>("Positions");
+    for (int jI = 0; jI < SkeletonTrackData::sJointCount; ++jI) skeleton.mPositions[jI] = Vectorf<3>(positions[jI * 3], positions[jI * 3 + 1], positions[jI * 3 + 2]);
+
+    return skeleton;
+}
+
+SkeletonJoint
+readJoint(const JsonReader& pData, const std::string& pKey)
+{
+    SkeletonJoint joint = SkeletonJoint::Torso;
+    if (!Skeleton::findJoint(pData.get<std::string>(pKey), joint)) pData.child(pKey).fail("is unknown");
+    return joint;
+}
+
+SkeletonAttachmentData
+readSkeletonAttachment(const JsonReader& pData, const std::vector<SegmentData>& pSegments)
+{
+    SkeletonAttachmentData attachment;
+    attachment.mName = pData.get<std::string>("Name");
+    attachment.mSegment = pData.get<std::string>("Segment");
+    attachment.mMassPoint = pData.get<int>("MassPoint", -1); // missing in some old files
+    attachment.mSpring = pData.get<int>("Spring", -1);
+    attachment.mSkeleton = readSkeletonIndex(pData, "Skeleton");
+    attachment.mJoint1 = readJoint(pData, "SkeletonJoint1");
+    attachment.mJoint2 = attachment.mMassPoint >= 0 ? attachment.mJoint1 : readJoint(pData, "SkeletonJoint2");
+    attachment.mOffset = pData.get<float>("AttachmentOffset");
+    attachment.mMirrored = pData.get<int>("Mirrored") != 0;
+    attachment.mStiffness = pData.get<float>("AttachmentStiffness", 1.0f);
+    attachment.mMassesKnown = pData.has("OriginalMasses");
+    if (attachment.mMassesKnown) attachment.mMasses = pData.list<float>("OriginalMasses");
+
+    const auto segment = std::find_if(pSegments.begin(), pSegments.end(), [&](const SegmentData& pSegment) { return pSegment.mName == attachment.mSegment; });
+    if (segment == pSegments.end()) pData.child("Segment").fail("doesn't exist");
+
+    // a mass point is used if both are given, as in the original software
+    if (attachment.mMassPoint >= 0) readIndex(pData, "MassPoint", segment->mSprings.size() + 1);
+    else readIndex(pData, "Spring", segment->mSprings.size());
+
+    return attachment;
+}
+
+/// Skeletons are only listed in new files. In old ones, they can be recognised by their sensors.
+int
+countSkeletons(const SimulationData& pData)
+{
+    static const std::regex sensorName("Skeleton([0-9]{1,2})_.*");
+    int count = 0;
+    for (const SkeletonTrackData& skeleton : pData.mSkeletons) count = std::max(count, skeleton.mSkeletonId + 1);
+    for (const SkeletonAttachmentData& attachment : pData.mSkeletonAttachments) count = std::max(count, attachment.mSkeleton + 1);
+    for (const ActuatorData& sensor : pData.mSkeletonSensors)
+    {
+        std::smatch match;
+        if (std::regex_match(sensor.mName, match, sensorName)) count = std::max(count, std::stoi(match[1]) + 1);
+    }
+
+    return count;
+}
+
 } // namespace
 
 std::string
@@ -531,8 +636,16 @@ SerializeFormat::write(const SimulationData& pData)
             { "Force", attraction.mForce } } } });
     }
 
-    // expected by the original software
-    data["SkeletonAttachments"] = json::array();
+    json sensors = json::array();
+    for (const ActuatorData& sensor : pData.mSkeletonSensors) sensors.push_back({ { "SensorNeuron", writeActuator(sensor, false) } });
+    for (const json& sensor : data["SensorNeurons"]) sensors.push_back(sensor);
+    data["SensorNeurons"] = sensors;
+
+    json& skeletons = data["Skeletons"] = json::array();
+    for (const SkeletonTrackData& skeleton : pData.mSkeletons) skeletons.push_back({ { "Skeleton", writeSkeleton(skeleton) } });
+
+    json& attachments = data["SkeletonAttachments"] = json::array();
+    for (const SkeletonAttachmentData& attachment : pData.mSkeletonAttachments) attachments.push_back({ { "SkeletonAttachment", writeSkeletonAttachment(attachment) } });
 
     return JsonWriter::toText(data);
 }
@@ -582,6 +695,17 @@ SerializeFormat::readSimulation(const std::string& pText)
     }
 
     simulation.mCreatures = readCreatures(reader);
+    simulation.mSkeletonSensors = readActuators(reader, "SensorNeurons", "SensorNeuron", false, true);
+
+    if (reader.has("Skeletons"))
+    {
+        for (const JsonReader& skeleton : reader.objects("Skeletons", "Skeleton")) simulation.mSkeletons.push_back(readSkeleton(skeleton));
+    }
+    if (reader.has("SkeletonAttachments"))
+    {
+        for (const JsonReader& attachment : reader.objects("SkeletonAttachments", "SkeletonAttachment")) simulation.mSkeletonAttachments.push_back(readSkeletonAttachment(attachment, simulation.mCreatures.mSegments));
+    }
+    simulation.mSkeletonCount = countSkeletons(simulation);
 
     return simulation;
 }

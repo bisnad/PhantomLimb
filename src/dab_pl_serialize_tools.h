@@ -28,12 +28,12 @@ class BodySegment;
 class SerializeTools : public Singleton<SerializeTools>
 {
 public:
-    /// Everything in the simulation: settings, boundaries, and all creatures with their current state.
+    /// Everything in the simulation: settings, boundaries, skeletons, and all creatures with their current state.
     /// Not included: the solver, and springs that don't belong to a body segment.
     void saveSimulation(const std::string& pFileName);
 
     /// Adds the creatures and boundaries of a file to the simulation, and replaces the settings. Boundaries
-    /// with the same name are replaced. Fails if a segment or neuron of the file exists already, so you
+    /// with the same name are replaced. Skeletons are added if there are not enough. Fails if a segment or neuron of the file exists already, so you
     /// usually have to remove the existing creatures first.
     void restoreSimulation(const std::string& pFileName);
 
@@ -80,7 +80,11 @@ protected:
 
     /// Makes sure that create() can't fail.
     static void check(const CreatureData& pCreatures);
-    static void create(const CreatureData& pCreatures);
+    /// If pReplaceSkeletonNeurons is false, existing neurons of skeletons stay as they are.
+    static void create(const CreatureData& pCreatures, bool pReplaceSkeletonNeurons);
+
+    static void gatherSkeletons(SimulationData& pData);
+    static void createAttachments(const std::vector<SkeletonAttachmentData>& pAttachments);
 };
 
 } // namespace pl

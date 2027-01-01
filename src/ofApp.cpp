@@ -21,6 +21,7 @@ void ofApp::setup()
 	if (!mRenderer.setup()) ofLogError("ofApp") << "shaders or textures are missing in " << ofToDataPath("", true);
 
 	if (!mBoundaryRenderer.setup()) ofLogError("ofApp") << "boundaries can't be drawn";
+	if (!mSkeletonRenderer.setup()) ofLogError("ofApp") << "skeletons can't be drawn";
 	if (!mPostProcessing.setup(ofGetWidth(), ofGetHeight())) ofLogError("ofApp") << "the glow and focus effects are not available";
 	updateGlow();
 	mPostProcessing.focus().mDistance = 0.9f;
@@ -114,8 +115,70 @@ void ofApp::toggleAttraction()
 }
 
 //--------------------------------------------------------------
+void ofApp::createSkeletonCreatures()
+{
+	removeCreatures();
+	BodySimulation& simulation = BodySimulation::get();
+	if (simulation.skeletons().empty()) simulation.addSkeletons(1);
+	mSkeletonMoves = true;
+	mShowSkeleton = true;
+	moveSkeleton();
+
+	const SkeletonJoint joints[][2] = {
+		{ SkeletonJoint::Neck, SkeletonJoint::Head },
+		{ SkeletonJoint::LeftElbow, SkeletonJoint::LeftHand },
+		{ SkeletonJoint::RightElbow, SkeletonJoint::RightHand } };
+
+	for (int sI = 0; sI < 3; ++sI)
+	{
+		const std::string name = "string" + ofToString(sI);
+		BodySegment* segment = new BodySegment(name, simulation.skeleton(0)->jointPosition(joints[sI][1]));
+		for (int i = 0; i < 12; ++i) segment->extend(Vectorf<3>(0.02f, 0.0f, 0.0f), 3.0f * (1.0f - i / 12.0f));
+
+		new SkeletonAttachment(name + "_attachment", name, 0, 0, joints[sI][0], joints[sI][1], 0.0f);
+	}
+
+	mCamera.setPosition(0.0f, 0.0f, 1.1f);
+	mCamera.lookAt(glm::vec3(0.0f, 0.0f, 0.0f));
+}
+
+//--------------------------------------------------------------
+void ofApp::moveSkeleton()
+{
+	mSkeletonTime += 1.0f / 60.0f;
+	const float sway = 0.04f * sin(mSkeletonTime * 2.0f);
+
+	SkeletonTrackData data;
+	data.mValid = true;
+	const auto set = [&](SkeletonJoint joint, float x, float y, float z) { data.position(joint) = Vectorf<3>(x, y, z); };
+	set(SkeletonJoint::Torso, sway, 0.0f, 0.0f);
+	set(SkeletonJoint::Neck, sway * 1.3f, 0.13f, 0.0f);
+	set(SkeletonJoint::Head, sway * 1.8f, 0.2f, 0.0f);
+
+	for (int side : { -1, 1 })
+	{
+		const bool left = side < 0;
+		const float upperArm = 0.5f * sin(mSkeletonTime * 2.0f + (left ? 0.0f : 1.5f));
+		const float lowerArm = upperArm + 0.8f * sin(mSkeletonTime * 3.0f);
+		const float shoulder = sway * 1.3f + side * 0.07f;
+		const float elbowX = shoulder + side * 0.1f * cos(upperArm);
+		const float elbowY = 0.11f + 0.1f * sin(upperArm);
+		set(left ? SkeletonJoint::LeftShoulder : SkeletonJoint::RightShoulder, shoulder, 0.11f, 0.0f);
+		set(left ? SkeletonJoint::LeftElbow : SkeletonJoint::RightElbow, elbowX, elbowY, 0.0f);
+		set(left ? SkeletonJoint::LeftHand : SkeletonJoint::RightHand, elbowX + side * 0.1f * cos(lowerArm), elbowY + 0.1f * sin(lowerArm), 0.05f * sin(mSkeletonTime));
+		set(left ? SkeletonJoint::LeftHip : SkeletonJoint::RightHip, sway * 0.8f + side * 0.045f, -0.07f, 0.0f);
+		set(left ? SkeletonJoint::LeftKnee : SkeletonJoint::RightKnee, sway * 0.5f + side * 0.055f, -0.2f, 0.02f);
+		set(left ? SkeletonJoint::LeftFoot : SkeletonJoint::RightFoot, side * 0.055f, -0.33f, 0.0f);
+	}
+
+	BodySimulation::get().updateSkeleton(data);
+}
+
+//--------------------------------------------------------------
 void ofApp::removeCreatures()
 {
+	mSkeletonMoves = false;
+	BodySimulation::get().removeSkeletons();
 	BodySimulation::get().removeBodySegments();
 	NeuralSimulation::get().removeNeurons();
 }
@@ -129,6 +192,7 @@ void ofApp::saveAll()
 		RenderSettings settings;
 		mRenderer.gatherSettings(settings);
 		mPostProcessing.gatherSettings(settings);
+		settings.mShowSkeletons = mShowSkeleton;
 		SerializeTools::get().saveSimulation(ofToDataPath("saved/simulation.json"));
 		SerializeTools::get().saveVisualization(ofToDataPath("saved/visualization.json"), settings);
 		mMessage = "saved";
@@ -160,6 +224,7 @@ void ofApp::openFile(const std::string& fileName)
 			const RenderSettings settings = tools.deserializeVisualization(text);
 			mRenderer.applySettings(settings);
 			mPostProcessing.applySettings(settings);
+			mShowSkeleton = settings.mShowSkeletons;
 		}
 		else if (text.find("\"SimulationSettings\"") != std::string::npos)
 		{
@@ -214,7 +279,11 @@ void ofApp::dragEvent(ofDragInfo info)
 //--------------------------------------------------------------
 void ofApp::update()
 {
-	if (!mPaused) BodySimulation::get().update();
+	if (!mPaused)
+	{
+		if (mSkeletonMoves) moveSkeleton();
+		BodySimulation::get().update();
+	}
 
 	const float textureColorScale = mShowTexture ? 1.0f : 0.0f;
 	for (const auto& segment : BodyVisualization::get().visualBodySegments()) segment->style().mTextureColorScale = textureColorScale;
@@ -246,6 +315,7 @@ void ofApp::draw()
 	mCamera.begin();
 	mBoundaryRenderer.renderRegions(BodyVisualization::get());
 	mBoundaryRenderer.renderLines(BodyVisualization::get());
+	if (mShowSkeleton) mSkeletonRenderer.render(BodySimulation::get());
 	for (const PointAttraction* attraction : BodySimulation::get().pointAttractions())
 	{
 		const Vectorf<3>& position = attraction->position();
@@ -259,7 +329,7 @@ void ofApp::draw()
 	ofDrawBitmapString("s: surface   l: long lines   c: cross lines   t: texture   +/-: line width   space: pause", 20, 30);
 	ofDrawBitmapString("g: glow   f: focus " + std::string(focus.mEnabled ? "on" : "off") + "   up/down: focal plane at " + ofToString(focus.mDistance, 2) + "   left/right: blur " + ofToString(focus.mMaxBlur, 0), 20, 50);
 	ofDrawBitmapString("b: boundary   r: filled region   a: attraction", 20, 70);
-	ofDrawBitmapString("w: save   e: load   n: next creature   or drop a file on the window", 20, 90);
+	ofDrawBitmapString("w: save   e: load   n: next creature   k: skeleton   j: show/hide skeleton   or drop a file on the window", 20, 90);
 	ofDrawBitmapString(mMessage, 20, 120);
 }
 
@@ -308,6 +378,8 @@ void ofApp::keyPressed(int key)
 	else if (key == 'w') saveAll();
 	else if (key == 'e') loadAll();
 	else if (key == 'n') openNextCreature();
+	else if (key == 'k') createSkeletonCreatures();
+	else if (key == 'j') mShowSkeleton = !mShowSkeleton;
 	else if (key == 'r') mShowRegion = !mShowRegion;
 	else if (key == 'a') toggleAttraction();
 	else if (key == 'f') focus.mEnabled = !focus.mEnabled;

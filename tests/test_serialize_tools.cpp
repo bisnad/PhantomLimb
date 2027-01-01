@@ -88,6 +88,7 @@ struct Empty
     {
         body.removeBodySegments();
         body.removeBoundaries();
+        body.removeSkeletons();
         while (!neurons.neurons().empty()) delete neurons.neurons().back(); // including those of skeletons
         body.setSolver(LeapFrogSolver::get());
         body.setSpringSimStepCount(50);
@@ -513,7 +514,8 @@ TEST_CASE("original files are restored completely")
         world.tools.restoreSimulation(dataFile("simulations/test_Sim.json"));
         CHECK(world.body.bodySegments().size() == 5);
         CHECK(world.neurons.neurons().size() == 230);
-        CHECK(world.body.sensorNeurons().size() == 20); // without the 56 sensors of skeletons
+        CHECK(world.body.skeletons().size() == 4);
+        CHECK(world.body.sensorNeurons().size() == 76); // 56 of them belong to skeletons
         CHECK(world.body.segmentBoundaries(world.body.bodySegments()[0]->name()).size() == 1);
         CHECK(world.body.boundaries().size() > 1);
     }

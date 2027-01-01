@@ -191,6 +191,10 @@
     <ClCompile Include="src\dab_pl_sim_neuron.cpp" />
     <ClCompile Include="src\dab_pl_sim_neural_connection.cpp" />
     <ClCompile Include="src\dab_pl_sim_neural_simulation.cpp" />
+    <ClCompile Include="src\dab_pl_vis_skeleton_renderer.cpp" />
+    <ClCompile Include="src\dab_pl_skeleton_tracker.cpp" />
+    <ClCompile Include="src\dab_pl_sim_skeleton_attachment.cpp" />
+    <ClCompile Include="src\dab_pl_sim_skeleton.cpp" />
     <ClCompile Include="src\dab_pl_serialize_tools.cpp" />
     <ClCompile Include="src\dab_pl_serialize_data.cpp" />
     <ClCompile Include="src\clipper\clipper.cpp" />
@@ -264,6 +268,10 @@
     <ClInclude Include="src\dab_pl_sim_neuron.h" />
     <ClInclude Include="src\dab_pl_sim_neural_connection.h" />
     <ClInclude Include="src\dab_pl_sim_neural_simulation.h" />
+    <ClInclude Include="src\dab_pl_vis_skeleton_renderer.h" />
+    <ClInclude Include="src\dab_pl_skeleton_tracker.h" />
+    <ClInclude Include="src\dab_pl_sim_skeleton_attachment.h" />
+    <ClInclude Include="src\dab_pl_sim_skeleton.h" />
     <ClInclude Include="src\dab_pl_vis_render_settings.h" />
     <ClInclude Include="src\dab_pl_json_writer.h" />
     <ClInclude Include="src\dab_pl_json_reader.h" />

@@ -21,6 +21,7 @@ BodySimulation::BodySimulation()
 
 BodySimulation::~BodySimulation()
 {
+    removeSkeletons();
     removeBoundaries();
 }
 
@@ -51,6 +52,7 @@ BodySimulation::updateSprings()
         simulation.updateLength();
     });
 
+    updateSkeletonAttachments();
     updateCollisions();
     updateWrapping();
 
@@ -61,6 +63,15 @@ BodySimulation::updateSprings()
         for (PointAttraction* attraction : pointAttractions()) attraction->update();
         updateRepulsion();
     });
+}
+
+void
+BodySimulation::updateSkeletonAttachments()
+{
+    bool moved = false;
+    for (SkeletonAttachment* attachment : skeletonAttachments()) moved = attachment->update() || moved;
+
+    if (moved) SpringSimulation::get().update();
 }
 
 void
@@ -254,12 +265,50 @@ BodySimulation::removeBodySegment(BodySegment* pSegment)
     {
         if (attraction->mBodySegment == pSegment) delete attraction;
     }
+
+    const std::vector<SkeletonAttachment*> attachments = skeletonAttachments();
+    for (SkeletonAttachment* attachment : attachments)
+    {
+        if (attachment->mBodySegment == pSegment) delete attachment;
+    }
 }
 
 void
 BodySimulation::removePointAttractions()
 {
     while (!pointAttractions().empty()) delete pointAttractions().back();
+}
+
+Skeleton*
+BodySimulation::skeleton(unsigned int pSkeletonIndex) const
+{
+    return pSkeletonIndex < mSkeletons.size() ? mSkeletons[pSkeletonIndex].get() : nullptr;
+}
+
+void
+BodySimulation::addSkeletons(int pSkeletonCount)
+{
+    for (int sI = 0; sI < pSkeletonCount; ++sI) mSkeletons.emplace_back(new Skeleton(static_cast<int>(mSkeletons.size())));
+}
+
+void
+BodySimulation::updateSkeleton(const SkeletonTrackData& pTrackData)
+{
+    // negative ids become large numbers, which don't exist
+    Skeleton* trackedSkeleton = skeleton(static_cast<unsigned int>(pTrackData.mSkeletonId));
+    if (trackedSkeleton != nullptr) trackedSkeleton->update(pTrackData);
+}
+
+void
+BodySimulation::removeSkeletons()
+{
+    mSkeletons.clear();
+}
+
+void
+BodySimulation::removeSkeletonAttachments()
+{
+    while (!skeletonAttachments().empty()) delete skeletonAttachments().back();
 }
 
 BodySegment*

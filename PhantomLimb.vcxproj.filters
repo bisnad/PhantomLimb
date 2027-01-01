@@ -133,6 +133,18 @@
     <ClCompile Include="src\dab_pl_sim_neural_simulation.cpp">
       <Filter>src</Filter>
     </ClCompile>
+    <ClCompile Include="src\dab_pl_vis_skeleton_renderer.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="src\dab_pl_skeleton_tracker.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="src\dab_pl_sim_skeleton_attachment.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="src\dab_pl_sim_skeleton.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
     <ClCompile Include="src\dab_pl_serialize_tools.cpp">
       <Filter>src</Filter>
     </ClCompile>
@@ -1383,6 +1395,18 @@
       <Filter>src</Filter>
     </ClInclude>
     <ClInclude Include="src\dab_pl_sim_neural_simulation.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="src\dab_pl_vis_skeleton_renderer.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="src\dab_pl_skeleton_tracker.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="src\dab_pl_sim_skeleton_attachment.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="src\dab_pl_sim_skeleton.h">
       <Filter>src</Filter>
     </ClInclude>
     <ClInclude Include="src\dab_pl_vis_render_settings.h">

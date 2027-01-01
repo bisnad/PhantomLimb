@@ -4,6 +4,7 @@
 #include "dab_pl_vis_body_renderer.h"
 #include "dab_pl_vis_boundary_renderer.h"
 #include "dab_pl_vis_post_processing.h"
+#include "dab_pl_vis_skeleton_renderer.h"
 
 /// Shows a simple creature. The mouse turns and zooms the camera.
 class ofApp : public ofBaseApp
@@ -20,6 +21,8 @@ class ofApp : public ofBaseApp
 		void createCreature();
 		void createBoundary();
 		void toggleAttraction(); ///< pulls the tip of an arm towards a point
+		void createSkeletonCreatures(); ///< a dancing skeleton with strings at its head and hands
+		void moveSkeleton(); ///< instead of a tracking camera
 		void removeCreatures();
 		void saveAll(); ///< the simulation and the visualization
 		void loadAll();
@@ -29,6 +32,7 @@ class ofApp : public ofBaseApp
 
 		dab::pl::BodyRenderer mRenderer;
 		dab::pl::BoundaryRenderer mBoundaryRenderer;
+		dab::pl::SkeletonRenderer mSkeletonRenderer;
 		dab::pl::PostProcessing mPostProcessing;
 		ofEasyCam mCamera;
 		bool mPaused = false;
@@ -38,6 +42,9 @@ class ofApp : public ofBaseApp
 		bool mShowTexture = false;
 		bool mShowGlow = true;
 		bool mShowRegion = false;
+		bool mShowSkeleton = true;
+		bool mSkeletonMoves = false;
+		float mSkeletonTime = 0.0f;
 		float mLineWidth = 1.0f;
 		int mCreatureIndex = -1;
 		std::string mMessage;

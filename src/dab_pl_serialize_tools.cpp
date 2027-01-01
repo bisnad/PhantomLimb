@@ -315,6 +315,60 @@ SerializeTools::serializeCreature(const std::string& pSegmentName) const
     return SerializeFormat::write(gather(segments, false));
 }
 
+void
+SerializeTools::gatherSkeletons(SimulationData& pData)
+{
+    const BodySimulation& bodySimulation = BodySimulation::get();
+
+    for (const auto& skeleton : bodySimulation.skeletons())
+    {
+        SkeletonTrackData data;
+        data.mSkeletonId = skeleton->id();
+        data.mValid = skeleton->active();
+        for (int jI = 0; jI < SkeletonTrackData::sJointCount; ++jI) data.mPositions[jI] = skeleton->jointPosition(static_cast<SkeletonJoint>(jI));
+        pData.mSkeletons.push_back(data);
+    }
+
+    for (const SensorNeuron* sensor : bodySimulation.sensorNeurons())
+    {
+        const DirSensor* dirSensor = dynamic_cast<const DirSensor*>(sensor);
+        if (dirSensor == nullptr || sensor->segment() != nullptr || sensor->neuron() == nullptr || !isSkeletonName(sensor->name())) continue;
+
+        ActuatorData data;
+        data.mName = sensor->name();
+        data.mNeuron = sensor->neuron()->name();
+        data.mSpring = -1;
+        data.mMinDirection = dirSensor->minDirection();
+        data.mMaxDirection = dirSensor->maxDirection();
+        data.mEffectScale = sensor->effectScale();
+        pData.mSkeletonSensors.push_back(data);
+    }
+
+    for (const SkeletonAttachment* attachment : bodySimulation.skeletonAttachments())
+    {
+        // an attachment to something that doesn't exist couldn't be loaded
+        if (attachment->findPoints()[0] == nullptr) continue;
+
+        SkeletonAttachmentData data;
+        data.mName = attachment->name();
+        data.mSegment = attachment->segment()->name();
+        data.mMassPoint = attachment->massPointIndex();
+        data.mSpring = attachment->springIndex();
+        data.mSkeleton = attachment->skeletonIndex();
+        data.mJoint1 = attachment->joint1();
+        data.mJoint2 = attachment->joint2();
+        data.mOffset = attachment->offset();
+        data.mMirrored = attachment->mirrored();
+        data.mStiffness = attachment->stiffness();
+        data.mMassesKnown = true;
+        for (const SkeletonAttachment::HeldPoint& heldPoint : attachment->mHeldPoints)
+        {
+            if (heldPoint.mPoint != nullptr) data.mMasses.push_back(heldPoint.mOriginalMass);
+        }
+        pData.mSkeletonAttachments.push_back(data);
+    }
+}
+
 std::string
 SerializeTools::serializeSimulation() const
 {
@@ -351,6 +405,8 @@ SerializeTools::serializeSimulation() const
         attractionData.mForce = attraction->force();
         data.mAttractions.push_back(attractionData);
     }
+
+    gatherSkeletons(data);
 
     const std::vector<BodySegment*>& segments = bodySimulation.bodySegments();
     data.mCreatures = gather(std::vector<const BodySegment*>(segments.begin(), segments.end()), true);
@@ -450,7 +506,7 @@ SerializeTools::check(const CreatureData& pCreatures)
 }
 
 void
-SerializeTools::create(const CreatureData& pCreatures)
+SerializeTools::create(const CreatureData& pCreatures, bool pReplaceSkeletonNeurons)
 {
     BodySimulation& bodySimulation = BodySimulation::get();
     NeuralSimulation& neuralSimulation = NeuralSimulation::get();
@@ -459,9 +515,24 @@ SerializeTools::create(const CreatureData& pCreatures)
     for (const NeuronData& data : pCreatures.mNeurons)
     {
         // the neurons of skeletons can exist already
-        if (neuralSimulation.neuron(data.mName) != nullptr) continue;
+        Neuron* neuron = neuralSimulation.neuron(data.mName);
+        if (neuron != nullptr && !pReplaceSkeletonNeurons) continue;
 
-        Neuron* neuron = new Neuron(data.mName, data.mActivity, data.mMinActivity, data.mMaxActivity, data.mGain, data.mDecay, data.mFireThreshold, data.mFireDecay, data.mRefractoryPeriod);
+        if (neuron == nullptr)
+        {
+            neuron = new Neuron(data.mName, data.mActivity, data.mMinActivity, data.mMaxActivity, data.mGain, data.mDecay, data.mFireThreshold, data.mFireDecay, data.mRefractoryPeriod);
+        }
+        else
+        {
+            neuron->mActivity = data.mActivity;
+            neuron->mMinActivity = data.mMinActivity;
+            neuron->mMaxActivity = data.mMaxActivity;
+            neuron->mGain = data.mGain;
+            neuron->mDecay = data.mDecay;
+            neuron->mFireThreshold = data.mFireThreshold;
+            neuron->mFireDecay = data.mFireDecay;
+            neuron->mRefractoryPeriod = data.mRefractoryPeriod;
+        }
         neuron->mBackupActivity = data.mNextActivity;
         neuron->mCurrentRefractoryPeriod = data.mCurrentRefractoryPeriod;
     }
@@ -577,11 +648,44 @@ SerializeTools::create(const CreatureData& pCreatures)
 }
 
 void
+SerializeTools::createAttachments(const std::vector<SkeletonAttachmentData>& pAttachments)
+{
+    for (const SkeletonAttachmentData& data : pAttachments)
+    {
+        SkeletonAttachment* attachment;
+        if (data.mMassPoint >= 0) attachment = new SkeletonAttachment(data.mName, data.mSegment, data.mMassPoint, data.mSkeleton, data.mJoint1);
+        else attachment = new SkeletonAttachment(data.mName, data.mSegment, data.mSpring, data.mSkeleton, data.mJoint1, data.mJoint2, data.mOffset, data.mMirrored);
+        attachment->setStiffness(data.mStiffness);
+
+        const std::array<MassPoint*, 2> points = attachment->findPoints();
+        std::vector<float> masses = data.mMasses;
+
+        if (!data.mMassesKnown && points[0]->mass() == 0.0f)
+        {
+            // The original software saved the masses during the attachment, and the creature stayed fixed
+            // after it. Use the mass of new points instead, unless the point is fixed for another reason.
+            const BodySegment* segment = attachment->segment();
+            for (const MassPoint* point : points)
+            {
+                const bool fixed = (segment->mRootFixed && point == segment->massPoint(0)) || (segment->mTipFixed && point == segment->massPoint(static_cast<unsigned int>(segment->springs().size())));
+                masses.push_back(fixed ? 0.0f : segment->mPointMass);
+            }
+        }
+
+        for (size_t pI = 0; pI < points.size() && pI < masses.size(); ++pI)
+        {
+            attachment->mHeldPoints[pI].mPoint = points[pI];
+            attachment->mHeldPoints[pI].mOriginalMass = masses[pI];
+        }
+    }
+}
+
+void
 SerializeTools::deserializeCreature(const std::string& pText)
 {
     const CreatureData creature = SerializeFormat::readCreature(pText);
     check(creature);
-    create(creature);
+    create(creature, false);
 }
 
 void
@@ -591,7 +695,7 @@ SerializeTools::deserializeCreature(const std::string& pText, const std::string&
     if (!pCreatureName.empty()) addPrefix(creature, pCreatureName + "_");
     transform(creature, pPosition, pDirection, pScale);
     check(creature);
-    create(creature);
+    create(creature, false);
 }
 
 void
@@ -619,7 +723,30 @@ SerializeTools::deserializeSimulation(const std::string& pText)
     BodySegment::configureWidth(data.mSegmentDefaults.mWidth);
 
     for (const Boundary& boundary : data.mBoundaries) bodySimulation.addBoundary(boundary);
-    create(data.mCreatures);
+
+    // before the creatures, so that the sensors have the same order as before
+    bodySimulation.addSkeletons(data.mSkeletonCount - static_cast<int>(bodySimulation.skeletons().size()));
+    for (const ActuatorData& sensorData : data.mSkeletonSensors)
+    {
+        DirSensor* sensor = dynamic_cast<DirSensor*>(bodySimulation.sensorNeuron(sensorData.mName));
+        if (sensor == nullptr || sensorData.mType != ActuatorData::Type::Direction) continue;
+
+        sensor->setMinDirection(sensorData.mMinDirection);
+        sensor->setMaxDirection(sensorData.mMaxDirection);
+        sensor->setEffectScale(sensorData.mEffectScale);
+    }
+    for (SkeletonTrackData skeleton : data.mSkeletons)
+    {
+        // the last position is also known if the person is not visible
+        const bool active = skeleton.mValid;
+        skeleton.mValid = true;
+        bodySimulation.updateSkeleton(skeleton);
+        skeleton.mValid = active;
+        bodySimulation.updateSkeleton(skeleton);
+    }
+
+    create(data.mCreatures, true);
+    createAttachments(data.mSkeletonAttachments);
     for (const AttractionData& attraction : data.mAttractions) new PointAttraction(attraction.mName, attraction.mSegment, attraction.mMassPoint, attraction.mPosition, attraction.mForce);
 }
 
@@ -702,7 +829,7 @@ SerializeTools::serializeVisualization(const RenderSettings& pSettings) const
         { "BlurHrSurfaceScale", 0.0f },
         { "BlurHrLongWireScale", 0.0f },
         { "BlurHrTransWireScale", 0.0f },
-        { "RenderSkeletons", false },
+        { "RenderSkeletons", pSettings.mShowSkeletons },
         { "RenderCollisionContours", false },
 
         // not in files of the original software
@@ -757,6 +884,7 @@ SerializeTools::deserializeVisualization(const std::string& pText)
     const JsonReader panel = reader.child("GLPanelSettings");
     const std::array<float, 4> background = panel.floats<4>("BGColor");
     std::copy(background.begin(), background.begin() + 3, settings.mBackground.begin());
+    settings.mShowSkeletons = panel.get<bool>("RenderSkeletons", false);
     settings.mViewScale = panel.vector<3>("ViewScale");
     settings.mViewTranslation = panel.vector<3>("ViewTranslation");
 

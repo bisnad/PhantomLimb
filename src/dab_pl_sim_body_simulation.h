@@ -15,7 +15,10 @@
 #include "dab_pl_sim_name_list.h"
 #include "dab_pl_sim_point_attraction.h"
 #include "dab_pl_sim_sensor_neuron.h"
+#include "dab_pl_sim_skeleton.h"
+#include "dab_pl_sim_skeleton_attachment.h"
 
+#include <memory>
 #include <string>
 #include <unordered_set>
 #include <utility>
@@ -45,6 +48,7 @@ public:
     friend class Neuron;
     friend class PointAttraction;
     friend class SensorNeuron;
+    friend class SkeletonAttachment;
 
     BodySimulation();
     ~BodySimulation();
@@ -107,6 +111,19 @@ public:
     /// Boundaries that are assigned to a segment, in the order in which they were assigned.
     std::vector<Boundary*> segmentBoundaries(const std::string& pSegmentName) const;
 
+    // Skeletons belong to the simulation. They are numbered from 0.
+
+    const std::vector<std::unique_ptr<Skeleton>>& skeletons() const { return mSkeletons; }
+    Skeleton* skeleton(unsigned int pSkeletonIndex) const;
+    void addSkeletons(int pSkeletonCount);
+
+    /// Moves the skeleton with the id in the data. Nothing happens if it doesn't exist.
+    void updateSkeleton(const SkeletonTrackData& pTrackData);
+
+    const std::vector<SkeletonAttachment*>& skeletonAttachments() const { return mSkeletonAttachments.all(); }
+    SkeletonAttachment* skeletonAttachment(const std::string& pName) const { return mSkeletonAttachments.find(pName); }
+    std::vector<SkeletonAttachment*> skeletonAttachments(const std::string& pNamePattern) const { return mSkeletonAttachments.findAll(pNamePattern); }
+
     /// Neurons that belong to a motor or sensor. See NeuralSimulation::removeIsolatedNeurons().
     std::vector<const Neuron*> usedNeurons() const;
 
@@ -122,11 +139,13 @@ public:
     void removeMotorNeurons();
     void removePointAttractions();
     void removeBoundaries();
+    void removeSkeletonAttachments();
+    void removeSkeletons(); ///< also deletes their neurons and sensors, but not the attachments
     void removeSensorNeurons(); ///< except those with a name that starts with "Skeleton"
 
 protected:
     void addBodySegment(BodySegment* pSegment) { mBodySegments.add(pSegment); }
-    void removeBodySegment(BodySegment* pSegment); ///< also deletes its attractions and assignments
+    void removeBodySegment(BodySegment* pSegment); ///< also deletes its attractions, attachments and assignments
     void addMotorNeuron(MotorNeuron* pMotor) { mMotorNeurons.add(pMotor); }
     void removeMotorNeuron(MotorNeuron* pMotor) { mMotorNeurons.remove(pMotor); }
     void addSensorNeuron(SensorNeuron* pSensor) { mSensorNeurons.add(pSensor); }
@@ -134,6 +153,9 @@ protected:
 
     void addPointAttraction(PointAttraction* pAttraction) { mPointAttractions.add(pAttraction); }
     void removePointAttraction(PointAttraction* pAttraction) { mPointAttractions.remove(pAttraction); }
+
+    void addSkeletonAttachment(SkeletonAttachment* pAttachment) { mSkeletonAttachments.add(pAttachment); }
+    void removeSkeletonAttachment(SkeletonAttachment* pAttachment) { mSkeletonAttachments.remove(pAttachment); }
 
     using BoundaryAssignment = std::pair<BodySegment*, Boundary*>;
 
@@ -143,6 +165,7 @@ protected:
 
     // these functions are called in each step of the spring simulation
 
+    void updateSkeletonAttachments(); ///< moves mass points
     void updateCollisions(); ///< moves mass points
     void updateWrapping(); ///< moves creatures
     void updateRepulsion(); ///< adds forces
@@ -158,6 +181,8 @@ protected:
     NameList<MotorNeuron> mMotorNeurons;
     NameList<SensorNeuron> mSensorNeurons;
     NameList<PointAttraction> mPointAttractions;
+    NameList<SkeletonAttachment> mSkeletonAttachments;
+    std::vector<std::unique_ptr<Skeleton>> mSkeletons;
     NameList<Boundary> mBoundaries;
     std::vector<BoundaryAssignment> mBoundaryAssignments;
     std::unordered_set<const MassPoint*> mRepelledPoints; ///< only used within updateRepulsion()

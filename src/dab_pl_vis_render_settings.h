@@ -63,6 +63,8 @@ struct RenderSettings
     FocusSettings mFocus;
     std::array<float, 3> mBackground = { { 0.0f, 0.0f, 0.0f } };
 
+    bool mShowSkeletons = false; ///< whether the app should use a SkeletonRenderer
+
     float mSegmentLineWidth = 1.0f;
     float mWingLineWidth = 0.1f;
     ImageSettings mSegmentImages;

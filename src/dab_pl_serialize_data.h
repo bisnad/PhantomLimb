@@ -5,6 +5,7 @@
 #pragma once
 
 #include "dab_pl_sim_boundary.h"
+#include "dab_pl_sim_skeleton.h"
 
 #include <string>
 #include <utility>
@@ -122,6 +123,25 @@ struct AttractionData
     float mForce = 0.0f;
 };
 
+struct SkeletonAttachmentData
+{
+    std::string mName;
+    std::string mSegment;
+    int mMassPoint = -1; ///< -1 if a spring is attached
+    int mSpring = -1;
+    int mSkeleton = 0;
+    SkeletonJoint mJoint1 = SkeletonJoint::Torso;
+    SkeletonJoint mJoint2 = SkeletonJoint::Torso;
+    float mOffset = 0.0f;
+    bool mMirrored = false;
+    float mStiffness = 1.0f;
+
+    /// The masses without the attachment, or empty if the points are not held at the moment. Not known in
+    /// files of the original software.
+    bool mMassesKnown = false;
+    std::vector<float> mMasses;
+};
+
 struct SimulationData
 {
     enum class Space { Unknown, Spatial, Planar }; ///< unknown in files of the original software
@@ -137,6 +157,10 @@ struct SimulationData
     SegmentData mSegmentDefaults; ///< only the values for new springs
     std::vector<Boundary> mBoundaries;
     std::vector<AttractionData> mAttractions;
+    int mSkeletonCount = 0;
+    std::vector<SkeletonTrackData> mSkeletons; ///< missing in files of the original software
+    std::vector<ActuatorData> mSkeletonSensors; ///< they have no segment and no spring index
+    std::vector<SkeletonAttachmentData> mSkeletonAttachments;
     CreatureData mCreatures;
 };
 
