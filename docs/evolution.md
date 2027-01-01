@@ -114,10 +114,11 @@ Press `z` four times to get a creature with six legs that stands in a large box 
 a physical medium with little resistance, and the camera follows it. The next creature gets the previous settings back.
 `simulations/walker.json` contains the same.
 
-It walks with a simple gait from the beginning, about 5 times the length of its trunk in 8 seconds. Like an insect, it
+It walks with a simple gait from the beginning, about 4 times the length of its trunk in 8 seconds. Like an insect, it
 stands on three legs while the other three move forward. The gait comes from only four neurons: one clock for
-each group of legs, and one neuron that lifts them. The feet have touch sensors, which have no effect on the gait until
-evolution finds a use for them. Key `v` starts an evolution with variations of this gait. See
+each group of legs, and one neuron that lifts them. The feet have touch sensors, and so have the
+two antennae at its front, which feel walls but not the floor. They have no effect on the gait until evolution finds a
+use for them. Key `v` starts an evolution with variations of this gait. See
 `WalkerBuilder` in the source code.
 
 ## Two kinds of evolution

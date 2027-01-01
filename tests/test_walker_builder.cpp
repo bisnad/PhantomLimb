@@ -76,10 +76,10 @@ TEST_SUITE("walker builder")
 TEST_CASE("the body stands on six feet, and is symmetrical")
 {
     WalkerWorld world(-0.3f);
-    REQUIRE(world.body.bodySegments().size() == 7);
+    REQUIRE(world.body.bodySegments().size() == 9);
     const Creature creature("creature0_segment0");
     CHECK(!creature.isFlat());
-    CHECK(creature.springs().size() == 4 + 6 * 2);
+    CHECK(creature.springs().size() == 4 + 6 * 2 + 2 * 2);
     for (const DirSpring* spring : creature.springs()) CHECK(spring->type() == SpringType::Angled);
 
     for (int leg = 1; leg <= 6; leg += 2)
@@ -125,6 +125,62 @@ TEST_CASE("it walks straight ahead, and the trunk stays calm")
     CHECK(maxHeight < 0.045f);
 }
 
+TEST_CASE("the antennae feel walls, but not the floor")
+{
+    WalkerWorld world;
+    world.springs.ground().setActive(false);
+    WalkerBuilder::buildGait("creature0_");
+    Boundary* box = world.body.addBoundary(WalkerBuilder::box("box", 0.0f));
+    world.body.addBoundaryAssignment("box");
+    const MassPoint* tips[2];
+    const Neuron* neurons[2];
+    for (int i = 0; i < 2; ++i)
+    {
+        const std::string name = "creature0_antenna" + std::to_string(i + 1);
+        tips[i] = world.body.bodySegment(name)->massPoint(2);
+        neurons[i] = NeuralSimulation::get().neuron(name + "_touchNeuron");
+        REQUIRE(neurons[i] != nullptr);
+    }
+    CHECK(tips[0]->position().isApprox(Vec3(tips[1]->position().x(), tips[1]->position().y(), -tips[1]->position().z()), 1e-4f));
+
+    SUBCASE("at the front")
+    {
+        bool touched = false;
+        for (int i = 0; i < 1000 && !touched; ++i)
+        {
+            world.run(1);
+            float front = -1.0f;
+            for (const MassPoint* point : world.springs.massPoints()) front = std::max(front, point->position().x());
+            for (const MassPoint* tip : tips)
+            {
+                CHECK(tip->position().y() > 0.02f);
+                CHECK(tip->position().y() < 0.08f);
+                touched = touched || tip->touch() > 0.0f;
+            }
+            CHECK(touched == (front > 0.9999f)); // nothing else gets there first
+        }
+        CHECK(touched);
+        world.run(200);
+        CHECK(neurons[0]->activity() + neurons[1]->activity() > 0.0f);
+    }
+    SUBCASE("at one side")
+    {
+        for (const int sideIndex : { 0, 1 })
+        {
+            const float wall = std::abs(tips[0]->position().z()) - 0.001f;
+            box->setDepth(sideIndex == 1 ? -wall : -1.0f, sideIndex == 0 ? wall : 1.0f);
+            Creature("creature0_segment0").reset(0.0f);
+            world.run(2);
+            CHECK(tips[sideIndex]->touch() > 0.0f);
+            CHECK(neurons[sideIndex]->activity() > 0.0f);
+            CHECK(tips[1 - sideIndex]->touch() == 0.0f);
+            CHECK(neurons[1 - sideIndex]->activity() == 0.0f);
+            box->setDepth(-1.0f, 1.0f);
+            world.run(3);
+        }
+    }
+}
+
 TEST_CASE("the ground moves it, not the medium or the joints")
 {
     WalkerWorld world;
@@ -136,7 +192,30 @@ TEST_CASE("the ground moves it, not the medium or the joints")
         world.springs.ground().setActive(false);
     }
     const Vec3 movement = world.walk();
-    CHECK(Vec3(movement.x(), 0.0f, movement.z()).norm() < 0.05f);
+    CHECK(Vec3(movement.x(), 0.0f, movement.z()).norm() < 0.1f); // it swims a little
+}
+
+TEST_CASE("without a medium and a ground, its center of mass stays where it is")
+{
+    WalkerWorld world;
+    WalkerBuilder::buildGait("creature0_");
+    world.springs.setDrag(0.0f);
+    world.springs.setGravity(Vec3::Zero());
+    world.springs.ground().setActive(false);
+    const auto centerOfMass = [&]
+    {
+        Vec3 sum = Vec3::Zero();
+        float mass = 0.0f;
+        for (const MassPoint* point : world.springs.massPoints())
+        {
+            sum += point->position() * point->mass();
+            mass += point->mass();
+        }
+        return Vec3(sum / mass);
+    };
+    const Vec3 start = centerOfMass();
+    world.walk();
+    CHECK((centerOfMass() - start).norm() < 0.001f);
 }
 
 TEST_CASE("in a box, it walks in the same way until it reaches a wall")
@@ -185,7 +264,7 @@ TEST_CASE("the example file contains everything that is needed")
     std::string file = "bin/data/simulations/walker.json"; // the tests can run in different folders
     for (int i = 0; i < 6 && !std::ifstream(file); ++i) file = "../" + file;
     SerializeTools::get().restoreSimulation(file);
-    CHECK(world.body.sensorNeurons().size() == 6);
+    CHECK(world.body.sensorNeurons().size() == 8);
     REQUIRE(world.body.boundary("box") != nullptr);
     CHECK(world.body.boundary("box")->rubs());
     CHECK(!world.springs.ground().active());

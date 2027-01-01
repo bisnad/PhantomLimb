@@ -11,7 +11,9 @@
      3,
      4,
      5,
-     6
+     6,
+     7,
+     8
     ],
     "PreviousNode": -1
    }
@@ -66,6 +68,24 @@
     "AttachmentIndex": 3,
     "BodySegment": "creature0_segment6",
     "Index": 6,
+    "NextNodes": [],
+    "PreviousNode": 0
+   }
+  },
+  {
+   "BodyNode": {
+    "AttachmentIndex": 4,
+    "BodySegment": "creature0_antenna1",
+    "Index": 7,
+    "NextNodes": [],
+    "PreviousNode": 0
+   }
+  },
+  {
+   "BodyNode": {
+    "AttachmentIndex": 4,
+    "BodySegment": "creature0_antenna2",
+    "Index": 8,
     "NextNodes": [],
     "PreviousNode": 0
    }
@@ -319,6 +339,76 @@
       2.5,
       2.0,
       1.0
+     ]
+    }
+   },
+   {
+    "BodySegment": {
+     "BodyNode": 7,
+     "Boundaries": [
+      "box"
+     ],
+     "Id": 7,
+     "Index": 7,
+     "Name": "creature0_antenna1",
+     "PointMass": 0.10000000149011612,
+     "RootFixed": false,
+     "RootPosition": [
+      0.05999999865889549,
+      0.03777235001325607,
+      0.0
+     ],
+     "SpringDamping": 0.30000001192092896,
+     "SpringDirStiffness": 0.5,
+     "SpringLength": 0.05000000074505806,
+     "SpringLengthStiffness": 0.8999999761581421,
+     "SpringTwistStiffness": 0.5,
+     "SpringType": "Angled",
+     "Springs": [
+      16,
+      17
+     ],
+     "TipFixed": false,
+     "Width": 0.6000000238418579,
+     "WidthProfile": [
+      0.6000000238418579,
+      0.5,
+      0.4000000059604645
+     ]
+    }
+   },
+   {
+    "BodySegment": {
+     "BodyNode": 8,
+     "Boundaries": [
+      "box"
+     ],
+     "Id": 8,
+     "Index": 8,
+     "Name": "creature0_antenna2",
+     "PointMass": 0.10000000149011612,
+     "RootFixed": false,
+     "RootPosition": [
+      0.05999999865889549,
+      0.03777235001325607,
+      0.0
+     ],
+     "SpringDamping": 0.30000001192092896,
+     "SpringDirStiffness": 0.5,
+     "SpringLength": 0.05000000074505806,
+     "SpringLengthStiffness": 0.8999999761581421,
+     "SpringTwistStiffness": 0.5,
+     "SpringType": "Angled",
+     "Springs": [
+      18,
+      19
+     ],
+     "TipFixed": false,
+     "Width": 0.6000000238418579,
+     "WidthProfile": [
+      0.6000000238418579,
+      0.5,
+      0.4000000059604645
      ]
     }
    }
@@ -835,6 +925,70 @@
      "Neuron2": "creature0_liftNeuron1",
      "Scale": 0.0
     }
+   },
+   {
+    "Connection": {
+     "Delay": 0,
+     "Neuron1": "creature0_antenna1_touchNeuron",
+     "Neuron2": "creature0_clockNeuron0",
+     "Scale": 0.0
+    }
+   },
+   {
+    "Connection": {
+     "Delay": 0,
+     "Neuron1": "creature0_antenna1_touchNeuron",
+     "Neuron2": "creature0_liftNeuron0",
+     "Scale": 0.0
+    }
+   },
+   {
+    "Connection": {
+     "Delay": 0,
+     "Neuron1": "creature0_antenna1_touchNeuron",
+     "Neuron2": "creature0_clockNeuron1",
+     "Scale": 0.0
+    }
+   },
+   {
+    "Connection": {
+     "Delay": 0,
+     "Neuron1": "creature0_antenna1_touchNeuron",
+     "Neuron2": "creature0_liftNeuron1",
+     "Scale": 0.0
+    }
+   },
+   {
+    "Connection": {
+     "Delay": 0,
+     "Neuron1": "creature0_antenna2_touchNeuron",
+     "Neuron2": "creature0_clockNeuron0",
+     "Scale": 0.0
+    }
+   },
+   {
+    "Connection": {
+     "Delay": 0,
+     "Neuron1": "creature0_antenna2_touchNeuron",
+     "Neuron2": "creature0_liftNeuron0",
+     "Scale": 0.0
+    }
+   },
+   {
+    "Connection": {
+     "Delay": 0,
+     "Neuron1": "creature0_antenna2_touchNeuron",
+     "Neuron2": "creature0_clockNeuron1",
+     "Scale": 0.0
+    }
+   },
+   {
+    "Connection": {
+     "Delay": 0,
+     "Neuron1": "creature0_antenna2_touchNeuron",
+     "Neuron2": "creature0_liftNeuron1",
+     "Scale": 0.0
+    }
    }
   ],
   "Neurons": [
@@ -967,6 +1121,32 @@
      "Name": "creature0_segment6_touchNeuron",
      "RefractoryPeriod": 0
     }
+   },
+   {
+    "Neuron": {
+     "Activity": 0.0,
+     "Decay": 0.0,
+     "FireDecay": 0.0,
+     "FireThreshold": 1.0,
+     "Gain": 0.0,
+     "MaxActivity": 1.0,
+     "MinActivity": 0.0,
+     "Name": "creature0_antenna1_touchNeuron",
+     "RefractoryPeriod": 0
+    }
+   },
+   {
+    "Neuron": {
+     "Activity": 0.0,
+     "Decay": 0.0,
+     "FireDecay": 0.0,
+     "FireThreshold": 1.0,
+     "Gain": 0.0,
+     "MaxActivity": 1.0,
+     "MinActivity": 0.0,
+     "Name": "creature0_antenna2_touchNeuron",
+     "RefractoryPeriod": 0
+    }
    }
   ]
  },
@@ -1043,6 +1223,30 @@
     "Spring": 1,
     "Type": "TouchSensor"
    }
+  },
+  {
+   "SensorNeuron": {
+    "BodySegment": "creature0_antenna1",
+    "EffectScale": 1.0,
+    "MaxTouch": 1.0,
+    "MinTouch": 0.0,
+    "Name": "creature0_antenna1_touchSensor",
+    "Neuron": "creature0_antenna1_touchNeuron",
+    "Spring": 1,
+    "Type": "TouchSensor"
+   }
+  },
+  {
+   "SensorNeuron": {
+    "BodySegment": "creature0_antenna2",
+    "EffectScale": 1.0,
+    "MaxTouch": 1.0,
+    "MinTouch": 0.0,
+    "Name": "creature0_antenna2_touchSensor",
+    "Neuron": "creature0_antenna2_touchNeuron",
+    "Spring": 1,
+    "Type": "TouchSensor"
+   }
   }
  ],
  "SimulationSettings": {
@@ -1056,7 +1260,7 @@
    {
     "MassPoint": {
      "Index": 0,
-     "Mass": 0.10000000149011612,
+     "Mass": 0.15000000596046448,
      "Position": [
       -0.05999999865889549,
       0.03777235001325607,
@@ -1120,7 +1324,7 @@
    {
     "MassPoint": {
      "Index": 4,
-     "Mass": 0.10000000149011612,
+     "Mass": 0.029999999329447746,
      "Position": [
       0.05999999865889549,
       0.03777235001325607,
@@ -1317,6 +1521,70 @@
       0.029999999329447746,
       -3.725290298461914e-09,
       -0.03668506443500519
+     ],
+     "Velocity": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   },
+   {
+    "MassPoint": {
+     "Index": 17,
+     "Mass": 0.029999999329447746,
+     "Position": [
+      0.08056748658418655,
+      0.045117881149053574,
+      0.02056748792529106
+     ],
+     "Velocity": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   },
+   {
+    "MassPoint": {
+     "Index": 18,
+     "Mass": 0.029999999329447746,
+     "Position": [
+      0.10113497078418732,
+      0.052463412284851074,
+      0.04113497585058212
+     ],
+     "Velocity": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   },
+   {
+    "MassPoint": {
+     "Index": 19,
+     "Mass": 0.029999999329447746,
+     "Position": [
+      0.08056748658418655,
+      0.045117881149053574,
+      -0.02056748792529106
+     ],
+     "Velocity": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   },
+   {
+    "MassPoint": {
+     "Index": 20,
+     "Mass": 0.029999999329447746,
+     "Position": [
+      0.10113497078418732,
+      0.052463412284851074,
+      -0.04113497585058212
      ],
      "Velocity": [
       0.0,
@@ -1748,6 +2016,106 @@
      "RollSpeed": 0.0,
      "Stiffness": 0.8999999761581421,
      "TwistStiffness": 2.0,
+     "Type": "Angled"
+    }
+   },
+   {
+    "Spring": {
+     "Damping": 0.30000001192092896,
+     "DirStiffness": 0.5,
+     "Index": 16,
+     "MassPoint1": 4,
+     "MassPoint2": 17,
+     "Normal": [
+      -0.2448510378599167,
+      0.9644324779510498,
+      -0.09958910197019577
+     ],
+     "RestDirection": [
+      0.6855829358100891,
+      0.24485105276107788,
+      0.6855829358100891
+     ],
+     "RestLength": 0.029999999329447746,
+     "RestTwist": 0.0,
+     "RollSpeed": 0.0,
+     "Stiffness": 0.8999999761581421,
+     "TwistStiffness": 0.5,
+     "Type": "Angled"
+    }
+   },
+   {
+    "Spring": {
+     "Damping": 0.30000001192092896,
+     "DirStiffness": 0.5,
+     "Index": 17,
+     "MassPoint1": 17,
+     "MassPoint2": 18,
+     "Normal": [
+      -0.24485105276107788,
+      0.9644324779510498,
+      -0.09958913177251816
+     ],
+     "RestDirection": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "RestLength": 0.029999999329447746,
+     "RestTwist": 0.0,
+     "RollSpeed": 0.0,
+     "Stiffness": 0.8999999761581421,
+     "TwistStiffness": 0.5,
+     "Type": "Angled"
+    }
+   },
+   {
+    "Spring": {
+     "Damping": 0.30000001192092896,
+     "DirStiffness": 0.5,
+     "Index": 18,
+     "MassPoint1": 4,
+     "MassPoint2": 19,
+     "Normal": [
+      -0.2448510378599167,
+      0.9644324779510498,
+      0.09958910197019577
+     ],
+     "RestDirection": [
+      0.6855829358100891,
+      0.24485105276107788,
+      -0.6855829358100891
+     ],
+     "RestLength": 0.029999999329447746,
+     "RestTwist": 0.0,
+     "RollSpeed": 0.0,
+     "Stiffness": 0.8999999761581421,
+     "TwistStiffness": 0.5,
+     "Type": "Angled"
+    }
+   },
+   {
+    "Spring": {
+     "Damping": 0.30000001192092896,
+     "DirStiffness": 0.5,
+     "Index": 19,
+     "MassPoint1": 19,
+     "MassPoint2": 20,
+     "Normal": [
+      -0.24485105276107788,
+      0.9644324779510498,
+      0.09958913177251816
+     ],
+     "RestDirection": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "RestLength": 0.029999999329447746,
+     "RestTwist": 0.0,
+     "RollSpeed": 0.0,
+     "Stiffness": 0.8999999761581421,
+     "TwistStiffness": 0.5,
      "Type": "Angled"
     }
    }

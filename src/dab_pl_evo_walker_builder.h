@@ -18,6 +18,14 @@ struct WalkerSettings
 {
     float mSpringLength = 0.03f;
     float mStiffness = 2.0f; ///< of the joints, which have to carry the body
+    float mAntennaStiffness = 0.5f; ///< they bend when they touch something
+
+    // Mass of single points. Weight at the front slows the gait down, so the antennae and the front of the trunk are
+    // light, and the rear is heavier. With 0.02 and less for the antennae, the simulation can become unstable.
+
+    float mAntennaMass = 0.03f;
+    float mFrontMass = 0.03f;
+    float mRearMass = 0.15f;
 
     // gait, in steps of the simulation and in radians
 
@@ -28,13 +36,16 @@ struct WalkerSettings
     float mMotorSpeed = 0.6f; ///< effect scale of the motors, 0 to 1
 };
 
-/// Creates a creature with six legs that stands on a ground: it is not flat, and the Y axis points upwards.
+/// Creates a creature with six legs and two antennae that stands on a ground: it is not flat, and the Y axis points upwards.
 /// It walks along the X axis. Its springs are always angled springs.
 class WalkerBuilder
 {
 public:
     /// The trunk "<prefix>segment0" and the legs "<prefix>segment1" to "<prefix>segment6". Legs with odd numbers are
     /// on the side of the positive Z axis. The feet stand at pGroundHeight.
+    ///
+    /// The antennae "<prefix>antenna1" (positive Z) and "<prefix>antenna2" are segments at the front of the trunk. They
+    /// point forward and outward, and don't touch the ground.
     static void buildBody(const std::string& pPrefix, float pGroundHeight, const WalkerSettings& pSettings = WalkerSettings());
 
     /// A box with friction, in which the walker can walk. Its floor is at pGroundHeight, and the walker starts in the
@@ -47,8 +58,8 @@ public:
     /// clock neuron. Its activity increases slowly, which moves the legs backward, until it fires and starts again. The
     /// signal goes to a lift neuron, which bends the knees while the legs return.
     ///
-    /// Each foot has a touch sensor. Its neuron is connected to these four neurons, but the connections have no effect
-    /// at first (their scale is zero). Evolution can find out how to use them.
+    /// Each foot and each antenna has a touch sensor. Its neuron is connected to these four neurons, but the connections
+    /// have no effect at first (their scale is zero). Evolution can find out how to use them.
     static void buildGait(const std::string& pPrefix, const WalkerSettings& pSettings = WalkerSettings());
 };
 

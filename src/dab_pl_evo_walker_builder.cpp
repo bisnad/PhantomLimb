@@ -8,6 +8,7 @@
 #include "dab_pl_sim_angle_spring.h"
 #include "dab_pl_sim_body_segment.h"
 #include "dab_pl_sim_body_simulation.h"
+#include "dab_pl_sim_mass_point.h"
 #include "dab_pl_sim_neural_connection.h"
 #include "dab_pl_sim_neuron.h"
 #include "dab_pl_sim_touch_sensor.h"
@@ -23,6 +24,7 @@ namespace
 {
 
 const int sLegCount = 6;
+const int sAntennaCount = 2;
 
 float side(int pLeg) { return pLeg % 2 == 0 ? 1.0f : -1.0f; }
 
@@ -30,6 +32,24 @@ float side(int pLeg) { return pLeg % 2 == 0 ? 1.0f : -1.0f; }
 int group(int pLeg) { return (pLeg / 2 + pLeg % 2) % 2; }
 
 std::string legName(const std::string& pPrefix, int pLeg) { return pPrefix + "segment" + std::to_string(pLeg + 1); }
+
+std::string antennaName(const std::string& pPrefix, int pAntenna) { return pPrefix + "antenna" + std::to_string(pAntenna + 1); }
+
+/// Whether the segment has two angled springs, like the legs and antennae.
+bool
+isLimb(const BodySegment* pSegment)
+{
+    return pSegment != nullptr && pSegment->springs().size() == 2 && pSegment->spring(0)->type() == SpringType::Angled && pSegment->spring(1)->type() == SpringType::Angled;
+}
+
+/// Feels what touches the end of a limb. The neuron sends signals as long as this lasts.
+void
+addTouchSensor(const std::string& pSegmentName, const std::vector<Neuron*>& pTargets)
+{
+    Neuron* touch = new Neuron(pSegmentName + "_touchNeuron", 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0);
+    new TouchSensor(pSegmentName + "_touchSensor", touch->name(), pSegmentName, 1);
+    for (Neuron* target : pTargets) touch->connect(target, 0.0f, 0); // no effect at first
+}
 
 /// The first part of a leg points outward and slightly down, and the second one stands on the ground.
 Vectorf<3>
@@ -74,6 +94,21 @@ WalkerBuilder::buildBody(const std::string& pPrefix, float pGroundHeight, const 
     }
     trunk->setSpringDirStiffness(-1, pSettings.mStiffness);
     trunk->setSpringTwistStiffness(-1, pSettings.mStiffness);
+    trunk->massPoint(0)->setMass(pSettings.mRearMass);
+    trunk->massPoint(4)->setMass(pSettings.mFrontMass);
+
+    for (int antennaIndex = 0; antennaIndex < sAntennaCount; ++antennaIndex)
+    {
+        // wider than the legs, so that they also feel a wall at the side first
+        const Vectorf<3> direction = Vectorf<3>(0.7f, 0.25f, 0.7f * side(antennaIndex)).normalized() * length;
+        BodySegment* antenna = new BodySegment(antennaName(pPrefix, antennaIndex), trunk, 4, direction, 0.6f, 0.5f);
+        antenna->setSpringType(-1, type);
+        antenna->extend(Vectorf<3>(length, 0.0f, 0.0f), 0.4f); // straight on
+        antenna->setSpringType(-1, type);
+        antenna->setSpringDirStiffness(-1, pSettings.mAntennaStiffness);
+        antenna->setSpringTwistStiffness(-1, pSettings.mAntennaStiffness);
+        for (int pointIndex = 1; pointIndex <= 2; ++pointIndex) antenna->massPoint(pointIndex)->setMass(pSettings.mAntennaMass);
+    }
 }
 
 Boundary
@@ -93,11 +128,11 @@ WalkerBuilder::buildGait(const std::string& pPrefix, const WalkerSettings& pSett
 {
     for (int legIndex = 0; legIndex < sLegCount; ++legIndex)
     {
-        const BodySegment* leg = BodySimulation::get().bodySegment(legName(pPrefix, legIndex));
-        if (leg == nullptr || leg->springs().size() != 2 || leg->spring(0)->type() != SpringType::Angled || leg->spring(1)->type() != SpringType::Angled)
-        {
-            throw EvolutionException("this gait needs the body of the walker");
-        }
+        if (!isLimb(BodySimulation::get().bodySegment(legName(pPrefix, legIndex)))) throw EvolutionException("this gait needs the body of the walker");
+    }
+    for (int antennaIndex = 0; antennaIndex < sAntennaCount; ++antennaIndex)
+    {
+        if (!isLimb(BodySimulation::get().bodySegment(antennaName(pPrefix, antennaIndex)))) throw EvolutionException("this gait needs the antennae of the walker");
     }
 
     std::vector<Neuron*> gaitNeurons;
@@ -130,9 +165,7 @@ WalkerBuilder::buildGait(const std::string& pPrefix, const WalkerSettings& pSett
         lift->setMaxAngles(restAngles(knee, legDirection(legIndex, 1, 0.0f, pSettings.mLiftAngle)));
         lift->setEffectScale(pSettings.mMotorSpeed);
 
-        // sends signals as long as the foot stands on the ground
-        Neuron* touch = new Neuron(name + "_touchNeuron", 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0);
-        new TouchSensor(name + "_touchSensor", touch->name(), name, 1);
-        for (Neuron* neuron : gaitNeurons) touch->connect(neuron, 0.0f, 0);
+        addTouchSensor(name, gaitNeurons);
     }
+    for (int antennaIndex = 0; antennaIndex < sAntennaCount; ++antennaIndex) addTouchSensor(antennaName(pPrefix, antennaIndex), gaitNeurons);
 }

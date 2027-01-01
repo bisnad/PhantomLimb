@@ -178,10 +178,12 @@ TEST_CASE("the sensors of the walker don't change its gait, but evolution can us
         world.clear();
         WalkerBuilder::buildBody("creature0_", 0.0f);
         WalkerBuilder::buildGait("creature0_");
-        REQUIRE(world.body.sensorNeurons().size() == 6);
-        for (int leg = 1; leg <= 6; ++leg)
+        REQUIRE(world.body.sensorNeurons().size() == 8);
+        std::vector<std::string> limbs = { "antenna1", "antenna2" };
+        for (int leg = 1; leg <= 6; ++leg) limbs.push_back("segment" + std::to_string(leg));
+        for (const std::string& limb : limbs)
         {
-            Neuron* touch = NeuralSimulation::get().neuron("creature0_segment" + std::to_string(leg) + "_touchNeuron");
+            Neuron* touch = NeuralSimulation::get().neuron("creature0_" + limb + "_touchNeuron");
             if (pChange == "remove") delete touch;
             else if (pChange == "use") touch->connect(NeuralSimulation::get().neuron("creature0_clockNeuron0"), 0.05f, 0);
         }
