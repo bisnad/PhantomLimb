@@ -67,6 +67,9 @@ public:
     /// Removes any kind of spring, and the mass points that no other spring uses.
     void removeSpring(Spring* pSpring);
 
+    /// Puts pNewSpring, which connects the same mass points, in the place of pOldSpring. Doesn't delete pOldSpring.
+    void replaceSpring(Spring* pOldSpring, DirSpring* pNewSpring);
+
     void addMassPoint(MassPoint* pMassPoint);
     void removeMassPoint(MassPoint* pMassPoint);
 

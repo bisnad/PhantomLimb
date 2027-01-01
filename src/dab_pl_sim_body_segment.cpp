@@ -237,6 +237,61 @@ BodySegment::forSprings(int pSpringIndex, Function pFunction)
 }
 
 void
+BodySegment::setSpringType(int pSpringIndex, SpringType pSpringType)
+{
+    if (pSpringIndex < 0) mSpringType = pSpringType;
+
+    for (size_t sI = 0; sI < mSprings.size(); ++sI)
+    {
+        const bool selected = pSpringIndex < 0 || sI == static_cast<size_t>(pSpringIndex);
+        if (selected && mSprings[sI]->type() != pSpringType) replaceSpring(sI, pSpringType);
+    }
+}
+
+void
+BodySegment::replaceSpring(size_t pSpringIndex, SpringType pSpringType)
+{
+    DirSpring* oldSpring = mSprings[pSpringIndex];
+    const bool spatial = oldSpring->space() == SimulationSpace::Spatial;
+
+    // The next angled springs are relative to the frame of this spring, which is not the same for both types.
+    std::vector<std::pair<AngleSpring*, Eigen::Matrix3f>> nextSprings;
+    for (Spring* next : oldSpring->massPoint2()->springs())
+    {
+        AngleSpring* angleSpring = dynamic_cast<AngleSpring*>(next);
+        if (spatial && angleSpring != nullptr && angleSpring->firstPrevSpring() == oldSpring) nextSprings.push_back({ angleSpring, angleSpring->worldRestFrame() });
+    }
+
+    AngleSpring* angleSpring = nullptr;
+    DirSpring* newSpring;
+    if (pSpringType == SpringType::Angled) newSpring = angleSpring = new AngleSpring(oldSpring->massPoint1(), oldSpring->massPoint2(), oldSpring->restLength(), oldSpring->stiffness(), oldSpring->restDir(), oldSpring->dirStiffness(), oldSpring->damping());
+    else newSpring = new DirSpring(oldSpring->massPoint1(), oldSpring->massPoint2(), oldSpring->restLength(), oldSpring->stiffness(), oldSpring->restDir(), oldSpring->dirStiffness(), oldSpring->damping());
+
+    newSpring->setSpace(oldSpring->space());
+    if (spatial) newSpring->setRestDir(newSpring->prevFrame().transpose() * oldSpring->worldRestDir());
+    newSpring->update();
+    if (angleSpring != nullptr)
+    {
+        angleSpring->setTwistStiffness(mSpringTwistStiffness);
+        angleSpring->resetTwist();
+    }
+
+    SpringSimulation::get().replaceSpring(oldSpring, newSpring);
+    mSprings[pSpringIndex] = newSpring;
+    for (MotorNeuron* motor : mMotorNeurons)
+    {
+        if (motor->mSpring == oldSpring) motor->mSpring = newSpring;
+    }
+    for (SensorNeuron* sensor : mSensorNeurons)
+    {
+        if (sensor->mSpring == oldSpring) sensor->mSpring = newSpring;
+    }
+    delete oldSpring;
+
+    for (const auto& next : nextSprings) next.first->setWorldRestFrame(next.second);
+}
+
+void
 BodySegment::setSpringLength(int pSpringIndex, float pSpringLength)
 {
     if (pSpringIndex < 0) mSpringLength = pSpringLength;

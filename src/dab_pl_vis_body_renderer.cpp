@@ -55,6 +55,7 @@ BodyRenderer::updateItems(const ObjectList& pObjects, DrawItems& pItems, std::ve
 {
     for (auto& item : pItems) item.second.mUsed = false;
     pOrder.clear();
+    std::vector<float> texCoords;
 
     for (const auto& object : pObjects)
     {
@@ -68,7 +69,17 @@ BodyRenderer::updateItems(const ObjectList& pObjects, DrawItems& pItems, std::ve
         const int vertexCount = static_cast<int>(mesh.positions().size());
         item.mVbo.setVertexData(mesh.positions().data()->data(), 3, vertexCount, GL_STREAM_DRAW);
         item.mVbo.setNormalData(mesh.normals().data()->data(), vertexCount, GL_STREAM_DRAW);
-        item.mVbo.setTexCoordData(mesh.texCoords().data()->data(), vertexCount, GL_STREAM_DRAW);
+
+        // the third value is the distance from the stripes. It is always there, because the VBO keeps the number of values
+        const std::vector<float>& stripeDistances = object->stripeDistances();
+        item.mStriped = !stripeDistances.empty();
+        texCoords.clear();
+        for (int vI = 0; vI < vertexCount; ++vI)
+        {
+            const Vectorf<2>& texCoord = mesh.texCoords()[vI];
+            texCoords.insert(texCoords.end(), { texCoord.x(), texCoord.y(), item.mStriped ? stripeDistances[vI] : 1.0f });
+        }
+        item.mVbo.setAttributeData(ofShader::TEXCOORD_ATTRIBUTE, texCoords.data(), 3, vertexCount, GL_STREAM_DRAW);
 
         if (item.mVersion != mesh.version())
         {
@@ -161,6 +172,7 @@ BodyRenderer::render(const std::vector<DrawItem*>& pItems, const ofShader& pShad
         pShader.setUniform4f("color", color[0], color[1], color[2], color[3]);
         pShader.setUniform1f("textureColorScale", texture != nullptr ? item->mStyle.mTextureColorScale : 0.0f);
         pShader.setUniform1f("textureAlphaScale", texture != nullptr ? item->mStyle.mTextureAlphaScale : 0.0f);
+        pShader.setUniform1f("stripeScale", item->mStriped ? item->mStyle.mTwistStripeScale : 0.0f);
 
         item->mVbo.drawElements(pDrawMode, range.mCount, range.mStart);
     }

@@ -8,6 +8,7 @@ in VertexData
     vec3 lightDir;
     vec2 texCoord;
     float eyeDepth;
+    float stripeDistance;
 } vertexIn;
 
 out vec4 fragmentColor;

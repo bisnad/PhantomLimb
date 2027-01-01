@@ -8,7 +8,7 @@ uniform vec3 lightPosition;
 
 in vec4 position;
 in vec3 normal;
-in vec2 texcoord;
+in vec3 texcoord; // the third value is the distance from the stripes
 
 out VertexData
 {
@@ -16,6 +16,7 @@ out VertexData
     vec3 lightDir;
     vec2 texCoord;
     float eyeDepth;
+    float stripeDistance;
 } vertexOut;
 
 void main()
@@ -24,7 +25,8 @@ void main()
 
     vertexOut.normal = transpose(inverse(mat3(modelViewMatrix))) * normal;
     vertexOut.lightDir = normalize(lightPosition - eyePosition.xyz);
-    vertexOut.texCoord = texcoord;
+    vertexOut.texCoord = texcoord.xy;
+    vertexOut.stripeDistance = texcoord.z;
     vertexOut.eyeDepth = -eyePosition.z;
 
     gl_Position = projectionMatrix * eyePosition;

@@ -106,6 +106,9 @@ public:
 
     // existing springs and points
 
+    /// Replaces springs of another type. They keep their values, motors and sensors, and their preferred direction
+    /// in space. New angled springs start without twist.
+    void setSpringType(int pSpringIndex, SpringType pSpringType);
     void setSpringLength(int pSpringIndex, float pSpringLength);
     void setSpringLengthStiffness(int pSpringIndex, float pSpringLengthStiffness);
     void setSpringDirStiffness(int pSpringIndex, float pSpringDirStiffness);
@@ -156,6 +159,8 @@ protected:
     void removeMotorNeuron(MotorNeuron* pMotor);
     void addSensorNeuron(SensorNeuron* pSensor);
     void removeSensorNeuron(SensorNeuron* pSensor);
+
+    void replaceSpring(size_t pSpringIndex, SpringType pSpringType);
 
     /// Hands over the motors and sensors of all springs that belong to pSegment now.
     void moveMotorsAndSensors(BodySegment* pSegment);

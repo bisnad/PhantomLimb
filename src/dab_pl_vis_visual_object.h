@@ -22,6 +22,7 @@ struct VisualStyle
     float mTextureColorScale = 1.0f; ///< influence of the texture on the color. 0: none, 1: full
     float mTextureAlphaScale = 1.0f; ///< influence of the texture on the transparency. 0: none, 1: full
     float mWidthScale = 1.0f; ///< only used by segments
+    float mTwistStripeScale = 0.8f; ///< visibility of the stripes on segments that can twist. 0: none, 1: full
 };
 
 /// Base class for the visible parts of a creature.
@@ -43,6 +44,10 @@ public:
     /// Empty if there is nothing to draw.
     const GridMesh& mesh() const { return mMesh; }
 
+    /// Distance of each vertex from the closest stripe that shows the twist. 0: on a stripe, 1: in the middle
+    /// between both. Empty if there are no stripes.
+    const std::vector<float>& stripeDistances() const { return mStripeDistances; }
+
     IndexRange surface() const { return mMesh.triangles(); }
     virtual IndexRange longLines() const = 0; ///< lines along the body
     virtual IndexRange crossLines() const = 0; ///< lines across the body
@@ -50,6 +55,7 @@ public:
 protected:
     VisualStyle mStyle;
     GridMesh mMesh;
+    std::vector<float> mStripeDistances;
 };
 
 } // namespace pl

@@ -169,6 +169,84 @@ TEST_SUITE("VisualBodySegment")
         for (int c = 0; c < mesh.columnCount(); ++c) CHECK(std::abs(mesh.normals()[mesh.vertexIndex(20, c)].x()) < 1.0e-5f);
     }
 
+    TEST_CASE("the tube shows the twist between angled springs")
+    {
+        Scene scene;
+        const Vec3 directions[] = { Vec3(1, 0, 0), Vec3(0, 0, 1), Vec3(-1, 2, 2).normalized() };
+        for (const Vec3& direction : directions)
+        {
+            scene.reset();
+            BodySegment* segment = new BodySegment("a", Vec3(0, 0, 0));
+            segment->setSpringType(SpringType::Angled);
+            segment->extend(direction);
+            segment->extend(Vec3(1, 0, 0));
+            segment->extend(Vec3(1, 0, 0));
+            segment->setWidth(-1, 1.0f);
+            scene.vis().update();
+            const VisualBodySegment& visual = *scene.vis().visualBodySegment("a");
+            const auto side = [&](int pRow) { return Vec3(visual.mesh().normals()[visual.mesh().vertexIndex(pRow, 0)]); };
+            const auto roll = [&](int pRow) { return std::atan2(side(0).cross(side(pRow)).dot(direction), side(0).dot(side(pRow))); };
+            for (int r = 0; r < 25; ++r) CHECK(roll(r) == doctest::Approx(0.0f).epsilon(1e-3));
+
+            // the middle spring is at rest at this twist, and the last one follows it
+            AngleSpring* spring = dynamic_cast<AngleSpring*>(segment->spring(1));
+            spring->setRestTwist(1.0f);
+            spring->resetTwist();
+            dynamic_cast<AngleSpring*>(segment->spring(2))->resetTwist();
+            scene.vis().update();
+            for (int r = 0; r < 25; ++r)
+            {
+                const float expected = std::max(0.0f, std::min((r - 4) / 8.0f, 1.0f)); // from the middle of a spring to the next middle
+                CHECK(std::abs(roll(r) - expected) < 1e-3f);
+                CHECK(std::abs(side(r).dot(direction)) < 1e-4f);
+            }
+        }
+    }
+
+    TEST_CASE("an attached segment shows its twist at the root")
+    {
+        Scene scene;
+        BodySegment* body = scene.add("body", Vec3(0, 0, 0), Vec3(1, 0, 0), 2);
+        body->setSpringType(-1, SpringType::Angled);
+        BodySegment::configureSpringType(SpringType::Angled);
+        BodySegment* arm = new BodySegment("arm", body, 1, Vec3(0, 1, 0), 1.0f, 1.0f);
+        BodySegment::configureSpringType(SpringType::Directed);
+        AngleSpring* spring = dynamic_cast<AngleSpring*>(arm->spring(0));
+        spring->setRestTwist(0.8f);
+        spring->resetTwist();
+        scene.vis().update();
+
+        const GridMesh& mesh = scene.vis().visualBodySegment("arm")->mesh();
+        const Vec3 root = mesh.normals()[mesh.vertexIndex(0, 0)];
+        const Vec3 tip = mesh.normals()[mesh.vertexIndex(8, 0)];
+        CHECK(std::atan2(root.cross(tip).y(), root.dot(tip)) == doctest::Approx(0.4f).epsilon(1e-3)); // the other half belongs to the body
+    }
+
+    TEST_CASE("only segments that can twist have stripes")
+    {
+        Scene scene;
+        scene.add("directed", Vec3(0, 0, 0), Vec3(1, 0, 0), 2);
+        BodySegment* angled = scene.add("angled", Vec3(0, 1, 0), Vec3(1, 0, 0), 2);
+        angled->setSpringType(-1, SpringType::Angled);
+        scene.vis().update();
+
+        const VisualBodySegment& visual = *scene.vis().visualBodySegment("angled");
+        const VisualBodySegment& other = *scene.vis().visualBodySegment("directed");
+        CHECK(other.stripeDistances().empty());
+        REQUIRE(visual.stripeDistances().size() == visual.mesh().positions().size());
+        const std::vector<float> expected = { 0.0f, 0.66667f, 0.66667f, 0.0f, 0.66667f, 0.66667f };
+        for (int c = 0; c < 6; ++c) CHECK(visual.stripeDistances()[6 + c] == doctest::Approx(expected[c]));
+
+        // in front and at the back of a flat body without twist
+        CHECK(std::abs(visual.mesh().normals()[0].z()) == doctest::Approx(1.0f));
+        // and apart from that, it looks the same
+        for (size_t v = 0; v < visual.mesh().positions().size(); ++v) checkClose(visual.mesh().positions()[v], other.mesh().positions()[v] + Vec3(0, 1, 0));
+
+        angled->setSpringType(-1, SpringType::Directed);
+        scene.vis().update();
+        CHECK(visual.stripeDistances().empty());
+    }
+
     TEST_CASE("the mesh follows a segment that grows, shrinks and moves")
     {
         Scene scene;

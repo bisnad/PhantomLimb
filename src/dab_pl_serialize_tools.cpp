@@ -846,7 +846,11 @@ writeStyle(const VisualStyle& pStyle, bool pSegment)
         { "TextureScale", { pStyle.mTextureScale.x(), pStyle.mTextureScale.y() } },
         { "TextureColorScale", pStyle.mTextureColorScale },
         { "TextureAlphaScale", pStyle.mTextureAlphaScale } };
-    if (pSegment) data["WidthScale"] = pStyle.mWidthScale;
+    if (pSegment)
+    {
+        data["WidthScale"] = pStyle.mWidthScale;
+        data["TwistStripeScale"] = pStyle.mTwistStripeScale;
+    }
     return data;
 }
 
@@ -859,7 +863,11 @@ readStyle(const JsonReader& pData, bool pSegment)
     style.mTextureScale = pData.vector<2>("TextureScale");
     style.mTextureColorScale = pData.get<float>("TextureColorScale");
     style.mTextureAlphaScale = pData.get<float>("TextureAlphaScale");
-    if (pSegment) style.mWidthScale = pData.get<float>("WidthScale");
+    if (pSegment)
+    {
+        style.mWidthScale = pData.get<float>("WidthScale");
+        if (pData.has("TwistStripeScale")) style.mTwistStripeScale = pData.get<float>("TwistStripeScale"); // not in older files
+    }
     return style;
 }
 

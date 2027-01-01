@@ -93,6 +93,67 @@ TEST_CASE("segments create angled springs, and keep the type")
     CHECK(world.springs.angleSprings().size() == 8);
 }
 
+TEST_CASE("existing springs can change their type")
+{
+    // the legs of this trunk leave its plane, so the frames of both types are not the same
+    BodySimulation& body = BodySimulation::get();
+    SpringSimulation& springs = SpringSimulation::get();
+    body.removeBodySegments();
+    BodySegment* trunk = new BodySegment("trunk", Vec3(0, 0, 0), Vec3(-0.1f, 0.05f, 0.0f), 1.0f, 1.0f);
+    trunk->extend(Vec3(0.1f, 0.0f, 0.03f));
+    trunk->extend(Vec3(0.1f, 0.02f, 0.0f));
+    BodySegment* leg = new BodySegment("leg", trunk, 2, Vec3(0.0f, 0.1f, 0.05f), 1.0f, 1.0f);
+    leg->extend(Vec3(0.1f, 0.0f, -0.05f));
+    trunk->setSpringLengthStiffness(1, 0.77f);
+    springs.update();
+
+    const std::vector<BodySegment*> segments = { trunk, leg };
+    std::vector<Vec3> directions;
+    for (const BodySegment* segment : segments)
+    {
+        for (const DirSpring* spring : segment->springs()) directions.push_back(spring->worldRestDir());
+    }
+    const std::vector<MassPoint*> points = springs.massPoints();
+    const auto check = [&](const std::vector<SpringType>& pTypes)
+    {
+        springs.update();
+        CHECK(springs.massPoints() == points);
+        size_t index = 0;
+        for (const BodySegment* segment : segments)
+        {
+            for (const DirSpring* spring : segment->springs())
+            {
+                CHECK(springs.springs()[index] == spring); // the order stays the same
+                CHECK(spring->type() == pTypes[index]);
+                CHECK((spring->worldRestDir() - directions[index]).norm() < 1e-5f);
+                if (const AngleSpring* angled = dynamic_cast<const AngleSpring*>(spring)) CHECK(std::abs(angled->relTwist()) < 1e-3f);
+                ++index;
+            }
+        }
+        CHECK(trunk->spring(1)->stiffness() == 0.77f);
+        CHECK(springs.angleSprings().size() + springs.dirSprings().size() == 5);
+    };
+    const SpringType D = SpringType::Directed;
+    const SpringType A = SpringType::Angled;
+    trunk->setSpringType(-1, A);
+    check({ A, A, A, D, D });
+    leg->setSpringType(-1, A);
+    check({ A, A, A, A, A });
+    trunk->setSpringType(1, D); // the springs after it are angled
+    check({ A, D, A, A, A });
+    trunk->setSpringType(9, D);
+    trunk->setSpringType(1, D);
+    check({ A, D, A, A, A });
+    trunk->setSpringType(-1, D);
+    leg->setSpringType(-1, D);
+    check({ D, D, D, D, D });
+    CHECK(trunk->springType() == D);
+
+    body.removeBodySegments();
+    CHECK(springs.massPoints().empty());
+    CHECK(springs.angleSprings().empty());
+}
+
 TEST_CASE("rest direction and rest angles are the same")
 {
     AngledWorld world;

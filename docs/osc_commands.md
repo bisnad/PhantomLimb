@@ -33,11 +33,15 @@ Errors are shown in the window of the app, and in its console.
 | Command | Values |
 |---|---|
 | /SetBodySegmentSpringLength, ...SpringLengthStiffness, ...SpringDirStiffness, ...SpringDamping | t segment, i spring, f value |
+| /SetBodySegmentSpringType | t segment, i spring, s type: `DirSpring` or `AngleSpring` |
+| /SetBodySegmentSpringTwistStiffness | t segment, i spring, f value (only for an AngleSpring) |
 | /SetBodySegmentPointMass | t segment, i mass point, f mass |
 | /SetBodySegmentWidth | t segment, i mass point, f width |
 | /SetBodySegmentWidth | t segment, f* width of each mass point |
 | /SetBodySegmentDir or /SetBodySegmentSpringDir, /AddBodySegmentDir | t segment, i spring, f3 direction |
 | /ConfigureBodySegmentPointMass, ...SpringLength, ...SpringLengthStiffness, ...SpringDirStiffness, ...SpringDamping, ...Width | t segment, f value for springs that are added later |
+| /ConfigureBodySegmentSpringType | t segment, s type for springs that are added later |
+| /ConfigureBodySegmentSpringTwistStiffness | t segment, f value for springs that are added later |
 | /ConfigureBodySegmentProperties | t segment, f mass, f length, f length stiffness, f direction stiffness, f damping, f width |
 | /ChangeBodySegment | t segment, f* masses, f* lengths, f* directions, f* widths, f* length stiffnesses, f* direction stiffnesses, f* dampings |
 | /AddBodySegment | [s name], f3 position, f3 direction, i fixed, f width, f duration |
@@ -52,6 +56,17 @@ Errors are shown in the window of the app, and in its console.
 | /AppendBodySegments | t segment, t segment that is moved to the tip of the first one |
 | /AttachBodySegments | t segment, t segment, [i mass point] |
 | /DetachBodySegments | t segment, [t segment] |
+
+New body segments start with a DirSpring. To build a segment of AngleSprings, change the type of all its springs (-1),
+which is also used for those that are added later:
+
+    /AddBodySegment arm 0. 0. 0. 0.05 0. 0. 1 3. 0
+    /SetBodySegmentSpringType arm -1 AngleSpring
+    /SetBodySegmentSpringTwistStiffness arm -1 0.2
+    /ExtendBodySegment arm 0.05 0. 0. 0
+
+Springs keep their values, motors and sensors when their type changes. An AngleMotor or AngleSensor has no effect on a
+DirSpring.
 
 ## Movement
 
@@ -166,6 +181,7 @@ out. If a segment is assigned to a boundary, x and y are between 0 and 1 within 
 | /ToggleRenderBoundaries, /ToggleRenderSkeletons | |
 | /SegmentColor, /SegmentTextureOffset, /SegmentTextureScale | f4 or f2, t segment |
 | /SegmentTextureColorScale, /SegmentTextureAlphaScale, /SegmentWidthScale | f, t segment |
+| /SegmentTwistStripeScale | f, t segment. Visibility of the stripes that show the twist of AngleSprings, 0: none, 1: full |
 | /WingColor, /WingTextureOffset, ... | the same, but with the index of a wing, the names of its segments, or `_reg_...` for one of them |
 | /AddWing, /RemoveWing | s* segments |
 

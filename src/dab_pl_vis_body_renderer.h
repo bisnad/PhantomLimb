@@ -62,6 +62,7 @@ protected:
         unsigned int mVersion = 0; ///< of the indices in the VBO
         bool mUsed = false; ///< only used within updateItems()
         VisualStyle mStyle;
+        bool mStriped = false;
         IndexRange mSurface;
         IndexRange mLongLines;
         IndexRange mCrossLines;

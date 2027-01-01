@@ -646,6 +646,7 @@ TEST_CASE("the visualization is restored")
     segmentStyle.mTextureColorScale = 0.9f;
     segmentStyle.mTextureAlphaScale = 1.1f;
     segmentStyle.mWidthScale = 1.2f;
+    segmentStyle.mTwistStripeScale = 0.3f;
     visualization.visualBodyWings()[0]->style().mColor = { { 0.4f, 0.3f, 0.2f, 0.1f } };
     visualization.defaultSegmentStyle().mWidthScale = 5.0f;
     visualization.setCrossSection(CrossSection::circle(4, 0.01f));
@@ -671,6 +672,7 @@ TEST_CASE("the visualization is restored")
 
     CHECK(world.tools.serializeVisualization(restored) == text);
     CHECK(visualization.visualBodySegment("a_twig")->style().mTextureScale == Vec2(0.7f, 0.8f));
+    CHECK(visualization.visualBodySegment("a_twig")->style().mTwistStripeScale == 0.3f);
     CHECK(visualization.visualBodyWings().size() == 1);
     CHECK(visualization.visualBodyWings()[0]->style().mColor[0] == 0.4f);
 

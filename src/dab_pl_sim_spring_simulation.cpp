@@ -80,6 +80,16 @@ SpringSimulation::removeSpring(Spring* pSpring)
 }
 
 void
+SpringSimulation::replaceSpring(Spring* pOldSpring, DirSpring* pNewSpring)
+{
+    const auto index = std::find(mSprings.begin(), mSprings.end(), pOldSpring) - mSprings.begin();
+
+    addSpring(pNewSpring); // first, so that the mass points stay
+    removeSpring(pOldSpring);
+    if (index < static_cast<std::ptrdiff_t>(mSprings.size())) std::rotate(mSprings.begin() + index, mSprings.end() - 1, mSprings.end());
+}
+
+void
 SpringSimulation::addMassPoint(MassPoint* pMassPoint)
 {
     if (std::find(mMassPoints.begin(), mMassPoints.end(), pMassPoint) == mMassPoints.end())

@@ -100,6 +100,15 @@ segments(const OscArguments& pArguments, size_t pIndex)
     return select(BodySimulation::get().bodySegments(), pArguments, pIndex, "body segment");
 }
 
+/// The names of the two classes.
+SpringType
+springType(const std::string& pName)
+{
+    if (pName == "DirSpring") return SpringType::Directed;
+    if (pName == "AngleSpring") return SpringType::Angled;
+    throw OscException("unknown spring type '" + pName + "', expected DirSpring or AngleSpring");
+}
+
 std::vector<Neuron*>
 neurons(const OscArguments& pArguments, size_t pIndex)
 {
@@ -322,6 +331,23 @@ ControlListener::addSegmentCommands()
     addIndexed("/SetBodySegmentPointMass", &BodySegment::setPointMass);
     addIndexed("/SetBodySegmentWidth", &BodySegment::setWidth);
 
+    add("/SetBodySegmentSpringType", "t i s", [](const OscArguments& a)
+    {
+        const SpringType type = springType(a.text(2));
+        for (BodySegment* segment : segments(a, 0)) segment->setSpringType(a.integer(1), type);
+    });
+    add("/SetBodySegmentSpringTwistStiffness", "t i f", [](const OscArguments& a)
+    {
+        const int index = a.integer(1);
+        const std::vector<BodySegment*> selected = segments(a, 0);
+        for (const BodySegment* segment : selected)
+        {
+            const DirSpring* spring = index < 0 ? nullptr : segment->spring(index);
+            if (spring != nullptr && spring->type() != SpringType::Angled) throw OscException("spring " + std::to_string(index) + " of body segment '" + segment->name() + "' is not an AngleSpring");
+        }
+        for (BodySegment* segment : selected) segment->setSpringTwistStiffness(index, a.number(2));
+    });
+
     add("/SetBodySegmentWidth", "t f*", [](const OscArguments& a)
     {
         for (BodySegment* segment : segments(a, 0)) segment->setWidthProfile(a.numbers(1));
@@ -358,6 +384,15 @@ ControlListener::addSegmentCommands()
             for (BodySegment* segment : segments(a, 0)) (segment->*setter)(a.number(1));
         });
     }
+    add("/ConfigureBodySegmentSpringType", "t s", [](const OscArguments& a)
+    {
+        const SpringType type = springType(a.text(1));
+        for (BodySegment* segment : segments(a, 0)) segment->setSpringType(type);
+    });
+    add("/ConfigureBodySegmentSpringTwistStiffness", "t f", [](const OscArguments& a)
+    {
+        for (BodySegment* segment : segments(a, 0)) segment->setSpringTwistStiffness(a.number(1));
+    });
     add("/ConfigureBodySegmentProperties", "t f f f f f f", [setters](const OscArguments& a)
     {
         for (BodySegment* segment : segments(a, 0))
@@ -1313,6 +1348,7 @@ ControlListener::addStyleCommands()
         addWingStyle(change.first.first, change.first.second, change.second);
     }
     addSegmentStyle("WidthScale", "f", [](VisualStyle& pStyle, const OscArguments& a) { pStyle.mWidthScale = a.number(0); });
+    addSegmentStyle("TwistStripeScale", "f", [](VisualStyle& pStyle, const OscArguments& a) { pStyle.mTwistStripeScale = a.number(0); });
 
     const auto wingSegments = [](const OscArguments& a)
     {

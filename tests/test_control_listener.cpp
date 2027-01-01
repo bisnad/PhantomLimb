@@ -252,6 +252,46 @@ TEST_SUITE("ControlListener")
         CHECK(worm1->widthProfile() == std::vector<float>{ 1.0f, 5.0f, 5.0f });
     }
 
+    TEST_CASE_FIXTURE(ControlWorld, "type and twist stiffness of springs")
+    {
+        const auto twistStiffness = [&](int pIndex) { return dynamic_cast<const AngleSpring*>(worm0->spring(pIndex))->twistStiffness(); };
+        run("/CreateNeuron n 0. 0. 1. 1. 0.1 1. 0.1 1");
+        run("/CreateLengthMotor length n worm0 1 0.1 0.2");
+        run("/CreateLengthSensor sensor n worm0 1 0.1 0.2");
+        CHECK(error("/SetBodySegmentSpringTwistStiffness worm0 1 0.5").find("AngleSpring") != std::string::npos);
+
+        run("/SetBodySegmentSpringType worm0 1 AngleSpring");
+        CHECK(worm0->spring(0)->type() == SpringType::Directed);
+        CHECK(worm0->spring(1)->type() == SpringType::Angled);
+        CHECK(body.motorNeuron("length")->spring() == worm0->spring(1));
+        CHECK(body.sensorNeuron("sensor")->spring() == worm0->spring(1));
+        run("/CreateAngleMotor angle n worm0 1 [ 0. 0. 0. ] [ 1. 0. 1. ]");
+        body.update();
+        run("/SetBodySegmentSpringTwistStiffness worm0 1 0.5");
+        CHECK(twistStiffness(1) == 0.5f);
+
+        run("/SetBodySegmentSpringType worm0 -1 AngleSpring");
+        run("/SetBodySegmentSpringTwistStiffness worm0 -1 0.25");
+        run("/ExtendBodySegment worm0 1. 0. 0. 0.");
+        for (int i = 0; i < 3; ++i) CHECK(twistStiffness(i) == 0.25f);
+        CHECK(worm1->spring(0)->type() == SpringType::Directed);
+
+        run("/ConfigureBodySegmentSpringTwistStiffness worm0 0.75");
+        run("/ExtendBodySegment worm0 1. 0. 0. 0.");
+        CHECK(twistStiffness(2) == 0.25f);
+        CHECK(twistStiffness(3) == 0.75f);
+        run("/ConfigureBodySegmentSpringType worm0 DirSpring");
+        run("/ExtendBodySegment worm0 1. 0. 0. 0.");
+        CHECK(worm0->spring(3)->type() == SpringType::Angled);
+        CHECK(worm0->spring(4)->type() == SpringType::Directed);
+
+        CHECK(error("/SetBodySegmentSpringType worm0 -1 Spring").find("DirSpring or AngleSpring") != std::string::npos);
+        CHECK(worm0->spring(0)->type() == SpringType::Angled);
+        run("/SetBodySegmentSpringType _reg_worm -1 DirSpring");
+        CHECK(springs.angleSprings().empty());
+        body.update(); // the angle motor has no effect now
+    }
+
     TEST_CASE_FIXTURE(ControlWorld, "values for springs that are added later")
     {
         run("/ConfigureBodySegmentProperties worm0 2. 0.5 0.25 0.125 0.0625 9.");
@@ -887,6 +927,9 @@ TEST_SUITE("ControlListener")
         run("/SegmentTextureScale 0.3 0.4 -1");
         run("/SegmentTextureColorScale 0.5 -1");
         run("/SegmentTextureAlphaScale 0.6 0");
+        run("/SegmentTwistStripeScale 0.25 worm1");
+        CHECK(visualization.visualBodySegment("worm1")->style().mTwistStripeScale == 0.25f);
+        CHECK(visualization.visualBodySegment("worm0")->style().mTwistStripeScale == VisualStyle().mTwistStripeScale);
         const VisualStyle& style0 = visualization.visualBodySegment("worm0")->style();
         const VisualStyle& style1 = visualization.visualBodySegment("worm1")->style();
         CHECK(style0.mColor == std::array<float, 4>{ { 1.0f, 0.5f, 0.25f, 0.75f } });

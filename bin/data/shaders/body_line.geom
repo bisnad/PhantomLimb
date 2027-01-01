@@ -14,6 +14,7 @@ in VertexData
     vec3 lightDir;
     vec2 texCoord;
     float eyeDepth;
+    float stripeDistance;
 } vertexIn[];
 
 out VertexData
@@ -22,6 +23,7 @@ out VertexData
     vec3 lightDir;
     vec2 texCoord;
     float eyeDepth;
+    float stripeDistance;
 } vertexOut;
 
 void emitVertex(int index, vec4 position, vec2 offset)
@@ -30,6 +32,7 @@ void emitVertex(int index, vec4 position, vec2 offset)
     vertexOut.lightDir = vertexIn[index].lightDir;
     vertexOut.texCoord = vertexIn[index].texCoord;
     vertexOut.eyeDepth = vertexIn[index].eyeDepth;
+    vertexOut.stripeDistance = vertexIn[index].stripeDistance;
     gl_Position = position + vec4(offset * position.w, 0.0, 0.0);
     EmitVertex();
 }
