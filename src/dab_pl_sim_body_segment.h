@@ -2,15 +2,12 @@
 * manages the mechanical properties of a single body segment
 */
 
-
-#ifndef _dab_pl_sim_body_segment_h_
-#define _dab_pl_sim_body_segment_h_
+#pragma once
 
 #include "dab_pl_sim_spring_simulation.h"
 
 #include <string>
 #include <vector>
-#include <iostream>
 
 namespace dab
 {
@@ -19,95 +16,127 @@ namespace pl
 {
 
 class BodyNode;
-class MotorNeuron;
-class SensorNeuron;
 
+/// A chain of springs, and the mass points between them. A segment with n springs has n + 1 mass
+/// points and widths. It owns its springs, and adds them to the SpringSimulation.
+///
+/// Functions that take an index and a value change all springs or points if the index is negative.
+/// The same functions without an index only change the value that is used for new springs.
 class BodySegment
 {
 public:
     friend class BodyNode;
     friend class SerializeTools;
 
-    BodySegment(const Vectorf<3>& pRootPosition);
-    BodySegment(std::vector< DirSpring3D* > pSprings);
-    BodySegment(std::vector< DirSpring3D* > pSprings, std::vector<float> pWidthProfile);
+    // segments without springs
+
+    explicit BodySegment(const Vectorf<3>& pRootPosition);
     BodySegment(const std::string& pName, const Vectorf<3>& pRootPosition);
-    BodySegment(const std::string& pName, std::vector< DirSpring3D* > pSprings);
-    BodySegment(const std::string& pName, std::vector< DirSpring3D* > pSprings, std::vector<float> pWidthProfile);
+
+    // segments made of existing springs, which must be connected and part of the simulation
+
+    explicit BodySegment(const std::vector<DirSpring*>& pSprings);
+    BodySegment(const std::vector<DirSpring*>& pSprings, const std::vector<float>& pWidthProfile);
+    BodySegment(const std::string& pName, const std::vector<DirSpring*>& pSprings);
+    BodySegment(const std::string& pName, const std::vector<DirSpring*>& pSprings, const std::vector<float>& pWidthProfile);
+
+    // segments with one spring
+
     BodySegment(const std::string& pName, const Vectorf<3>& pRootPosition, const Vectorf<3>& pDirection, float pStartWidth, float pEndWidth);
-    BodySegment(const std::string& pName, BodySegment* pPreviousSegment, unsigned int pPointIndex, const Vectorf<3>& pDirection, float pStartWidth, float pEndWidth);
+
+    /// Attached to another segment. The direction is relative to the spring that ends at this point.
+    BodySegment(const std::string& pName, BodySegment* pPreviousSegment, int pPointIndex, const Vectorf<3>& pDirection, float pStartWidth, float pEndWidth);
 
     ~BodySegment();
 
-    const std::string& name() const;
-    int id() const;
+    BodySegment(const BodySegment& pSegment) = delete;
+    BodySegment& operator=(const BodySegment& pSegment) = delete;
 
-    BodyNode* node();
-    const BodyNode* node() const;
+    const std::string& name() const { return mName; }
+    int id() const { return mId; }
 
-    int springIndex(const DirSpring3D* pSpring) const;
-    const DirSpring3D* spring(unsigned int pSpringIndex) const;
-    DirSpring3D* spring(unsigned int pSpringIndex);
-    const std::vector< DirSpring3D* >& springs() const;
+    BodyNode* node() { return mBodyNode; }
+    const BodyNode* node() const { return mBodyNode; }
 
-    const MassPoint3D* massPoint(unsigned int pMassPointIndex) const;
-    MassPoint3D* massPoint(unsigned int pMassPointIndex);
+    int springIndex(const DirSpring* pSpring) const; ///< -1 if the spring is not part of this segment
+    const DirSpring* spring(unsigned int pSpringIndex) const;
+    DirSpring* spring(unsigned int pSpringIndex);
+    const std::vector<DirSpring*>& springs() const { return mSprings; }
 
-    const std::vector< float >& widthProfile() const;
+    const MassPoint* massPoint(unsigned int pMassPointIndex) const;
+    MassPoint* massPoint(unsigned int pMassPointIndex);
 
-    static void configureSpringLength(float pSpringLength);
-    static void configureSpringLengthStiffness(float pSpringLengthStiffness);
-    static void configureSpringDirStiffness(float pSpringDirStiffness);
-    static void configureSpringDamping(float pSpringDamping);
-    static void configurePointMass(float pPointMass);
-    static void configureWidth(float pWidth);
+    const std::vector<float>& widthProfile() const { return mWidthProfile; }
 
-    void setSpringLength(float pSpringLength);
-    void setSpringLengthStiffness(float pSpringLengthStiffness);
-    void setSpringDirStiffness(float pSpringDirStiffness);
-    void setSpringDamping(float pSpringDamping);
-    void setPointMass(float pPointMass);
+    // default values for new segments
+
+    static void configureSpringLength(float pSpringLength) { sSpringLength = pSpringLength; }
+    static void configureSpringLengthStiffness(float pSpringLengthStiffness) { sSpringLengthStiffness = pSpringLengthStiffness; }
+    static void configureSpringDirStiffness(float pSpringDirStiffness) { sSpringDirStiffness = pSpringDirStiffness; }
+    static void configureSpringDamping(float pSpringDamping) { sSpringDamping = pSpringDamping; }
+    static void configurePointMass(float pPointMass) { sPointMass = pPointMass; }
+    static void configureWidth(float pWidth) { sWidth = pWidth; }
+
+    // values for new springs of this segment
+
+    void setSpringLength(float pSpringLength) { mSpringLength = pSpringLength; }
+    void setSpringLengthStiffness(float pSpringLengthStiffness) { mSpringLengthStiffness = pSpringLengthStiffness; }
+    void setSpringDirStiffness(float pSpringDirStiffness) { mSpringDirStiffness = pSpringDirStiffness; }
+    void setSpringDamping(float pSpringDamping) { mSpringDamping = pSpringDamping; }
+    void setPointMass(float pPointMass) { mPointMass = pPointMass; }
+    void setWidth(float pWidth) { mWidth = pWidth; }
+
+    /// Fixed points have a mass of zero. The tip stays fixed when the segment grows or shrinks.
     void fixRoot(bool pFixed);
     void fixTip(bool pFixed);
-    void setWidth(float pWidth);
+
+    // existing springs and points
 
     void setSpringLength(int pSpringIndex, float pSpringLength);
     void setSpringLengthStiffness(int pSpringIndex, float pSpringLengthStiffness);
     void setSpringDirStiffness(int pSpringIndex, float pSpringDirStiffness);
     void setSpringDamping(int pSpringIndex, float pSpringDamping);
-    void setPointMass(int pPointIndex, float pPointMass);
+    void setPointMass(int pPointIndex, float pPointMass); ///< also releases fixed points
     void setWidth(int pWidthIndex, float pWidth);
+
+    /// If there are fewer values than points, the last value is repeated.
     void setWidthProfile(const std::vector<float>& pWidthProfile);
 
     void setDir(int pSpringIndex, const Vectorf<3>& pDir);
     void addDir(int pSpringIndex, const Vectorf<3>& pDir);
 
-    void extend(const Vectorf<3>& pDirection, float pWidth = -1.0);
-    void extend(const Vectorf<3>& pDirection, float pMassPointMass, float pSpringLengthStiffness, float pSpringAngleStiffness, float pSpringDamping, float pWidth = -1.0);
+    /// Adds a spring at the end. The length of pDirection is the length of the spring. The direction is
+    /// relative to the last spring, or a direction in space if there is none. Without a width (negative),
+    /// the value from setWidth() is used.
+    void extend(const Vectorf<3>& pDirection, float pWidth = -1.0f);
+    void extend(const Vectorf<3>& pDirection, float pPointMass, float pSpringLengthStiffness, float pSpringDirStiffness, float pSpringDamping, float pWidth = -1.0f);
+
+    /// Removes the last spring. Segments that are attached to its end are detached.
     void shorten();
 
-    BodySegment* fracture(int pIndex);
-    BodySegment* fracture(const Vectorf<3>& pPosition);
-    BodySegment* fracture(int pIndex, const std::string& pName);
-    BodySegment* fracture(const Vectorf<3>& pPosition, const std::string& pName);
-    void append(BodySegment* pSegment); // appends the segment
-    void attach(BodySegment* pSegment); // attaches the segment at closest point
-    void attach(BodySegment* pSegment, unsigned int pPointIndex); // attaches the segment at specified point
+    /// Splits the segment at a mass point, and returns the second part. The caller owns it.
+    /// Returns nullptr if the index is not between the first and the last mass point.
+    BodySegment* fracture(int pPointIndex);
+    BodySegment* fracture(int pPointIndex, const std::string& pName);
+
+    /// Takes over the springs of another segment, which continue at the end of this one, and deletes the
+    /// other segment. Does nothing if the other segment has no springs, or if this one is attached to it.
+    void join(BodySegment* pSegment);
+
+    // see BodyNode
+
+    void append(BodySegment* pSegment);
+    void attach(BodySegment* pSegment);
+    void attach(BodySegment* pSegment, int pPointIndex);
     void detach(BodySegment* pSegment);
-    void detach(); // detach this body segments from all body segments it is connected to
-    void join(BodySegment* pSegment); // fuses the two segments into a single one
-
-    const std::vector< MotorNeuron* >& motorNeurons() const;
-    const std::vector< SensorNeuron* >& sensorNeurons() const;
-
-    void addMotorNeuron(MotorNeuron* pMotorNeuron);
-    void addSensorNeuron(SensorNeuron* pSensorNeuron);
-    void removeMotorNeuron(MotorNeuron* pMotorNeuron);
-    void removeSensorNeuron(SensorNeuron* pSensorNeuron);
-
-    void update();
+    void detach();
 
 protected:
+    static std::string nextName();
+
+    /// Calls pFunction for one spring, or for all springs if the index is negative.
+    template<typename Function> void forSprings(int pSpringIndex, Function pFunction);
+
     static int sId;
     static float sSpringLength;
     static float sSpringLengthStiffness;
@@ -128,17 +157,12 @@ protected:
     bool mTipFixed;
     float mWidth;
 
-    Vectorf<3> mRootPosition;
-    std::vector< DirSpring3D* > mSprings;
+    Vectorf<3> mRootPosition; ///< used when the first spring is added
+    std::vector<DirSpring*> mSprings;
     std::vector<float> mWidthProfile;
     BodyNode* mBodyNode;
-
-    std::vector< MotorNeuron* > mMotorNeurons;
-    std::vector< SensorNeuron* > mSensorNeurons;
 };
 
-};
-    
-};
+} // namespace pl
 
-#endif
+} // namespace dab

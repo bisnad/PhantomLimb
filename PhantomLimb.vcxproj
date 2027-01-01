@@ -191,6 +191,9 @@
     <ClCompile Include="src\dab_pl_sim_neuron.cpp" />
     <ClCompile Include="src\dab_pl_sim_neural_connection.cpp" />
     <ClCompile Include="src\dab_pl_sim_neural_simulation.cpp" />
+    <ClCompile Include="src\dab_pl_sim_body_segment.cpp" />
+    <ClCompile Include="src\dab_pl_sim_body_node.cpp" />
+    <ClCompile Include="src\dab_pl_sim_body_node_tools.cpp" />
     <ClCompile Include="src\dab_pl_sim_spring_simulation.cpp" />
     <ClCompile Include="src\main.cpp" />
     <ClCompile Include="src\ofApp.cpp" />
@@ -237,6 +240,9 @@
     <ClInclude Include="src\dab_pl_sim_neuron.h" />
     <ClInclude Include="src\dab_pl_sim_neural_connection.h" />
     <ClInclude Include="src\dab_pl_sim_neural_simulation.h" />
+    <ClInclude Include="src\dab_pl_sim_body_segment.h" />
+    <ClInclude Include="src\dab_pl_sim_body_node.h" />
+    <ClInclude Include="src\dab_pl_sim_body_node_tools.h" />
     <ClInclude Include="src\dab_pl_sim_spring_simulation.h" />
     <ClInclude Include="src\ofApp.h" />
     <ClInclude Include="..\..\..\..\Programming\of_v0.11.2\addons\ofxDabBase\src\dab_array.h" />

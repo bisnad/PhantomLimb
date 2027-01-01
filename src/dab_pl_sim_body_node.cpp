@@ -1,340 +1,173 @@
 /** \file dab_pl_sim_body_node.cpp
- */
+*/
 
 #include "dab_pl_sim_body_node.h"
 #include "dab_pl_sim_body_segment.h"
 #include "dab_pl_sim_spring_simulation.h"
-#include "dab_pl_sim_body_node_tools.h"
-#include "dab_pl_sim_body_simulation.h"
+
+#include <algorithm>
 
 using namespace dab;
 using namespace dab::pl;
 
-#pragma mark BodyNode implementation
-
-BodyNode::BodyNode( BodySegment* pBodySegment )
-: mBodySegment( pBodySegment )
+BodyNode::BodyNode(BodySegment* pBodySegment)
+: mBodySegment(pBodySegment)
 , mPreviousNode(nullptr)
-, mAttachmentIndex( -1 )
-{
-    //std::cout << "BodyNode::BodyNode " << pBodySegment->name().toStdString() << "\n";
-    
-    mBodySegment->mBodyNode = this;
-    
-    BodySimulation::get().addBodyNode(this);
-}
+, mAttachmentIndex(-1)
+{}
 
 BodyNode::~BodyNode()
 {
-    BodySimulation::get().removeBodyNode(this);
-    
     detach();
-    
-    mBodySegment->mBodyNode = NULL;
-}
-
-BodySegment*
-BodyNode::bodySegment()
-{
-    return mBodySegment;
-}
-
-
-const BodySegment*
-BodyNode::bodySegment() const
-{
-    return mBodySegment;
-}
-
-int
-BodyNode::attachmentIndex() const
-{
-    return mAttachmentIndex;
-}
-
-const BodyNode*
-BodyNode::previousNode() const
-{
-    return mPreviousNode;
-}
-
-const QVector< BodyNode* >&
-BodyNode::nextNodes() const
-{
-    return mNextNodes;
 }
 
 void
-BodyNode::merge( BodyNode* pNode )
+BodyNode::append(BodyNode* pNode)
 {
-    // TODO
-    
-//    if( BodyNodeTools::get().checkSharedTree( this, pNode) == true ) return;
-//    
-//    int mergeNodeNextNodeCount = pNode->mNextNodes.size();
-//    
-//    for(int nI=0; nI<mergeNodeNextNodeCount; nI++)
-//    {
-//        mNextNodes.append( pNode->mNextNodes[nI] );
-//    }
+    attach(pNode, static_cast<int>(mBodySegment->springs().size()), true);
 }
 
 void
-BodyNode::append( BodyNode* pNode )
+BodyNode::attach(BodyNode* pNode)
 {
-    if( mNextNodes.contains( pNode ) ) return;
-    if( mBodySegment->mSprings.size() == 0 ) return;
-    
-    //std::cout << "BodyNode " << this << " append " << pNode << "\n";
-    
-    BodySegment* attachSegment = pNode->mBodySegment;
-    
-    int springCount = mBodySegment->mSprings.size();
+    if (mBodySegment->springs().empty() || pNode->mBodySegment->springs().empty()) return;
 
-    //std::cout << "springCount " << springCount << "\n";
-    
-    DirSpring3D* attachmentSpring = attachSegment->mSprings[0];
-    DirSpring3D* prevSpring = mBodySegment->mSprings[ springCount - 1 ];
-    
-    MassPoint3D* attachPoint = prevSpring->massPoint2();
-    int attachPointIndex = springCount;
-    
-    vis2::Vector3f newSpringRestDir = MathTools::rel2absDirection(prevSpring->direction(), attachmentSpring->restDir());
-    
-    SpringSimulation3D::get().removeSpring(attachmentSpring);
-    
-    attachmentSpring->setMassPoint1( attachPoint );
-    attachmentSpring->setRestDir(newSpringRestDir);
-    
-    SpringSimulation3D::get().addSpring(attachmentSpring);
-    
-    mNextNodes.append( pNode );
-    pNode->mPreviousNode = this;
-    pNode->mAttachmentIndex = attachPointIndex;
-}
+    const Vectorf<3> rootPosition = pNode->mBodySegment->massPoint(0)->position();
+    const int pointCount = static_cast<int>(mBodySegment->springs().size()) + 1;
+    int closestIndex = 0;
+    float minDistance = 0.0f;
 
-void
-BodyNode::attach( BodyNode* pNode )
-{
-    if( mNextNodes.contains( pNode ) ) return;
-    if( mBodySegment->mSprings.size() == 0 ) return;
-    
-    //std::cout << "BodyNode " << this << " attach " << pNode << "\n";
-    
-    BodySegment* attachSegment = pNode->mBodySegment;
-    
-    DirSpring3D* attachmentSpring = attachSegment->mSprings[0];
-    DirSpring3D* prevSpring;
-    
-    MassPoint3D* attachSegmentRootPoint = attachmentSpring->massPoint1();
-    const vis2::Vector3f& rootPointPos = attachSegmentRootPoint->position();
-    
-    MassPoint3D* attachPoint;
-    MassPoint3D* currPoint;
-    int attachPointIndex;
-    float minDist;
-    float currDist;
-    int springCount = mBodySegment->mSprings.size();
-    
-    prevSpring = mBodySegment->mSprings[0];
-    attachPoint = prevSpring->massPoint1();
-    attachPointIndex = 0;
-    minDist = ( attachPoint->position() - rootPointPos ).lengthSquared();
-    
-    for(int sI=0; sI<springCount; ++sI)
+    for (int pI = 0; pI < pointCount; ++pI)
     {
-        currPoint = mBodySegment->mSprings[sI]->massPoint2();
-        currDist = ( currPoint->position() - rootPointPos ).lengthSquared();
-        
-        if( currDist < minDist )
+        const float distance = (mBodySegment->massPoint(pI)->position() - rootPosition).squaredNorm();
+
+        if (pI == 0 || distance < minDistance)
         {
-            prevSpring = mBodySegment->mSprings[sI];
-            attachPoint = currPoint;
-            attachPointIndex = sI + 1;
-            minDist = currDist;
+            closestIndex = pI;
+            minDistance = distance;
         }
     }
-    
-    vis2::Vector3f newSpringRestDir = MathTools::rel2absDirection(prevSpring->direction(), attachmentSpring->restDir());    
-    
-    SpringSimulation3D::get().removeSpring(attachmentSpring);
-    
-    attachmentSpring->setMassPoint1( attachPoint );
-    attachmentSpring->setRestDir(newSpringRestDir);
-    
-    SpringSimulation3D::get().addSpring(attachmentSpring);
-    
-    mNextNodes.append( pNode );
-    pNode->mPreviousNode = this;
-    pNode->mAttachmentIndex = attachPointIndex;
-    
-    //std::cout << "pNode " << pNode << " attachment Index " << pNode->mAttachmentIndex << "\n";
+
+    attach(pNode, closestIndex, true);
 }
 
 void
-BodyNode::attach( BodyNode* pNode, unsigned int pPointIndex )
+BodyNode::attach(BodyNode* pNode, int pPointIndex)
 {
-    if( mNextNodes.contains( pNode ) ) return;
-    if( pPointIndex > mBodySegment->mSprings.size() ) return;
-    if( pPointIndex < 0 ) pPointIndex = mBodySegment->mSprings.size() - 1;
-    
-    //std::cout << "BodyNode " << this << " attach " << pNode << " pointIndex " << pPointIndex << "\n";
-    
-    BodySegment* attachSegment = pNode->mBodySegment;
-    
-    DirSpring3D* attachmentSpring = attachSegment->mSprings[0];
-    DirSpring3D* prevSpring;
-    
-    MassPoint3D* attachSegmentRootPoint = attachmentSpring->massPoint1();
-    const vis2::Vector3f& rootPointPos = attachSegmentRootPoint->position();
-    
-    MassPoint3D* attachPoint;
-    
-    if( pPointIndex == 0 )
-    {
-        prevSpring = mBodySegment->mSprings[0];
-        attachPoint = prevSpring->massPoint1();
-    }
-    else
-    {
-        prevSpring = mBodySegment->mSprings[ static_cast<int>( pPointIndex ) - 1 ];
-        attachPoint = prevSpring->massPoint2();
-    }
-    
-    int attachPointIndex = pPointIndex;
-    
-    //vis2::Vector3f newSpringRestDir = MathTools::rel2absDirection(prevSpring->direction(), attachmentSpring->restDir());
-    vis2::Vector3f newSpringRestDir = MathTools::abs2relDirection(prevSpring->direction(), attachmentSpring->restDir());
-    
-    SpringSimulation3D::get().removeSpring(attachmentSpring);
-    
-    attachmentSpring->setMassPoint1( attachPoint );
-    attachmentSpring->setRestDir(newSpringRestDir);
-    attachmentSpring->update();
-    
-    SpringSimulation3D::get().addSpring(attachmentSpring);
-    
-    mNextNodes.append( pNode );
-    pNode->mPreviousNode = this;
-    pNode->mAttachmentIndex = attachPointIndex;
-    
-    //std::cout << "pNode " << pNode << " attachment Index " << pNode->mAttachmentIndex << "\n";
+    attach(pNode, pPointIndex, true);
 }
 
 void
-BodyNode::directAttach( BodyNode* pNode, unsigned int pPointIndex )
+BodyNode::directAttach(BodyNode* pNode, int pPointIndex)
 {
-    if( mNextNodes.contains( pNode ) ) return;
-    if( pPointIndex > mBodySegment->mSprings.size() ) return;
-    if( pPointIndex < 0 ) pPointIndex = mBodySegment->mSprings.size() - 1;
-    
-    //std::cout << "BodyNode " << this << " attach " << pNode << " pointIndex " << pPointIndex << "\n";
-    
-    BodySegment* attachSegment = pNode->mBodySegment;
-    
-    DirSpring3D* attachmentSpring = attachSegment->mSprings[0];
-    DirSpring3D* prevSpring;
-    
-    MassPoint3D* attachSegmentRootPoint = attachmentSpring->massPoint1();
-    const vis2::Vector3f& rootPointPos = attachSegmentRootPoint->position();
-    
-    MassPoint3D* attachPoint;
-    
-    if( pPointIndex == 0 )
-    {
-        prevSpring = mBodySegment->mSprings[0];
-        attachPoint = prevSpring->massPoint1();
-    }
-    else
-    {
-        prevSpring = mBodySegment->mSprings[ static_cast<int>( pPointIndex ) - 1 ];
-        attachPoint = prevSpring->massPoint2();
-    }
-    
-    int attachPointIndex = pPointIndex;
-    
-    //vis2::Vector3f newSpringRestDir = MathTools::rel2absDirection(prevSpring->direction(), attachmentSpring->restDir());
-    //vis2::Vector3f newSpringRestDir = MathTools::abs2relDirection(prevSpring->direction(), attachmentSpring->restDir());
-    vis2::Vector3f newSpringRestDir = attachmentSpring->restDir();
-    
-    SpringSimulation3D::get().removeSpring(attachmentSpring);
-    
-    attachmentSpring->setMassPoint1( attachPoint );
-    attachmentSpring->setRestDir(newSpringRestDir);
-    attachmentSpring->update();
-    
-    SpringSimulation3D::get().addSpring(attachmentSpring);
-    
-    mNextNodes.append( pNode );
-    pNode->mPreviousNode = this;
-    pNode->mAttachmentIndex = attachPointIndex;
-    
-    //std::cout << "pNode " << pNode << " attachment Index " << pNode->mAttachmentIndex << "\n";
+    attach(pNode, pPointIndex, false);
 }
 
+void
+BodyNode::attach(BodyNode* pNode, int pPointIndex, bool pKeepWorldDir)
+{
+    const int springCount = static_cast<int>(mBodySegment->springs().size());
+
+    if (springCount == 0 || pNode->mBodySegment->springs().empty()) return;
+    if (pPointIndex < 0 || pPointIndex > springCount) return;
+    if (pNode->mPreviousNode == this || isBelow(pNode)) return;
+
+    if (pNode->mPreviousNode != nullptr) pNode->mPreviousNode->detach(pNode);
+
+    pNode->moveRoot(mBodySegment->massPoint(pPointIndex), pKeepWorldDir);
+    pNode->mPreviousNode = this;
+    pNode->mAttachmentIndex = pPointIndex;
+    mNextNodes.push_back(pNode);
+}
 
 void
 BodyNode::detach()
 {
-    if( mPreviousNode != NULL )
+    if (mPreviousNode != nullptr) mPreviousNode->detach(this);
+
+    while (!mNextNodes.empty()) detach(mNextNodes.front());
+}
+
+void
+BodyNode::detach(BodyNode* pNode)
+{
+    const auto entry = std::find(mNextNodes.begin(), mNextNodes.end(), pNode);
+    if (entry == mNextNodes.end()) return;
+
+    mNextNodes.erase(entry);
+    pNode->mPreviousNode = nullptr;
+    pNode->mAttachmentIndex = -1;
+
+    pNode->moveRoot(new MassPoint(*pNode->mBodySegment->massPoint(0)), true);
+    pNode->mBodySegment->fixRoot(false);
+}
+
+void
+BodyNode::detach(unsigned int pNodeIndex)
+{
+    if (pNodeIndex < mNextNodes.size()) detach(mNextNodes[pNodeIndex]);
+}
+
+bool
+BodyNode::isBelow(const BodyNode* pNode) const
+{
+    for (const BodyNode* node = this; node != nullptr; node = node->mPreviousNode)
     {
-        mPreviousNode->detach( this );
+        if (node == pNode) return true;
     }
-    
-    while( mNextNodes.size() > 0 ) detach( mNextNodes[0] );
-    
-    mNextNodes.clear();
+
+    return false;
 }
 
 void
-BodyNode::detach( BodyNode* pNode )
+BodyNode::moveRoot(MassPoint* pMassPoint, bool pKeepWorldDir)
 {
-    // TODO: change restdir of detached spring
-    
-    if( mNextNodes.contains( pNode ) == false ) return;
-    
-    BodyNode* nextNode = pNode;
-    
-    BodySegment* nextSegment = nextNode->mBodySegment;
-    Spring3D* nextSpring = nextSegment->mSprings[0];
-    
-    SpringSimulation3D::get().removeSpring(nextSpring);
-    
-    nextSpring->setMassPoint1( new MassPoint3D( *( nextSpring->massPoint1() ) ) );
-    
-    SpringSimulation3D::get().addSpring(nextSpring);
-    
-    nextNode->mPreviousNode = NULL;
-    nextNode->mAttachmentIndex = -1;
-    
-    mNextNodes.remove( mNextNodes.indexOf( nextNode ) );
-    
-    SpringSimulation3D::get().removeSpring( nextSpring );
-    SpringSimulation3D::get().addSpring( nextSpring );
-    
-    nextSegment->fixRoot(false);
+    for (BodyNode* node : mNextNodes)
+    {
+        if (node->mAttachmentIndex == 0) node->moveRoot(pMassPoint, pKeepWorldDir);
+    }
+
+    moveSpring(mBodySegment->spring(0), pMassPoint, pKeepWorldDir);
 }
 
 void
-BodyNode::detach( unsigned int pNodeIndex )
+BodyNode::moveSpring(DirSpring* pSpring, MassPoint* pMassPoint, bool pKeepWorldDir)
 {
-    // TODO: change restdir of detached spring
-    
-    if( mNextNodes.size() <= pNodeIndex ) return;
-    
-    BodyNode* nextNode = mNextNodes[ pNodeIndex ];
-    
-    BodySegment* nextSegment = nextNode->mBodySegment;
-    Spring3D* nextSpring = nextSegment->mSprings[0];
-    
-    SpringSimulation3D::get().removeSpring(nextSpring);
-        
-    nextSpring->setMassPoint1( new MassPoint3D( *( nextSpring->massPoint1() ) ) );
-    
-    SpringSimulation3D::get().addSpring(nextSpring);
-    
-    nextNode->mPreviousNode = NULL;
-    nextNode->mAttachmentIndex = -1;
-    
-    mNextNodes.remove( pNodeIndex );
+    SpringSimulation& simulation = SpringSimulation::get();
+    MassPoint* oldPoint = pSpring->massPoint1();
+
+    // without a previous spring, the rest direction is a direction in space
+    const Spring* prevSpring = pSpring->firstPrevSpring();
+    Vectorf<3> dir = pSpring->restDir();
+    if (pKeepWorldDir && prevSpring != nullptr) dir = pSpring->refToDirection(prevSpring->direction()) * dir;
+
+    simulation.removeSpring(pSpring);
+    pSpring->setMassPoint1(pMassPoint);
+
+    prevSpring = pSpring->firstPrevSpring();
+    if (pKeepWorldDir && prevSpring != nullptr) dir = pSpring->refToDirection(prevSpring->direction()).transpose() * dir;
+
+    pSpring->setRestDir(dir);
+    simulation.addSpring(pSpring);
+
+    if (oldPoint->springs().empty()) delete oldPoint;
+}
+
+void
+BodyNode::moveNextNodes(BodyNode* pNode, int pFirstIndex, int pIndexOffset)
+{
+    std::vector<BodyNode*> remainingNodes;
+
+    for (BodyNode* node : mNextNodes)
+    {
+        if (node->mAttachmentIndex >= pFirstIndex)
+        {
+            node->mPreviousNode = pNode;
+            node->mAttachmentIndex += pIndexOffset;
+            pNode->mNextNodes.push_back(node);
+        }
+        else remainingNodes.push_back(node);
+    }
+
+    mNextNodes = remainingNodes;
 }
