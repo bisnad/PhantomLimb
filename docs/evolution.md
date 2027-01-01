@@ -1,0 +1,80 @@
+# Evolution
+
+A creature keeps its body, and its neural network evolves. Each network is tried out by the creature in the
+simulation, and the best ones become the parents of the next generation.
+
+## In the app
+
+| Key | |
+|---|---|
+| z | next body without a network: worm, six legs, star |
+| n | next creature with a network, or drop a creature file on the window |
+| m | what the creature should achieve (only before the start) |
+| v | start and stop. When you stop, the creature keeps the best network. |
+| x | as fast as possible, or in real time |
+| i | skip this individual: it gets the worst fitness |
+| p | save this individual ("Handpicked") |
+
+Use the Release version of the app. The Debug version is about 100 times slower.
+
+A body without a network starts with random networks. A creature that has one already starts with variations of it.
+
+Each evolution has its own folder in `bin/data/evolution`:
+
+- `Generation3_Phenotype12.json`: the best creature of generation 3. It can be opened like any other creature.
+- `genotypes_generation3.json`: all genotypes at the beginning of generation 3. To continue from there, first drop a
+  creature of the same evolution on the window, and then this file.
+
+Genotype files of the original software can't be opened. Instead, open its best creature (`Generation..._Phenotype....json`)
+and let it evolve further.
+
+## Fitness functions
+
+| Class | The creature |
+|---|---|
+| DistanceFitness | moves as far away as possible (used last in the original software) |
+| DirectionFitness | moves in one direction, and not to the side |
+| PathFitness | moves along a long path, which doesn't have to lead anywhere |
+| ActivityFitness | moves its body a lot, also on the spot |
+| SkeletonSensorFitness | has sensors that are as active as those of a tracked person |
+| SkeletonSpreadFitness | spreads its springs like the arms and legs of a tracked person |
+| CustomFitness | does whatever you measure in your own function |
+
+They can be combined with weights. A negative weight makes a value as small as possible:
+
+```cpp
+Fitness& fitness = EvolutionManager::get().fitness();
+fitness.add(std::make_unique<DistanceFitness>());
+fitness.add(std::make_unique<ActivityFitness>(), -0.5f);
+fitness.add(std::make_unique<CustomFitness>("height", [](const Creature& creature) { return creature.center().y(); }), 2.0f);
+```
+
+The functions for tracked persons need a skeleton that moves in the same way for each individual. Put a recording into
+`EvolutionManager::get().skeletonRecorder()`. To let a creature react to the person, its network needs connections to
+the skeleton: see `NetworkBuilderSettings::mInputNeurons`.
+
+## Two kinds of evolution
+
+**Existing network** (used by the app): neurons and connections stay the same, and only their values evolve.
+
+```cpp
+NetworkBuilder::build(Creature("creature0_segment0")); // only if the creature has no network yet
+EvolutionManager::get().start("creature0_segment0");
+```
+
+**New network**: evolution also decides which neurons are connected, and which springs get sensors and motors.
+
+```cpp
+EvolutionManager& evolution = EvolutionManager::get();
+Genotype genotype = Genotype::newNetwork(Creature("creature0_segment0"), evolution.random());
+evolution.start("creature0_segment0", genotype, Population::Start::Random);
+```
+
+The range and the mutation of each value can be changed before the start:
+
+```cpp
+genotype.connections().configure("scale", -1.0f, 1.0f, 0.1f, 0.2f); // minimum, maximum, probability, largest change
+```
+
+Population size, duration of the evaluation and similar values are in `EvolutionManager::get().settings()`. Time is
+counted in steps of the simulation, and 33 steps are one second.

@@ -29,6 +29,10 @@ class ofApp : public ofBaseApp
 		void loadAll();
 		void openFile(const std::string& fileName); ///< a creature, simulation or visualization
 		void openNextCreature(); ///< in data/creatures
+		void openNextBody(); ///< a body without a network, for the evolution
+		void toggleEvolution(); ///< evolves the network of the first creature
+		void selectFitness(int index); ///< what creatures evolve for
+		std::string evolutionText() const;
 		void startNetwork(); ///< receives commands and skeletons, and sends the state of creatures
 		dab::pl::RenderSettings gatherSettings() const;
 		void applySettings(const dab::pl::RenderSettings& settings);
@@ -55,6 +59,9 @@ class ofApp : public ofBaseApp
 		float mSkeletonTime = 0.0f;
 		float mLineWidth = 1.0f;
 		int mCreatureIndex = -1;
+		int mBodyIndex = -1;
+		int mFitnessIndex = 0;
+		bool mFastEvolution = true; ///< as fast as possible, instead of real time
 		std::string mMessage;
 		std::string mNetworkMessage;
 };

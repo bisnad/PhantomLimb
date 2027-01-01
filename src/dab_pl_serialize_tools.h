@@ -69,9 +69,12 @@ public:
     std::string serializeVisualization(const RenderSettings& pSettings) const;
     RenderSettings deserializeVisualization(const std::string& pText);
 
-protected:
+    // text files
+
     static std::string load(const std::string& pFileName);
     static void save(const std::string& pText, const std::string& pFileName);
+
+protected:
 
     static CreatureData gather(const std::vector<const BodySegment*>& pSegments, bool pAllNeurons);
 

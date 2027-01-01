@@ -133,6 +133,51 @@
     <ClCompile Include="src\dab_pl_sim_neural_simulation.cpp">
       <Filter>src</Filter>
     </ClCompile>
+    <ClCompile Include="src\dab_pl_evo_chromosome.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="src\dab_pl_evo_creature.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="src\dab_pl_evo_fitness.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="src\dab_pl_evo_fitness_function.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="src\dab_pl_evo_format.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="src\dab_pl_evo_gene_range.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="src\dab_pl_evo_genotype.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="src\dab_pl_evo_manager.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="src\dab_pl_evo_movement_fitness.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="src\dab_pl_evo_network_builder.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="src\dab_pl_evo_phenotype.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="src\dab_pl_evo_population.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="src\dab_pl_evo_random.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="src\dab_pl_evo_skeleton_fitness.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="src\dab_pl_skeleton_recorder.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
     <ClCompile Include="src\dab_pl_com_manager.cpp">
       <Filter>src</Filter>
     </ClCompile>
@@ -1416,6 +1461,57 @@
       <Filter>src</Filter>
     </ClInclude>
     <ClInclude Include="src\dab_pl_sim_neural_simulation.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="src\dab_pl_evo_chromosome.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="src\dab_pl_evo_creature.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="src\dab_pl_evo_exception.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="src\dab_pl_evo_fitness.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="src\dab_pl_evo_fitness_function.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="src\dab_pl_evo_format.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="src\dab_pl_evo_gene_range.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="src\dab_pl_evo_genotype.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="src\dab_pl_evo_manager.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="src\dab_pl_evo_movement_fitness.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="src\dab_pl_evo_network_builder.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="src\dab_pl_evo_phenotype.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="src\dab_pl_evo_population.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="src\dab_pl_evo_random.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="src\dab_pl_evo_settings.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="src\dab_pl_evo_skeleton_fitness.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="src\dab_pl_skeleton_recorder.h">
       <Filter>src</Filter>
     </ClInclude>
     <ClInclude Include="src\dab_pl_sim_contact_listener.h">

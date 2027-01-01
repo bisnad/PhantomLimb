@@ -1,4 +1,8 @@
 #include "ofApp.h"
+#include "dab_pl_evo_exception.h"
+#include "dab_pl_evo_manager.h"
+#include "dab_pl_evo_movement_fitness.h"
+#include "dab_pl_evo_network_builder.h"
 #include "dab_pl_math_tools.h"
 #include "dab_pl_serialize_tools.h"
 #include "dab_pl_sim_body_segment.h"
@@ -38,6 +42,7 @@ void ofApp::setup()
 	applyTexture();
 	applyRegion();
 	startNetwork();
+	selectFitness(0);
 }
 
 //--------------------------------------------------------------
@@ -206,6 +211,7 @@ void ofApp::moveSkeleton()
 //--------------------------------------------------------------
 void ofApp::removeCreatures()
 {
+	EvolutionManager::get().stop();
 	mSkeletonMoves = false;
 	BodySimulation::get().removeSkeletons();
 	BodySimulation::get().removeBodySegments();
@@ -272,6 +278,15 @@ void ofApp::openFile(const std::string& fileName)
 			settings.mShowBoundaries = mShowBoundaries;
 			applySettings(settings);
 		}
+		else if (text.find("\"GeneDescriptions\"") != std::string::npos)
+		{
+			// a generation of an evolution, which needs the creature it belongs to
+			if (BodySimulation::get().bodySegments().empty()) throw EvolutionException("open a creature of this evolution first");
+			EvolutionManager& evolution = EvolutionManager::get();
+			evolution.stop();
+			evolution.setFolder(""); // the files of this evolution are kept as they are
+			evolution.resume(BodySimulation::get().bodySegments().front()->name(), fileName);
+		}
 		else if (text.find("\"SimulationSettings\"") != std::string::npos)
 		{
 			SerializeFormat::readSimulation(text); // if this fails, the current creatures are kept
@@ -296,7 +311,7 @@ void ofApp::openFile(const std::string& fileName)
 		}
 		mMessage = "loaded " + ofFilePath::getFileName(fileName);
 	}
-	catch (const SerializeException& exception)
+	catch (const std::runtime_error& exception) // of the serialization or the evolution
 	{
 		mMessage = ofFilePath::getFileName(fileName) + ": " + exception.what();
 		ofLogError("ofApp") << mMessage;
@@ -317,6 +332,116 @@ void ofApp::openNextCreature()
 }
 
 //--------------------------------------------------------------
+/// Simple bodies of the original software: a worm, a creature with six legs, and a star.
+void ofApp::openNextBody()
+{
+	removeCreatures();
+	SpringSimulation3D::get().setGravity(Vectorf<3>::Zero());
+	BodyVisualization::get().defaultSegmentStyle().mWidthScale = 1.0f;
+	mBodyIndex = (mBodyIndex + 1) % 3;
+
+	const float springLength = 0.03f;
+	const Vectorf<3> forward(springLength, 0.0f, 0.0f);
+	const auto extend = [&](BodySegment* segment, int count)
+	{
+		for (int i = 0; i < count; ++i) segment->extend(forward, 3.0f * (1.0f - 0.5f * (i + 1) / count));
+	};
+
+	BodySegment* trunk = new BodySegment("creature0_segment0", Vectorf<3>(-0.06f, 0.0f, 0.0f), forward, 2.0f, 3.0f);
+	if (mBodyIndex == 0) extend(trunk, 7);
+	else if (mBodyIndex == 1)
+	{
+		extend(trunk, 3);
+		for (int legIndex = 0; legIndex < 6; ++legIndex)
+		{
+			const float side = legIndex % 2 == 0 ? 1.0f : -1.0f;
+			extend(new BodySegment("creature0_segment" + ofToString(legIndex + 1), trunk, 1 + legIndex / 2, Vectorf<3>(0.0f, side * springLength, 0.0f), 3.0f, 3.0f), 2);
+		}
+	}
+	else
+	{
+		for (int armIndex = 1; armIndex < 6; ++armIndex)
+		{
+			// relative to the trunk, which ends in the middle of the star
+			const float angle = PI + TWO_PI * armIndex / 6.0f;
+			extend(new BodySegment("creature0_segment" + ofToString(armIndex), trunk, 1, Vectorf<3>(cos(angle), sin(angle), 0.0f) * springLength, 3.0f, 3.0f), 3);
+		}
+	}
+
+	BodySimulation::get().addBoundaryAssignment("box");
+	mCamera.setPosition(0.0f, 0.0f, 1.0f);
+	mCamera.lookAt(glm::vec3(0.0f, 0.0f, 0.0f));
+	mMessage = "this body has no neural network yet. Press v to let it evolve.";
+}
+
+//--------------------------------------------------------------
+void ofApp::toggleEvolution()
+{
+	EvolutionManager& evolution = EvolutionManager::get();
+	if (evolution.active())
+	{
+		evolution.stop();
+		mMessage = "the creature keeps the best network";
+		return;
+	}
+	if (BodySimulation::get().bodySegments().empty()) return;
+
+	try
+	{
+		// a new folder each time, so that the results of earlier evolutions are never overwritten
+		const std::string folder = "evolution/" + ofGetTimestampString("%Y-%m-%d_%H-%M-%S");
+		ofDirectory::createDirectory(folder, true, true);
+		evolution.setFolder(ofToDataPath(folder, true));
+
+		const std::string segmentName = BodySimulation::get().bodySegments().front()->name();
+		const Creature creature(segmentName);
+		const bool hasNetwork = !creature.motors().empty();
+		if (!hasNetwork) NetworkBuilder::build(creature);
+
+		// a creature that can move already starts with small variations
+		evolution.start(segmentName, hasNetwork ? Population::Start::Variations : Population::Start::Random);
+		mMessage = "results are saved in data/" + folder;
+	}
+	catch (const EvolutionException& exception)
+	{
+		mMessage = exception.what();
+	}
+}
+
+//--------------------------------------------------------------
+void ofApp::selectFitness(int index)
+{
+	Fitness& fitness = EvolutionManager::get().fitness();
+	mFitnessIndex = index % 4;
+	fitness.clear();
+
+	// add your own fitness functions here. Several of them can be combined.
+	if (mFitnessIndex == 0) fitness.add(std::make_unique<DistanceFitness>());
+	else if (mFitnessIndex == 1) fitness.add(std::make_unique<DirectionFitness>(Vectorf<3>(0.0f, 1.0f, 0.0f)));
+	else if (mFitnessIndex == 2) fitness.add(std::make_unique<ActivityFitness>());
+	else
+	{
+		// moves on the spot
+		fitness.add(std::make_unique<ActivityFitness>(), 10.0f);
+		fitness.add(std::make_unique<DistanceFitness>(), -1.0f);
+	}
+}
+
+//--------------------------------------------------------------
+std::string ofApp::evolutionText() const
+{
+	EvolutionManager& evolution = EvolutionManager::get();
+	std::string text = "v: " + std::string(evolution.active() ? "stop" : "start") + " evolution   m: fitness (" + evolution.fitness().name() + ")   x: " + (mFastEvolution ? "fast" : "real time") + "   z: next body   i: skip   p: save individual";
+	if (evolution.active())
+	{
+		text += "\ngeneration " + ofToString(evolution.generation()) + "   individual " + ofToString(evolution.individual() + 1) + " of " + ofToString(evolution.population().size());
+		if (!evolution.results().empty()) text += "   last generation: best " + ofToString(evolution.results().back().mBestFitness, 4) + ", average " + ofToString(evolution.results().back().mAverageFitness, 4);
+	}
+	if (!evolution.error().empty()) text += "\nevolution: " + evolution.error();
+	return text;
+}
+
+//--------------------------------------------------------------
 void ofApp::dragEvent(ofDragInfo info)
 {
 	for (const auto& file : info.files) openFile(ofToString(file));
@@ -334,8 +459,15 @@ void ofApp::update()
 
 	if (!mPaused)
 	{
-		if (mSkeletonMoves) moveSkeleton();
-		BodySimulation::get().update();
+		EvolutionManager& evolution = EvolutionManager::get();
+		const float startTime = ofGetElapsedTimef();
+		do
+		{
+			if (mSkeletonMoves) moveSkeleton();
+			BodySimulation::get().update();
+			evolution.update();
+		}
+		while (mFastEvolution && evolution.active() && ofGetElapsedTimef() - startTime < 0.02f); // leaves time for drawing
 		mComManager.send();
 	}
 
@@ -396,6 +528,7 @@ void ofApp::draw()
 	ofDrawBitmapString("w: save   e: load   n: next creature   k: skeleton   j: show/hide skeleton   or drop a file on the window", 20, 90);
 	ofDrawBitmapString(mNetworkMessage, 20, 110);
 	ofDrawBitmapString(mMessage, 20, 140);
+	ofDrawBitmapString(evolutionText(), 20, 170);
 }
 
 //--------------------------------------------------------------
@@ -448,6 +581,26 @@ void ofApp::keyPressed(int key)
 	else if (key == 'e') loadAll();
 	else if (key == 'n') openNextCreature();
 	else if (key == 'k') createSkeletonCreatures();
+	else if (key == 'v') toggleEvolution();
+	else if (key == 'z') openNextBody();
+	else if (key == 'x') mFastEvolution = !mFastEvolution;
+	else if (key == 'i') EvolutionManager::get().skipIndividual();
+	else if (key == 'm')
+	{
+		if (EvolutionManager::get().active()) mMessage = "the fitness function can't be changed during an evolution";
+		else selectFitness(mFitnessIndex + 1);
+	}
+	else if (key == 'p')
+	{
+		try
+		{
+			if (EvolutionManager::get().active()) mMessage = "saved " + ofFilePath::getFileName(EvolutionManager::get().saveIndividual());
+		}
+		catch (const SerializeException& exception)
+		{
+			mMessage = exception.what();
+		}
+	}
 	else if (key == 'j') mShowSkeleton = !mShowSkeleton;
 	else if (key == 'r')
 	{

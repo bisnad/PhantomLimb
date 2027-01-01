@@ -100,10 +100,7 @@ NeuralSimulation::removeNeurons()
 
     for (Neuron* neuron : allNeurons)
     {
-        const std::string& name = neuron->name();
-        const bool external = name.compare(0, 8, "Skeleton") == 0 || name.find("IMU") != std::string::npos;
-
-        if (!external) delete neuron;
+        if (!isExternal(neuron->name())) delete neuron;
     }
 }
 

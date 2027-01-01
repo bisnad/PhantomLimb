@@ -66,6 +66,9 @@ public:
         return result;
     }
 
+    /// The elements of a list of objects.
+    std::vector<JsonReader> children(const std::string& pKey) const { return child(pKey).elements(); }
+
     /// A list with a certain number of values.
     template<int Size>
     std::array<float, Size> floats(const std::string& pKey) const

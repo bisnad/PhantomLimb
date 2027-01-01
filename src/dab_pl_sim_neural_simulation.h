@@ -57,6 +57,9 @@ public:
     /// Usually called with BodySimulation::usedNeurons().
     void removeIsolatedNeurons(const std::vector<const Neuron*>& pUsedNeurons);
 
+    /// Whether a neuron belongs to a skeleton or another device and not to a creature.
+    static bool isExternal(const std::string& pNeuronName) { return pNeuronName.compare(0, 8, "Skeleton") == 0 || pNeuronName.find("IMU") != std::string::npos; }
+
     static std::string connectionName(const std::string& pNeuron1Name, const std::string& pNeuron2Name) { return pNeuron1Name + "_" + pNeuron2Name; }
 
 protected:
