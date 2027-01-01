@@ -48,6 +48,10 @@ public:
     /// "visualizations" are used.
     void setDataFolder(const std::string& pDataFolder) { mDataFolder = pDataFolder; }
 
+    /// pName is a file, or the name of a format such as "Kinect" in "skeletons" or configs/skeleton. Throws an
+    /// OscException if it is not found, or a SerializeException if it is not valid.
+    void setSkeletonFormat(int pTrackerId, const std::string& pName);
+
     /// Throws an OscException if the message is not a valid command, or if it can't be executed. Don't call
     /// this while the simulation is updated.
     void execute(const OscMessage& pMessage);

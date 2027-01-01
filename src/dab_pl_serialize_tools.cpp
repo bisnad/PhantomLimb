@@ -34,6 +34,17 @@ isSkeletonName(const std::string& pName)
     return pName.compare(0, 8, "Skeleton") == 0;
 }
 
+/// In older files, the sensor of the head measured the absolute direction of the bone, because the bone of the
+/// neck was wrong. This range is useless for the angle between neck and head.
+bool
+isOldHeadSensor(const ActuatorData& pSensor)
+{
+    static const std::string ending = "_NeckHeadDirSensor";
+    const std::string& name = pSensor.mName;
+    return name.size() > ending.size() && name.compare(name.size() - ending.size(), ending.size(), ending) == 0
+        && pSensor.mMinDirection.isApprox(Vectorf<3>(0.30995f, 0.0f, 0.0f), 1e-3f) && pSensor.mMaxDirection.isApprox(Vectorf<3>(1.48123f, 0.999604f, 0.0f), 1e-3f);
+}
+
 } // namespace
 
 // files
@@ -735,9 +746,10 @@ SerializeTools::deserializeSimulation(const std::string& pText)
         DirSensor* sensor = dynamic_cast<DirSensor*>(bodySimulation.sensorNeuron(sensorData.mName));
         if (sensor == nullptr || sensorData.mType != ActuatorData::Type::Direction) continue;
 
+        sensor->setEffectScale(sensorData.mEffectScale);
+        if (isOldHeadSensor(sensorData)) continue;
         sensor->setMinDirection(sensorData.mMinDirection);
         sensor->setMaxDirection(sensorData.mMaxDirection);
-        sensor->setEffectScale(sensorData.mEffectScale);
     }
     for (SkeletonTrackData skeleton : data.mSkeletons)
     {

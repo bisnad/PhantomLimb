@@ -960,7 +960,7 @@ ControlListener::addSkeletonCommands()
     add("/SetSkeletonFormat", "i s", [this, tracker](const OscArguments& a) // tracker, file or name
     {
         tracker(a);
-        mSkeletonTracker.setFormat(a.integer(0), a.text(1) == SkeletonFormat::standard()->name() ? SkeletonFormat::standard() : SkeletonFormat::load(formatFileName(a.text(1))));
+        setSkeletonFormat(a.integer(0), a.text(1));
     });
 
     // the skeleton can be added later, or get the format of its tracker when it moves
@@ -1027,6 +1027,12 @@ ControlListener::loadFileName(const std::string& pFileName) const
     }
 
     throw OscException("the file " + pFileName + " was not found");
+}
+
+void
+ControlListener::setSkeletonFormat(int pTrackerId, const std::string& pName)
+{
+    mSkeletonTracker.setFormat(pTrackerId, SkeletonFormat::load(formatFileName(pName)));
 }
 
 std::string

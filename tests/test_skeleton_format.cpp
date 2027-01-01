@@ -115,6 +115,49 @@ TEST_CASE("the files in configs/skeleton")
     CHECK(reached.size() == jointCount);
 }
 
+TEST_CASE("the Kinect format is the built-in one")
+{
+    const Format format = loadConfig("Kinect");
+    CHECK(*format == *SkeletonFormat::standard());
+    CHECK(format->name() == SkeletonFormat::standard()->name());
+    CHECK(*SkeletonFormat::parse(format->serialize(), "") == *format);
+    CHECK(format->limbs().size() == 8);
+    CHECK(format->lines().size() == 14 + 2);
+    for (const char* name : { "Kinect", "Mediapipe", "XSensLive" }) CHECK(loadConfig(name)->warnings().empty());
+
+    // other ranges are another format, and are saved with the simulation
+    std::string text = format->serialize();
+    text.replace(text.find("\"TorsoNeck\""), 11, "\"Other\"");
+    CHECK(*SkeletonFormat::parse(text, "") != *format);
+
+    // files with such a skeleton look like those of the original software
+    FormatWorld world;
+    world.body.addSkeletons(1, format);
+    CHECK(SerializeTools::get().serializeSimulation().find("\"Format\"") == std::string::npos);
+}
+
+TEST_CASE("the old range of the head sensor is not used any more")
+{
+    FormatWorld world;
+    world.body.addSkeletons(1);
+    const auto sensor = [&] { return dynamic_cast<DirSensor*>(world.body.sensorNeuron("Skeleton0_NeckHeadDirSensor")); };
+    sensor()->setMinDirection(Vec3(0.30995f, 0, 0));
+    sensor()->setMaxDirection(Vec3(1.48123f, 0.999604f, 0));
+    sensor()->setEffectScale(0.5f);
+    const std::string old = SerializeTools::get().serializeSimulation();
+    sensor()->setMinDirection(Vec3(0.2f, 0, 0));
+    const std::string other = SerializeTools::get().serializeSimulation();
+
+    world.reset();
+    SerializeTools::get().deserializeSimulation(old);
+    CHECK(sensor()->minDirection() == Vec3(0, -1, 0));
+    CHECK(sensor()->maxDirection() == Vec3(2, 1, 0));
+    CHECK(sensor()->effectScale() == 0.5f);
+    world.reset();
+    SerializeTools::get().deserializeSimulation(other);
+    CHECK(sensor()->minDirection() == Vec3(0.2f, 0, 0));
+}
+
 TEST_CASE("children are used if the lists contradict each other")
 {
     const Format format = SkeletonFormat::parse(R"({ "jointNames": [ "a", "b", "c" ], "jointChildren": [ [1], [2], [] ], "jointParents": [ -1, 0, 0 ] })", "x");
@@ -141,7 +184,12 @@ TEST_CASE("wrong formats are found")
         R"({ "jointNames": [ "a", "b" ], "jointChildren": [ [1] ] })",
         R"({ "jointNames": [ "a", "b" ], "jointChildren": [ [2], [] ] })",
         R"({ "jointNames": [ "a", "b" ], "jointChildren": [ [1, 1], [] ] })",
-        R"({ "jointNames": [ "a", "b" ], "jointChildren": 5 })" })
+        R"({ "jointNames": [ "a", "b" ], "jointChildren": 5 })",
+        R"({ "jointNames": [ "a", "b" ], "jointParents": [ -1, 0 ], "boneNames": [ "", "" ] })",
+        R"({ "jointNames": [ "a", "b" ], "jointParents": [ -1, 0 ], "sensorRanges": [ [0, 0, 1, 1] ] })",
+        R"({ "jointNames": [ "a", "b" ], "jointParents": [ -1, 0 ], "limbs": [ 0 ] })",
+        R"({ "jointNames": [ "a", "b" ], "jointParents": [ -1, 0 ], "limbs": [ 2 ] })",
+        R"({ "jointNames": [ "a", "b" ], "jointParents": [ -1, 0 ], "additionalLines": [ [0, 2] ] })" })
     {
         CAPTURE(text);
         CHECK_THROWS_AS(SkeletonFormat::parse(text, "x"), SerializeException);
@@ -284,8 +332,8 @@ TEST_CASE("the format can be selected with a command")
     CHECK(world.body.skeletonAttachment("a")->joint1() == "left_wrist");
     CHECK_THROWS(listener.execute(OscMessage("/AddSkeletonAttachment", { std::string("b"), std::string("string"), 0, 0, std::string("LeftHand") })));
 
-    listener.execute(OscMessage("/SetSkeletonFormat", { 0, std::string("standard") }));
-    CHECK(tracker.settings(0)->mFormat == SkeletonFormat::standard());
+    listener.execute(OscMessage("/SetSkeletonFormat", { 0, std::string("Kinect") }));
+    CHECK(*tracker.settings(0)->mFormat == *SkeletonFormat::standard());
 }
 
 TEST_CASE("simulations contain the format")

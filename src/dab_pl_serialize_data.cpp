@@ -199,7 +199,7 @@ writeSkeleton(const SkeletonTrackData& pSkeleton)
     for (const Vectorf<3>& position : pSkeleton.mPositions) positions.insert(positions.end(), position.data(), position.data() + 3);
 
     json data = { { "Index", pSkeleton.mSkeletonId }, { "Active", pSkeleton.mValid }, { "Positions", positions } };
-    if (pSkeleton.mFormat != SkeletonFormat::standard()) data["Format"] = json::parse(pSkeleton.mFormat->serialize());
+    if (*pSkeleton.mFormat != *SkeletonFormat::standard()) data["Format"] = json::parse(pSkeleton.mFormat->serialize());
 
     return data;
 }

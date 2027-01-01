@@ -58,6 +58,16 @@ void ofApp::startNetwork()
 
 	try
 	{
+		mComManager.controlListener().setSkeletonFormat(0, "Kinect");
+	}
+	catch (const std::runtime_error& exception)
+	{
+		// the built-in format is the same
+		ofLogWarning("ofApp") << exception.what();
+	}
+
+	try
+	{
 		mComManager.listenToCommands();
 		mComManager.listenToSkeletons();
 		mNetworkMessage = "OSC: commands at port " + ofToString(ComManager::sControlPort) + ", skeletons at port " + ofToString(ComManager::sSkeletonPort);

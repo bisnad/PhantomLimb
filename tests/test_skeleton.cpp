@@ -194,16 +194,17 @@ TEST_CASE("bending an arm changes the neuron of the hand")
     CHECK(halfRight <= 1.0f);
 }
 
-TEST_CASE("original behaviour: some bones start or end at the wrong joint")
+TEST_CASE("bones start and end at the right joints")
 {
     SkeletonWorld world;
     const SkeletonTrackData data = world.pose();
     world.body.updateSkeleton(data);
 
     const auto bone = [&](const std::string& pName) { return world.body.sensorNeuron("Skeleton0_" + pName + "DirSensor")->spring(); };
-    CHECK(bone("TorsoNeck")->massPoint2()->position() == data.position(SkeletonJoint::Head));
-    CHECK(bone("LeftHipKnee")->massPoint1()->position() == data.position(SkeletonJoint::LeftHand));
-    CHECK(bone("RightHipKnee")->massPoint1()->position() == data.position(SkeletonJoint::RightHand));
+    CHECK(bone("TorsoNeck")->massPoint2()->position() == data.position(SkeletonJoint::Neck));
+    CHECK(bone("NeckHead")->massPoint1()->position() == data.position(SkeletonJoint::Neck));
+    CHECK(bone("LeftHipKnee")->massPoint1()->position() == data.position(SkeletonJoint::LeftHip));
+    CHECK(bone("RightHipKnee")->massPoint1()->position() == data.position(SkeletonJoint::RightHip));
 }
 
 TEST_CASE("a skeleton uses the neurons of a creature that was loaded before")
@@ -595,7 +596,7 @@ TEST_CASE("a simulation with an attached creature moves on in exactly the same w
     for (const NeuronData& expectedNeuron : expected.mCreatures.mNeurons) CHECK(world.neurons.neuron(expectedNeuron.mName)->activity() == expectedNeuron.mActivity);
     CHECK(result.mSkeletons[0].mPositions == expected.mSkeletons[0].mPositions);
     CHECK(result.mSkeletons[0].mValid == visible);
-    CHECK(result.mSkeletonSensors[0].mEffectScale == 0.3f);
+    for (const ActuatorData& sensor : result.mSkeletonSensors) CHECK(sensor.mEffectScale == (sensor.mName == "Skeleton0_NeckHeadDirSensor" ? 0.3f : 1.0f));
     CHECK(result.mSkeletonAttachments[0].mMirrored);
     CHECK(result.mSkeletonAttachments[0].mOffset == 0.01f);
     CHECK(result.mSkeletonAttachments[1].mStiffness == 0.01f);

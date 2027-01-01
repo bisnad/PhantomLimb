@@ -52,7 +52,7 @@ std::string
 SkeletonRecorder::serialize() const
 {
     const std::shared_ptr<const SkeletonFormat> format = mFrames.empty() ? SkeletonFormat::standard() : mFrames.front().mFormat;
-    const bool standard = format == SkeletonFormat::standard();
+    const bool standard = *format == *SkeletonFormat::standard();
 
     json frames = json::array();
     for (const SkeletonTrackData& frame : mFrames)

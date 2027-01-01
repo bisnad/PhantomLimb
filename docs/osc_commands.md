@@ -112,7 +112,7 @@ the format of the tracker. See [skeleton_formats.md](skeleton_formats.md).
 
 | Command | Values |
 |---|---|
-| /SetSkeletonFormat | i tracker, s format: `standard`, `Mediapipe`, `XSensLive`, or another file |
+| /SetSkeletonFormat | i tracker, s format: `Kinect`, `Mediapipe`, `XSensLive`, or another file |
 | /SetSkeletonTrackerActive | i tracker, i 0 or 1 |
 | /SetSkeletonTrackerPositionOffset, /SetSkeletonTrackerPositionScale | i tracker, f3 |
 | /SetSkeletonXYFlipped | i tracker, i 0 or 1 |
