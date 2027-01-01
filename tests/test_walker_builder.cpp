@@ -47,6 +47,7 @@ struct WalkerWorld
     void clear()
     {
         body.removeBodySegments();
+        body.removeBoundaries();
         NeuralSimulation::get().removeNeurons();
     }
 
@@ -138,6 +139,30 @@ TEST_CASE("the ground moves it, not the medium or the joints")
     CHECK(Vec3(movement.x(), 0.0f, movement.z()).norm() < 0.05f);
 }
 
+TEST_CASE("in a box, it walks in the same way until it reaches a wall")
+{
+    WalkerWorld world;
+    WalkerBuilder::buildGait("creature0_");
+    const Vec3 movement = world.walk();
+    world.clear();
+
+    world.springs.ground().setActive(false);
+    WalkerBuilder::buildBody("creature0_", 0.0f);
+    WalkerBuilder::buildGait("creature0_");
+    Boundary* box = world.body.addBoundary(WalkerBuilder::box("box", 0.0f));
+    world.body.addBoundaryAssignment("box");
+    CHECK((world.walk() - movement).norm() < 0.1f * movement.norm());
+
+    world.run(600);
+    float front = -1.0f;
+    for (const MassPoint* point : world.springs.massPoints())
+    {
+        CHECK(box->collisionPoint(point->position()).isApprox(point->position(), 1e-4f));
+        front = std::max(front, point->position().x());
+    }
+    CHECK(front == doctest::Approx(1.0f).epsilon(0.05));
+}
+
 TEST_CASE("a saved creature walks in the same way")
 {
     WalkerWorld world;
@@ -161,8 +186,10 @@ TEST_CASE("the example file contains everything that is needed")
     for (int i = 0; i < 6 && !std::ifstream(file); ++i) file = "../" + file;
     SerializeTools::get().restoreSimulation(file);
     CHECK(world.body.sensorNeurons().size() == 6);
+    REQUIRE(world.body.boundary("box") != nullptr);
+    CHECK(world.body.boundary("box")->rubs());
+    CHECK(!world.springs.ground().active());
     CHECK(world.walk().x() > 0.4f);
-    world.body.removeBoundaries();
     world.body.removeSkeletons();
 }
 
@@ -246,6 +273,8 @@ TEST_CASE("the walking fitness rewards walking, but not hopping")
 
     world.springs.ground().setActive(false);
     CHECK_THROWS_AS(walking.check(), EvolutionException);
+    world.body.addBoundary(WalkerBuilder::box("box", 0.0f));
+    CHECK_NOTHROW(walking.check());
 }
 
 TEST_CASE("the gait needs the right body")

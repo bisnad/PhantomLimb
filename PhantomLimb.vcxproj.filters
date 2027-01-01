@@ -295,6 +295,9 @@
     <ClCompile Include="src\dab_pl_sim_touch_sensor.cpp">
       <Filter>src</Filter>
     </ClCompile>
+    <ClCompile Include="src\dab_pl_sim_surface_contact.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
     <ClCompile Include="src\dab_pl_sim_length_sensor.cpp">
       <Filter>src</Filter>
     </ClCompile>
@@ -1665,6 +1668,9 @@
       <Filter>src</Filter>
     </ClInclude>
     <ClInclude Include="src\dab_pl_sim_touch_sensor.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="src\dab_pl_sim_surface_contact.h">
       <Filter>src</Filter>
     </ClInclude>
     <ClInclude Include="src\dab_pl_sim_length_sensor.h">

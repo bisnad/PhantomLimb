@@ -236,6 +236,8 @@ void ofApp::removeCreatures()
 		simulation.setDrag(mPreviousDrag);
 		simulation.ground() = mPreviousGround;
 		simulation.setGravity(mPreviousGravity);
+		if (mPreviousBox != nullptr) BodySimulation::get().addBoundary(*mPreviousBox);
+		else BodySimulation::get().removeBoundary("box");
 		mWalkerOpen = false;
 	}
 }
@@ -387,19 +389,23 @@ void ofApp::openWalker()
 	simulation.setMedium(Medium::Physical);
 	simulation.setDrag(0.05f);
 	simulation.ground() = Ground();
-	simulation.ground().setActive(true);
+
+	// a larger box, with a floor and walls that have friction
+	const Boundary* box = BodySimulation::get().boundary("box");
+	mPreviousBox.reset(box != nullptr ? new Boundary(*box) : nullptr);
+	BodySimulation::get().addBoundary(WalkerBuilder::box("box", 0.0f));
 	applyGravity();
 
 	BodyVisualization::get().defaultSegmentStyle().mWidthScale = 1.0f;
 	WalkerBuilder::buildBody("creature0_", 0.0f);
 	WalkerBuilder::buildGait("creature0_");
+	BodySimulation::get().addBoundaryAssignment("box");
 	mWalkerPosition = Creature("creature0_segment0").center();
 
-	// no box, because it would walk against its walls
 	mCamera.setTarget(glm::vec3(0.0f, 0.0f, 0.0f));
 	mCamera.setPosition(0.25f, 0.2f, 0.4f);
 	mCamera.lookAt(glm::vec3(0.0f, 0.0f, 0.0f));
-	mMessage = "this body walks on the ground with a simple gait. Press v to let it evolve, and m before that for the walking fitness.";
+	mMessage = "this body walks in a box with a simple gait. Press v to let it evolve, and m before that for the walking fitness.";
 }
 
 //--------------------------------------------------------------
@@ -488,7 +494,7 @@ void ofApp::toggleEvolution()
 		const Creature creature(segmentName);
 		const bool hasNetwork = !creature.motors().empty();
 		NetworkBuilderSettings networkSettings;
-		networkSettings.mTouchSensors = SpringSimulation3D::get().ground().active();
+		networkSettings.mTouchSensors = WalkingFitness::groundExists();
 		if (!hasNetwork) NetworkBuilder::build(creature, networkSettings);
 
 		// a creature that can move already starts with small variations
@@ -595,10 +601,17 @@ void ofApp::toggleGround()
 }
 
 //--------------------------------------------------------------
+bool ofApp::boxHasFriction() const
+{
+	const Boundary* box = BodySimulation::get().boundary("box");
+	return box != nullptr && box->friction() > 0.0f;
+}
+
+//--------------------------------------------------------------
 void ofApp::applyGravity()
 {
 	SpringSimulation3D& simulation = SpringSimulation3D::get();
-	const float acceleration = simulation.ground().active() ? 0.001f : 0.0f;
+	const float acceleration = simulation.ground().active() || boxHasFriction() ? 0.001f : 0.0f;
 
 	// in the original medium, gravity is a force. The bodies of this app have a mass of 0.1 at each point.
 	simulation.setGravity(Vectorf<3>(0.0f, simulation.medium() == Medium::Physical ? -acceleration : -0.1f * acceleration, 0.0f));
@@ -607,6 +620,23 @@ void ofApp::applyGravity()
 //--------------------------------------------------------------
 void ofApp::drawGround() const
 {
+	const Boundary* box = BodySimulation::get().boundary("box");
+	if (box != nullptr && box->rubs())
+	{
+		// the floor of the box
+		const Vectorf<2>& min = box->collisionContour().min();
+		const Vectorf<2>& max = box->collisionContour().max();
+		const int count = 20;
+		ofSetColor(70);
+		for (int i = 0; i <= count; ++i)
+		{
+			const float x = ofLerp(min.x(), max.x(), i / static_cast<float>(count));
+			const float z = ofLerp(box->minDepth(), box->maxDepth(), i / static_cast<float>(count));
+			ofDrawLine(glm::vec3(x, min.y(), box->minDepth()), glm::vec3(x, min.y(), box->maxDepth()));
+			ofDrawLine(glm::vec3(min.x(), min.y(), z), glm::vec3(max.x(), min.y(), z));
+		}
+	}
+
 	const Ground& ground = SpringSimulation3D::get().ground();
 	if (!ground.active()) return;
 
@@ -718,7 +748,8 @@ void ofApp::keyPressed(int key)
 	else if (key == 'b')
 	{
 		Boundary* box = BodySimulation::get().boundary("box");
-		if (box != nullptr) box->setActive(!box->active());
+		if (boxHasFriction()) mMessage = "this creature stands on the box, so it can't be switched off";
+		else if (box != nullptr) box->setActive(!box->active());
 	}
 	else if (key == 'w') saveAll();
 	else if (key == 'e') loadAll();
@@ -739,7 +770,7 @@ void ofApp::keyPressed(int key)
 		else
 		{
 			simulation.setMedium(simulation.medium() == Medium::Physical ? Medium::Original : Medium::Physical);
-			if (simulation.ground().active()) applyGravity();
+			if (simulation.ground().active() || boxHasFriction()) applyGravity();
 		}
 	}
 	else if (key == 'h')

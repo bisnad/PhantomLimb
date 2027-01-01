@@ -356,7 +356,7 @@ SpringSimulation::updatePropulsion()
 }
 
 void
-SpringSimulation::solve(const Solver& pSolver, const ForceFunction& pAddForces, float pForceScale)
+SpringSimulation::solve(const Solver& pSolver, const ForceFunction& pAddForces, float pForceScale, const CollideFunction& pCollide)
 {
     mMovingPoints.clear();
 
@@ -473,6 +473,7 @@ SpringSimulation::solve(const Solver& pSolver, const ForceFunction& pAddForces, 
         {
             mMovingPoints[pI]->setTouching();
         }
+        if (pCollide && pCollide(*mMovingPoints[pI], startPositions.col(pI), pSolver.timeStep())) mMovingPoints[pI]->setTouching();
     }
 
     for (int rI = 0; rI < rollCount; ++rI)

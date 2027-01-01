@@ -1028,6 +1028,7 @@ ControlListener::addBoundaryCommands()
     };
     addSetter("/SetBoundaryRepulsionDistance", &Boundary::setRepulsionDistance);
     addSetter("/SetBoundaryRepulsionAmount", &Boundary::setRepulsionAmount);
+    addSetter("/SetBoundaryFriction", &Boundary::setFriction);
 
     add("/AddBoundaryAssignment", "s", [](const OscArguments& a) // boundary, for all segments
     {

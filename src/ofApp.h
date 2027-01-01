@@ -2,6 +2,7 @@
 
 #include "ofMain.h"
 #include "dab_pl_com_manager.h"
+#include "dab_pl_sim_boundary.h"
 #include "dab_pl_sim_spring_simulation.h"
 #include "dab_pl_vis_body_renderer.h"
 #include "dab_pl_vis_boundary_renderer.h"
@@ -43,6 +44,7 @@ class ofApp : public ofBaseApp
 		void toggleGround(); ///< together with gravity
 		void applyGravity(); ///< the same acceleration in both media
 		void drawGround() const;
+		bool boxHasFriction() const; ///< creatures can stand on it
 		void applyTexture(); ///< to all creatures, and those that are added later
 		void applyRegion();
 		void updateGlow(); ///< applies the values that can be changed with the keyboard
@@ -73,6 +75,7 @@ class ofApp : public ofBaseApp
 		dab::pl::Medium mPreviousMedium = dab::pl::Medium::Original;
 		float mPreviousDrag = 0.0f;
 		dab::pl::Ground mPreviousGround;
+		std::unique_ptr<dab::pl::Boundary> mPreviousBox; ///< nullptr if there was none
 		dab::pl::Vectorf<3> mPreviousGravity = dab::pl::Vectorf<3>::Zero();
 		dab::pl::Vectorf<3> mWalkerPosition = dab::pl::Vectorf<3>::Zero();
 		dab::pl::SpringType mBodySpringType = dab::pl::SpringType::Directed;

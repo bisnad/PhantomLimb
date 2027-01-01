@@ -44,7 +44,7 @@ protected:
     float mSidewaysScale;
 };
 
-/// Distance along the ground, for creatures that walk. Needs an active ground.
+/// Distance along the ground, for creatures that walk. Needs an active ground, or a boundary with friction.
 ///
 /// The distance is multiplied by groundContact() to the power of the strictness. So it counts fully if some part of
 /// the body always touches the ground. A creature that hops, and is in the air for half of the time, only keeps 1/16
@@ -55,6 +55,7 @@ public:
     explicit WalkingFitness(float pStrictness = 4.0f) : mStrictness(pStrictness) {}
 
     std::string name() const override { return "walking"; }
+    static bool groundExists(); ///< or a boundary with friction
     void check() const override;
     void start(const Creature& pCreature) override;
     void update(const Creature& pCreature) override;

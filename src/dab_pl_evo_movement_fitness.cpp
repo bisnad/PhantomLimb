@@ -4,6 +4,7 @@
 #include "dab_pl_evo_movement_fitness.h"
 #include "dab_pl_evo_creature.h"
 #include "dab_pl_evo_exception.h"
+#include "dab_pl_sim_body_simulation.h"
 #include "dab_pl_sim_mass_point.h"
 #include "dab_pl_sim_spring_simulation.h"
 
@@ -39,10 +40,18 @@ DirectionFitness::value() const
     return forward - mSidewaysScale * (movement - forward * mDirection).norm();
 }
 
+bool
+WalkingFitness::groundExists()
+{
+    const std::vector<Boundary*>& boundaries = BodySimulation::get().boundaries();
+
+    return SpringSimulation::get().ground().active() || std::any_of(boundaries.begin(), boundaries.end(), [](const Boundary* pBoundary) { return pBoundary->rubs(); });
+}
+
 void
 WalkingFitness::check() const
 {
-    if (!SpringSimulation::get().ground().active()) throw EvolutionException("the walking fitness needs a ground");
+    if (!groundExists()) throw EvolutionException("the walking fitness needs a ground or a boundary with friction");
 }
 
 void

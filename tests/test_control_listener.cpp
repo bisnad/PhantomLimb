@@ -700,6 +700,8 @@ TEST_SUITE("ControlListener")
         run("/SetBoundaryWrapActive box 1");
         run("/SetBoundaryRepulsionDistance _reg_b [ 0.25 ]");
         run("/SetBoundaryRepulsionAmount box [ 0.125 ] [ 0. ]");
+        run("/SetBoundaryFriction box 0.5");
+        CHECK(box->friction() == 0.5f);
         CHECK(box->minDepth() == -2.0f);
         CHECK(box->maxDepth() == 3.0f);
         CHECK(!box->outerBoundary());

@@ -37,7 +37,7 @@ and let it evolve further.
 |---|---|
 | DistanceFitness | moves as far away as possible (used last in the original software) |
 | DirectionFitness | moves in one direction, and not to the side |
-| WalkingFitness | moves far along the ground without hopping (needs the ground) |
+| WalkingFitness | moves far along the ground without hopping (needs the ground or a boundary with friction) |
 | PathFitness | moves along a long path, which doesn't have to lead anywhere |
 | ActivityFitness | moves its body a lot, also on the spot |
 | SkeletonSensorFitness | has sensors that are as active as those of a tracked person |
@@ -90,18 +90,28 @@ creature files don't.
   for a small creature with six legs and a gravity of 0.001.
 - Use angled springs. Directed springs can turn a creature without touching the ground.
 
+### Boxes with friction
+
+A boundary with friction is a solid surface, with the same laws as the ground. So creatures can walk on the floor of a
+box, and its walls stop them: `/SetBoundaryFriction box 0.8`. It needs gravity, but no ground. Files contain the friction.
+
+- Boundaries have no friction by default. Then they work as in the original software, and swimming creatures move as before.
+- Only creatures that are assigned to the boundary feel it.
+- As soon as a creature is assigned to a boundary with friction, or if the ground is on, all forces are calculated
+  together. This slightly changes how all creatures move.
+
 ### Touch sensors
 
 A touch sensor measures how long the end of a spring has touched the ground during the last frame, from 0 (not at all)
 to 1 (all the time). It also feels the collision boundaries of its segment, but not how strong the pressure is. If its
 minimum is larger than its maximum, it is active while nothing is touched.
 
-A body without a network gets one at the end of each segment if the ground is on when its evolution starts.
+A body without a network gets one at the end of each segment if the ground is on, or if a boundary has friction, when its evolution starts.
 
 ### The walker
 
-Press `z` four times to get a creature with six legs that stands on the ground. It also switches on the ground and a
-physical medium with little resistance, and the camera follows it. The next creature gets the previous settings back.
+Press `z` four times to get a creature with six legs that stands in a large box with friction. It also switches on gravity and
+a physical medium with little resistance, and the camera follows it. The next creature gets the previous settings back.
 `simulations/walker.json` contains the same.
 
 It walks with a simple gait from the beginning, about 5 times the length of its trunk in 8 seconds. Like an insect, it

@@ -3,6 +3,8 @@
 
 #pragma once
 
+#include "dab_pl_sim_boundary.h"
+
 #include <string>
 
 namespace dab
@@ -34,6 +36,10 @@ public:
     /// The trunk "<prefix>segment0" and the legs "<prefix>segment1" to "<prefix>segment6". Legs with odd numbers are
     /// on the side of the positive Z axis. The feet stand at pGroundHeight.
     static void buildBody(const std::string& pPrefix, float pGroundHeight, const WalkerSettings& pSettings = WalkerSettings());
+
+    /// A box with friction, in which the walker can walk. Its floor is at pGroundHeight, and the walker starts in the
+    /// middle. Add it to the BodySimulation, and assign it to the walker.
+    static Boundary box(const std::string& pName, float pGroundHeight, float pSize = 2.0f);
 
     /// A simple neural network for this body, as a starting point for the evolution.
     ///

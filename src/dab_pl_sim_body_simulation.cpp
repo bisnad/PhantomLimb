@@ -50,7 +50,8 @@ BodySimulation::updateSprings()
     SpringSimulation& simulation = SpringSimulation::get();
     mSolver->setTimeStep(mSpringSimStepSize);
 
-    if (simulation.ground().active())
+    findSurfacePoints();
+    if (simulation.ground().active() || !mSurfacePoints.empty())
     {
         // Friction depends on all forces together. Half of them in each part has the same effect as below.
         const auto addForces = [this, &simulation]
@@ -58,11 +59,13 @@ BodySimulation::updateSprings()
             addOuterForces();
             addJointForces();
         };
-        simulation.solve(*mSolver, addForces, 0.5f);
+        const auto collide = [this](MassPoint& pPoint, const Vectorf<3>& pOldPosition, float pTimeStep) { return collideWithSurfaces(pPoint, pOldPosition, pTimeStep); };
+        simulation.solve(*mSolver, addForces, 0.5f, collide);
         updateSkeletonAttachments();
         updateCollisions();
         updateWrapping();
-        simulation.solve(*mSolver, addForces, 0.5f);
+        simulation.solve(*mSolver, addForces, 0.5f, collide);
+        reportSurfaceContacts();
         return;
     }
 
@@ -122,6 +125,7 @@ BodySimulation::updateCollisions()
         for (unsigned int pI = 0; pI <= segment.springs().size(); ++pI)
         {
             MassPoint* point = segment.massPoint(pI);
+            if (boundary.rubs() && point->mass() > 0.0f) continue; // see collideWithSurfaces()
             const Vectorf<3> position = boundary.collisionPoint(point->position());
             if (position == point->position()) continue;
             point->setTouching();
@@ -134,6 +138,61 @@ BodySimulation::updateCollisions()
     }
 
     if (moved) simulation.update();
+}
+
+void
+BodySimulation::findSurfacePoints()
+{
+    mSurfacePoints.clear();
+
+    // the latest assignment comes first, as in updateCollisions()
+    for (auto assignment = mBoundaryAssignments.rbegin(); assignment != mBoundaryAssignments.rend(); ++assignment)
+    {
+        const BodySegment& segment = *assignment->first;
+        const Boundary& boundary = *assignment->second;
+        if (!boundary.rubs() || segment.springs().empty()) continue;
+
+        for (unsigned int pI = 0; pI <= segment.springs().size(); ++pI)
+        {
+            const MassPoint* point = segment.massPoint(pI);
+            if (point->mass() > 0.0f) mSurfacePoints.push_back({ point, &segment, pI, &boundary, false, Vectorf<3>::Zero() });
+        }
+    }
+
+    std::stable_sort(mSurfacePoints.begin(), mSurfacePoints.end(), [](const SurfacePoint& pPoint1, const SurfacePoint& pPoint2) { return std::less<const MassPoint*>()(pPoint1.mPoint, pPoint2.mPoint); });
+}
+
+bool
+BodySimulation::collideWithSurfaces(MassPoint& pPoint, const Vectorf<3>& pOldPosition, float pTimeStep)
+{
+    const auto first = std::lower_bound(mSurfacePoints.begin(), mSurfacePoints.end(), &pPoint, [](const SurfacePoint& pSurfacePoint, const MassPoint* pMassPoint) { return std::less<const MassPoint*>()(pSurfacePoint.mPoint, pMassPoint); });
+    bool touching = false;
+
+    for (auto surfacePoint = first; surfacePoint != mSurfacePoints.end() && surfacePoint->mPoint == &pPoint; ++surfacePoint)
+    {
+        // segments share the points at which they are connected
+        const Boundary* boundary = surfacePoint->mBoundary;
+        if (std::any_of(first, surfacePoint, [boundary](const SurfacePoint& pOther) { return pOther.mBoundary == boundary; })) continue;
+
+        const Boundary::Contact contact = boundary->collide(pOldPosition, pPoint.position(), pPoint.velocity(), pTimeStep);
+        touching = touching || contact.mContour || contact.mDepth;
+        if (!contact.mContour) continue;
+        surfacePoint->mTouching = true;
+        surfacePoint->mPosition = pPoint.position();
+    }
+
+    return touching;
+}
+
+void
+BodySimulation::reportSurfaceContacts() const
+{
+    if (mContactListener == nullptr) return;
+
+    for (const SurfacePoint& point : mSurfacePoints)
+    {
+        if (point.mTouching) mContactListener->onCollision(*point.mSegment, point.mIndex, *point.mBoundary, point.mPosition);
+    }
 }
 
 void

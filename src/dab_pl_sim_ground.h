@@ -14,10 +14,8 @@ namespace pl
 /// A flat, endless ground with friction. Nothing can get below it. It belongs to the SpringSimulation, and only
 /// makes sense together with gravity.
 ///
-/// The mass points touch the ground, not the surface of the bodies. They don't bounce, and nothing holds them back
-/// when they are lifted. Friction follows Coulomb's law: a point stands still as long as the force that pulls it
-/// sideways is not larger than friction() times the force that presses it onto the ground. Otherwise, it slides, and
-/// is slowed down by this largest possible force.
+/// The mass points touch the ground, not the surface of the bodies. See SurfaceContact for the laws of contact and
+/// friction. For a ground with walls, use a Boundary with friction.
 class Ground
 {
 public:

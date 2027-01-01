@@ -311,6 +311,7 @@ TEST_CASE("boundaries keep all their settings and the order of their assignments
     a.setWrapActive(true);
     a.setRepulsionDistance(0.1f);
     a.setRepulsionAmount(0.2f);
+    a.setFriction(0.3f);
     world.body.addBoundary(a);
     world.body.addBoundary(Boundary("b", a.vertices()));
     world.body.addBoundaryAssignment("a_trunk", "b");
@@ -332,7 +333,16 @@ TEST_CASE("boundaries keep all their settings and the order of their assignments
     CHECK(restored->wrapActive());
     CHECK(restored->repulsionDistance() == 0.1f);
     CHECK(restored->repulsionAmount() == 0.2f);
+    CHECK(restored->friction() == 0.3f);
     CHECK(world.body.boundary("b")->active());
+    CHECK(world.body.boundary("b")->friction() == 0.0f);
+
+    // files of earlier versions
+    world.clear();
+    world.tools.deserializeSimulation(replaced(text, "\"Friction\"", "\"Unknown\""));
+    CHECK(world.body.boundary("a")->friction() == 0.0f);
+    world.clear();
+    world.tools.deserializeSimulation(text);
 
     const std::vector<Boundary*> boundaries = world.body.segmentBoundaries("a_trunk");
     REQUIRE(boundaries.size() == 2);

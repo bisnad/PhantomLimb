@@ -76,6 +76,9 @@
    {
     "BodySegment": {
      "BodyNode": 0,
+     "Boundaries": [
+      "box"
+     ],
      "Id": 0,
      "Index": 0,
      "Name": "creature0_segment0",
@@ -112,6 +115,9 @@
    {
     "BodySegment": {
      "BodyNode": 1,
+     "Boundaries": [
+      "box"
+     ],
      "Id": 1,
      "Index": 1,
      "Name": "creature0_segment1",
@@ -144,6 +150,9 @@
    {
     "BodySegment": {
      "BodyNode": 2,
+     "Boundaries": [
+      "box"
+     ],
      "Id": 2,
      "Index": 2,
      "Name": "creature0_segment2",
@@ -176,6 +185,9 @@
    {
     "BodySegment": {
      "BodyNode": 3,
+     "Boundaries": [
+      "box"
+     ],
      "Id": 3,
      "Index": 3,
      "Name": "creature0_segment3",
@@ -208,6 +220,9 @@
    {
     "BodySegment": {
      "BodyNode": 4,
+     "Boundaries": [
+      "box"
+     ],
      "Id": 4,
      "Index": 4,
      "Name": "creature0_segment4",
@@ -240,6 +255,9 @@
    {
     "BodySegment": {
      "BodyNode": 5,
+     "Boundaries": [
+      "box"
+     ],
      "Id": 5,
      "Index": 5,
      "Name": "creature0_segment5",
@@ -272,6 +290,9 @@
    {
     "BodySegment": {
      "BodyNode": 6,
+     "Boundaries": [
+      "box"
+     ],
      "Id": 6,
      "Index": 6,
      "Name": "creature0_segment6",
@@ -312,28 +333,29 @@
  "Boundaries": [
   {
    "Boundary": {
-    "Active": false,
+    "Active": true,
     "CollisionActive": true,
     "Coordinates": [
-     -0.2800000011920929,
-     -0.30000001192092896,
-     0.2800000011920929,
-     -0.30000001192092896,
-     0.2800000011920929,
-     0.30000001192092896,
-     -0.2800000011920929,
-     0.30000001192092896
+     -1.0,
+     0.0,
+     1.0,
+     0.0,
+     1.0,
+     0.5,
+     -1.0,
+     0.5
     ],
     "Depth": [
-     -0.2800000011920929,
-     0.2800000011920929
+     -1.0,
+     1.0
     ],
+    "Friction": 0.800000011920929,
     "Index": 0,
     "Name": "box",
     "OuterBoundary": true,
-    "RepulsionActive": true,
-    "RepulsionAmount": 0.20000000298023224,
-    "RepulsionDistance": 0.03999999910593033,
+    "RepulsionActive": false,
+    "RepulsionAmount": -1.0,
+    "RepulsionDistance": -1.0,
     "WrapActive": false
    }
   }
@@ -1312,7 +1334,7 @@
     0.0
    ],
    "Ground": {
-    "Active": true,
+    "Active": false,
     "Friction": 0.800000011920929,
     "Height": 0.0,
     "Up": [

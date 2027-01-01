@@ -61,6 +61,9 @@ public:
     /// Adds forces to the mass points, based on their current positions and velocities.
     using ForceFunction = std::function<void()>;
 
+    /// Corrects the movement of a mass point since the old position, if it touches something. Returns whether it does.
+    using CollideFunction = std::function<bool(MassPoint& pPoint, const Vectorf<3>& pOldPosition, float pTimeStep)>;
+
     SpringSimulation();
 
     /// Switches between 3D (the default) and 2D. Changing to planar moves all points to z = 0.
@@ -139,9 +142,10 @@ public:
     /// Forces that were added to mass points before the call act during the whole step.
     /// All forces are cleared at the end.
     ///
-    /// If the ground is active, pAddForces must add all forces, because friction depends on all of them together.
+    /// If the ground is active, or if pCollide is used for friction, pAddForces must add all forces, because friction
+    /// depends on all of them together.
     /// The forces from pAddForces are multiplied by pForceScale.
-    void solve(const Solver& pSolver, const ForceFunction& pAddForces, float pForceScale = 1.0f);
+    void solve(const Solver& pSolver, const ForceFunction& pAddForces, float pForceScale = 1.0f, const CollideFunction& pCollide = CollideFunction());
 
     /// Call this after changing positions from outside, so that the springs are up to date.
     void update();

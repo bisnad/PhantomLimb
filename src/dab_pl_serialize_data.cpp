@@ -282,6 +282,7 @@ writeBoundary(const Boundary& pBoundary, size_t pIndex)
         // not in files of the original software
         { "Depth", { pBoundary.minDepth(), pBoundary.maxDepth() } },
         { "Active", pBoundary.active() },
+        { "Friction", pBoundary.friction() },
         { "CollisionActive", pBoundary.collisionActive() },
         { "RepulsionActive", pBoundary.repulsionActive() },
         { "WrapActive", pBoundary.wrapActive() } };
@@ -586,6 +587,7 @@ readBoundary(const JsonReader& pData)
         boundary.setDepth(depth.x(), depth.y());
     }
     boundary.setActive(pData.get<bool>("Active", boundary.active()));
+    boundary.setFriction(pData.get<float>("Friction", boundary.friction()));
     boundary.setCollisionActive(pData.get<bool>("CollisionActive", boundary.collisionActive()));
     boundary.setRepulsionActive(pData.get<bool>("RepulsionActive", boundary.repulsionActive()));
     boundary.setWrapActive(pData.get<bool>("WrapActive", boundary.wrapActive()));

@@ -171,7 +171,10 @@ protected:
     // these functions are called in each step of the spring simulation
 
     void updateSkeletonAttachments(); ///< moves mass points
-    void updateCollisions(); ///< moves mass points
+    void updateCollisions(); ///< moves mass points. Only for boundaries without friction, and for fixed points.
+    void findSurfacePoints();
+    bool collideWithSurfaces(MassPoint& pPoint, const Vectorf<3>& pOldPosition, float pTimeStep);
+    void reportSurfaceContacts() const;
     void addOuterForces(); ///< and those along the springs
     void addJointForces(); ///< and those of attractions and boundaries
     void updateWrapping(); ///< moves creatures
@@ -193,6 +196,18 @@ protected:
     NameList<Boundary> mBoundaries;
     std::vector<BoundaryAssignment> mBoundaryAssignments;
     ContactListener* mContactListener;
+
+    /// A mass point that can touch a boundary with friction.
+    struct SurfacePoint
+    {
+        const MassPoint* mPoint;
+        const BodySegment* mSegment;
+        unsigned int mIndex; ///< within the segment
+        const Boundary* mBoundary;
+        bool mTouching; ///< the contour, in the current step
+        Vectorf<3> mPosition; ///< where it touched
+    };
+    std::vector<SurfacePoint> mSurfacePoints; ///< ordered by mass point. Only used within updateSprings()
     std::unordered_set<const MassPoint*> mRepelledPoints; ///< only used within updateRepulsion()
 };
 

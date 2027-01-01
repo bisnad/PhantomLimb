@@ -124,6 +124,7 @@ DirSpring.
 | /SetBoundaryDepth | t boundary, f2 min and max |
 | /SetBoundaryOuter, ...Active, ...CollisionActive, ...RepulsionActive, ...WrapActive | t boundary, i 0 or 1 |
 | /SetBoundaryRepulsionDistance, /SetBoundaryRepulsionAmount | t boundary, f value |
+| /SetBoundaryFriction | t boundary, f friction. 0: collisions as in the original software. Larger: a solid surface on which creatures can walk, see [evolution.md](evolution.md#boxes-with-friction) |
 | /AddBoundaryAssignment, /RemoveBoundaryAssignment | t segment, s boundary |
 | /AddBoundaryAssignment, /RemoveBoundaryAssignment | s boundary (for all segments) |
 | /RemoveBoundaryAssignment | |

@@ -39,6 +39,7 @@ Contour::Contour(const std::vector<Vectorf<2>>& pPoints)
     }
 
     mArea = static_cast<float>(std::abs(doubleArea) * 0.5);
+    mCounterClockwise = doubleArea >= 0.0;
 }
 
 bool

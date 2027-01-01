@@ -26,6 +26,9 @@ public:
     bool valid() const { return mArea > 0.0f; }
     float area() const { return mArea; }
 
+    /// Order of the points, if x points to the right and y upwards.
+    bool counterClockwise() const { return mCounterClockwise; }
+
     // smallest and largest coordinates
     const Vectorf<2>& min() const { return mMin; }
     const Vectorf<2>& max() const { return mMax; }
@@ -42,6 +45,7 @@ public:
 protected:
     std::vector<Vectorf<2>> mPoints;
     float mArea = 0.0f;
+    bool mCounterClockwise = true;
     Vectorf<2> mMin = Vectorf<2>(0.0f, 0.0f);
     Vectorf<2> mMax = Vectorf<2>(0.0f, 0.0f);
 };

@@ -76,6 +76,18 @@ WalkerBuilder::buildBody(const std::string& pPrefix, float pGroundHeight, const 
     trunk->setSpringTwistStiffness(-1, pSettings.mStiffness);
 }
 
+Boundary
+WalkerBuilder::box(const std::string& pName, float pGroundHeight, float pSize)
+{
+    const float side = 0.5f * pSize;
+    const float top = pGroundHeight + 0.25f * pSize;
+    Boundary box(pName, { Vectorf<2>(-side, pGroundHeight), Vectorf<2>(side, pGroundHeight), Vectorf<2>(side, top), Vectorf<2>(-side, top) });
+    box.setDepth(-side, side);
+    box.setFriction(0.8f); // as the ground
+
+    return box;
+}
+
 void
 WalkerBuilder::buildGait(const std::string& pPrefix, const WalkerSettings& pSettings)
 {
