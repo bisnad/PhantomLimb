@@ -191,6 +191,8 @@
     <ClCompile Include="src\dab_pl_sim_neuron.cpp" />
     <ClCompile Include="src\dab_pl_sim_neural_connection.cpp" />
     <ClCompile Include="src\dab_pl_sim_neural_simulation.cpp" />
+    <ClCompile Include="src\dab_pl_serialize_tools.cpp" />
+    <ClCompile Include="src\dab_pl_serialize_data.cpp" />
     <ClCompile Include="src\clipper\clipper.cpp" />
     <ClCompile Include="src\dab_pl_vis_boundary_renderer.cpp" />
     <ClCompile Include="src\dab_pl_vis_visual_boundary.cpp" />
@@ -262,6 +264,12 @@
     <ClInclude Include="src\dab_pl_sim_neuron.h" />
     <ClInclude Include="src\dab_pl_sim_neural_connection.h" />
     <ClInclude Include="src\dab_pl_sim_neural_simulation.h" />
+    <ClInclude Include="src\dab_pl_vis_render_settings.h" />
+    <ClInclude Include="src\dab_pl_json_writer.h" />
+    <ClInclude Include="src\dab_pl_json_reader.h" />
+    <ClInclude Include="src\dab_pl_serialize_exception.h" />
+    <ClInclude Include="src\dab_pl_serialize_tools.h" />
+    <ClInclude Include="src\dab_pl_serialize_data.h" />
     <ClInclude Include="src\clipper\clipper.hpp" />
     <ClInclude Include="src\dab_pl_vis_boundary_renderer.h" />
     <ClInclude Include="src\dab_pl_vis_visual_boundary.h" />

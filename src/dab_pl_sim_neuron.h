@@ -26,6 +26,7 @@ class Neuron
 public:
     friend class NeuralConnection;
     friend class NeuronSetting;
+    friend class SerializeTools;
     friend class SimulationSettingsManager;
 
     Neuron();

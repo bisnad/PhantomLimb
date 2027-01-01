@@ -1,0 +1,159 @@
+/** \file dab_pl_serialize_data.h
+*   The content of simulation and creature files.
+*/
+
+#pragma once
+
+#include "dab_pl_sim_boundary.h"
+
+#include <string>
+#include <utility>
+#include <vector>
+
+namespace dab
+{
+
+namespace pl
+{
+
+struct NeuronData
+{
+    std::string mName;
+    float mActivity = 0.0f;
+    float mNextActivity = 0.0f; ///< differs from mActivity if a sensor has changed it
+    float mMinActivity = 0.0f;
+    float mMaxActivity = 1.0f;
+    float mGain = 0.0f;
+    float mDecay = 0.0f;
+    float mFireThreshold = 1.0f;
+    float mFireDecay = 1.0f;
+    int mRefractoryPeriod = 0;
+    int mCurrentRefractoryPeriod = 0;
+};
+
+struct ConnectionData
+{
+    std::string mNeuron1;
+    std::string mNeuron2;
+    float mScale = 1.0f;
+    int mDelay = 0;
+    std::vector<std::pair<int, float>> mSignals; ///< remaining delay and value
+};
+
+struct MassPointData
+{
+    float mMass = 0.0f;
+    Vectorf<3> mPosition = Vectorf<3>::Zero();
+    Vectorf<3> mVelocity = Vectorf<3>::Zero();
+};
+
+struct SpringData
+{
+    int mMassPoint1 = 0;
+    int mMassPoint2 = 0;
+    float mRestLength = 0.0f;
+    Vectorf<3> mRestDirection = Vectorf<3>::UnitX();
+    float mStiffness = 0.0f;
+    float mDirStiffness = 0.0f;
+    float mDamping = 0.0f;
+};
+
+/// A motor or sensor.
+struct ActuatorData
+{
+    enum class Type { Direction, Length };
+
+    std::string mName;
+    std::string mNeuron;
+    std::string mSegment;
+    int mSpring = 0;
+    Type mType = Type::Direction;
+    Vectorf<3> mMinDirection = Vectorf<3>::Zero();
+    Vectorf<3> mMaxDirection = Vectorf<3>::Zero();
+    float mMinLength = 0.0f;
+    float mMaxLength = 0.0f;
+    float mMinActivity = 0.0f; ///< only for motors
+    float mMaxActivity = 1.0f; ///< only for motors
+    float mEffectScale = 1.0f;
+};
+
+struct SegmentData
+{
+    std::string mName;
+    std::vector<int> mSprings;
+    std::vector<float> mWidthProfile;
+    Vectorf<3> mRootPosition = Vectorf<3>::Zero();
+
+    // values for new springs
+    float mSpringLength = 0.0f;
+    float mPointMass = 0.0f;
+    float mSpringLengthStiffness = 0.0f;
+    float mSpringDirStiffness = 0.0f;
+    float mSpringDamping = 0.0f;
+    float mWidth = 0.0f;
+
+    bool mRootFixed = false;
+    bool mTipFixed = false;
+
+    int mPreviousSegment = -1;
+    int mAttachmentIndex = -1;
+
+    std::vector<std::string> mBoundaries; ///< the latest assignment comes first
+};
+
+/// One or several creatures. Springs, mass points and segments are referred to by their index.
+struct CreatureData
+{
+    std::vector<NeuronData> mNeurons;
+    std::vector<ConnectionData> mConnections;
+    std::vector<MassPointData> mMassPoints;
+    std::vector<SpringData> mSprings;
+    std::vector<SegmentData> mSegments;
+    std::vector<ActuatorData> mMotors;
+    std::vector<ActuatorData> mSensors;
+};
+
+struct AttractionData
+{
+    std::string mName;
+    std::string mSegment;
+    unsigned int mMassPoint = 0;
+    Vectorf<3> mPosition = Vectorf<3>::Zero();
+    float mForce = 0.0f;
+};
+
+struct SimulationData
+{
+    enum class Space { Unknown, Spatial, Planar }; ///< unknown in files of the original software
+
+    float mStepSize = 0.05f;
+    int mStepCount = 1;
+    Space mSpace = Space::Unknown;
+    Vectorf<3> mGravity = Vectorf<3>::Zero();
+    bool mDampingKnown = true; ///< old files of the original software don't contain the damping
+    float mDamping = 0.0f;
+    float mViscosityScale = 0.0f;
+    float mPropulsionScale = 0.0f;
+    SegmentData mSegmentDefaults; ///< only the values for new springs
+    std::vector<Boundary> mBoundaries;
+    std::vector<AttractionData> mAttractions;
+    CreatureData mCreatures;
+};
+
+/// Converts the data to and from the JSON format of the original software. Additional values of this
+/// version are optional, so files can be exchanged in both directions.
+///
+/// The read functions throw a SerializeException if something is missing, or if the parts of the creatures
+/// don't fit together. The write functions throw one if a number is infinite or not a number.
+class SerializeFormat
+{
+public:
+    static std::string write(const SimulationData& pData);
+    static std::string write(const CreatureData& pData);
+    static SimulationData readSimulation(const std::string& pText);
+    static CreatureData readCreature(const std::string& pText);
+};
+
+} // namespace pl
+
+} // namespace dab

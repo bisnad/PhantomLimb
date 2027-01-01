@@ -74,6 +74,22 @@ PostProcessing::resize(int pWidth, int pHeight)
     allocate(mFocused, mWidth, mHeight, GL_RGBA8, GL_LINEAR, 0, false);
 }
 
+void
+PostProcessing::applySettings(const RenderSettings& pSettings)
+{
+    mGlow = pSettings.mGlow;
+    mFocus = pSettings.mFocus;
+    mBackground.set(pSettings.mBackground[0], pSettings.mBackground[1], pSettings.mBackground[2]);
+}
+
+void
+PostProcessing::gatherSettings(RenderSettings& pSettings) const
+{
+    pSettings.mGlow = mGlow;
+    pSettings.mFocus = mFocus;
+    pSettings.mBackground = { { mBackground.r, mBackground.g, mBackground.b } };
+}
+
 float
 PostProcessing::sharpScale(int pType) const
 {

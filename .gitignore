@@ -7,6 +7,8 @@
 /bin/*
 # files the app loads at run time
 !/bin/data/
+# files saved by the app
+/bin/data/saved/
 
 # macOS
 .DS_Store

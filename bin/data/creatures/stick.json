@@ -1,0 +1,5200 @@
+{
+  "NeuralNetwork": {
+    "Neurons": [
+      {
+        "Neuron": {
+          "FireThreshold": 1.0,
+          "MaxActivity": 1.0,
+          "Name": "segment0_lengthMotorNeuron0",
+          "FireDecay": 1.0,
+          "Gain": 0.0,
+          "Activity": 0.5,
+          "MinActivity": 0.0,
+          "Decay": 0.0,
+          "RefractoryPeriod": 0
+        }
+      },
+      {
+        "Neuron": {
+          "FireThreshold": 1.0,
+          "MaxActivity": 1.0,
+          "Name": "hiddenNeuron0",
+          "FireDecay": 1.0,
+          "Gain": 0.0,
+          "Activity": 0.5,
+          "MinActivity": 0.0,
+          "Decay": 0.0,
+          "RefractoryPeriod": 0
+        }
+      },
+      {
+        "Neuron": {
+          "FireThreshold": 1.0,
+          "MaxActivity": 1.0,
+          "Name": "segment0_dirSensorNeuron0",
+          "FireDecay": 1.0,
+          "Gain": 0.0,
+          "Activity": 0.5,
+          "MinActivity": 0.0,
+          "Decay": 0.0,
+          "RefractoryPeriod": 0
+        }
+      },
+      {
+        "Neuron": {
+          "FireThreshold": 1.0,
+          "MaxActivity": 1.0,
+          "Name": "hiddenNeuron1",
+          "FireDecay": 1.0,
+          "Gain": 0.0,
+          "Activity": 0.5,
+          "MinActivity": 0.0,
+          "Decay": 0.0,
+          "RefractoryPeriod": 0
+        }
+      },
+      {
+        "Neuron": {
+          "FireThreshold": 1.0,
+          "MaxActivity": 1.0,
+          "Name": "segment0_dirSensorNeuron1",
+          "FireDecay": 1.0,
+          "Gain": 0.0,
+          "Activity": 0.5,
+          "MinActivity": 0.0,
+          "Decay": 0.0,
+          "RefractoryPeriod": 0
+        }
+      },
+      {
+        "Neuron": {
+          "FireThreshold": 1.0,
+          "MaxActivity": 1.0,
+          "Name": "segment1_dirSensorNeuron0",
+          "FireDecay": 1.0,
+          "Gain": 0.0,
+          "Activity": 0.5,
+          "MinActivity": 0.0,
+          "Decay": 0.0,
+          "RefractoryPeriod": 0
+        }
+      },
+      {
+        "Neuron": {
+          "FireThreshold": 1.0,
+          "MaxActivity": 1.0,
+          "Name": "segment1_dirSensorNeuron1",
+          "FireDecay": 1.0,
+          "Gain": 0.0,
+          "Activity": 0.5,
+          "MinActivity": 0.0,
+          "Decay": 0.0,
+          "RefractoryPeriod": 0
+        }
+      },
+      {
+        "Neuron": {
+          "FireThreshold": 1.0,
+          "MaxActivity": 1.0,
+          "Name": "segment1_dirSensorNeuron2",
+          "FireDecay": 1.0,
+          "Gain": 0.0,
+          "Activity": 0.5,
+          "MinActivity": 0.0,
+          "Decay": 0.0,
+          "RefractoryPeriod": 0
+        }
+      },
+      {
+        "Neuron": {
+          "FireThreshold": 1.0,
+          "MaxActivity": 1.0,
+          "Name": "segment1_dirSensorNeuron3",
+          "FireDecay": 1.0,
+          "Gain": 0.0,
+          "Activity": 0.5,
+          "MinActivity": 0.0,
+          "Decay": 0.0,
+          "RefractoryPeriod": 0
+        }
+      },
+      {
+        "Neuron": {
+          "FireThreshold": 1.0,
+          "MaxActivity": 1.0,
+          "Name": "segment1_dirSensorNeuron4",
+          "FireDecay": 1.0,
+          "Gain": 0.0,
+          "Activity": 0.5,
+          "MinActivity": 0.0,
+          "Decay": 0.0,
+          "RefractoryPeriod": 0
+        }
+      },
+      {
+        "Neuron": {
+          "FireThreshold": 1.0,
+          "MaxActivity": 1.0,
+          "Name": "segment2_dirSensorNeuron0",
+          "FireDecay": 1.0,
+          "Gain": 0.0,
+          "Activity": 0.5,
+          "MinActivity": 0.0,
+          "Decay": 0.0,
+          "RefractoryPeriod": 0
+        }
+      },
+      {
+        "Neuron": {
+          "FireThreshold": 1.0,
+          "MaxActivity": 1.0,
+          "Name": "segment2_dirSensorNeuron1",
+          "FireDecay": 1.0,
+          "Gain": 0.0,
+          "Activity": 0.5,
+          "MinActivity": 0.0,
+          "Decay": 0.0,
+          "RefractoryPeriod": 0
+        }
+      },
+      {
+        "Neuron": {
+          "FireThreshold": 0.0,
+          "MaxActivity": 1.0,
+          "Name": "Skeleton0_HeadNeuron",
+          "FireDecay": 0.0,
+          "Gain": 0.0,
+          "Activity": 0.5,
+          "MinActivity": 0.0,
+          "Decay": 0.0,
+          "RefractoryPeriod": 0
+        }
+      },
+      {
+        "Neuron": {
+          "FireThreshold": 0.0,
+          "MaxActivity": 1.0,
+          "Name": "Skeleton0_NeckNeuron",
+          "FireDecay": 0.0,
+          "Gain": 0.0,
+          "Activity": 0.5,
+          "MinActivity": 0.0,
+          "Decay": 0.0,
+          "RefractoryPeriod": 0
+        }
+      },
+      {
+        "Neuron": {
+          "FireThreshold": 0.0,
+          "MaxActivity": 1.0,
+          "Name": "Skeleton0_LeftShoulderNeuron",
+          "FireDecay": 0.0,
+          "Gain": 0.0,
+          "Activity": 0.5,
+          "MinActivity": 0.0,
+          "Decay": 0.0,
+          "RefractoryPeriod": 0
+        }
+      },
+      {
+        "Neuron": {
+          "FireThreshold": 0.0,
+          "MaxActivity": 1.0,
+          "Name": "Skeleton0_RightShoulderNeuron",
+          "FireDecay": 0.0,
+          "Gain": 0.0,
+          "Activity": 0.5,
+          "MinActivity": 0.0,
+          "Decay": 0.0,
+          "RefractoryPeriod": 0
+        }
+      },
+      {
+        "Neuron": {
+          "FireThreshold": 0.0,
+          "MaxActivity": 1.0,
+          "Name": "Skeleton0_LeftElbowNeuron",
+          "FireDecay": 0.0,
+          "Gain": 0.0,
+          "Activity": 0.5,
+          "MinActivity": 0.0,
+          "Decay": 0.0,
+          "RefractoryPeriod": 0
+        }
+      },
+      {
+        "Neuron": {
+          "FireThreshold": 0.0,
+          "MaxActivity": 1.0,
+          "Name": "Skeleton0_RightElbowNeuron",
+          "FireDecay": 0.0,
+          "Gain": 0.0,
+          "Activity": 0.5,
+          "MinActivity": 0.0,
+          "Decay": 0.0,
+          "RefractoryPeriod": 0
+        }
+      },
+      {
+        "Neuron": {
+          "FireThreshold": 0.0,
+          "MaxActivity": 1.0,
+          "Name": "Skeleton0_LeftHandNeuron",
+          "FireDecay": 0.0,
+          "Gain": 0.0,
+          "Activity": 0.5,
+          "MinActivity": 0.0,
+          "Decay": 0.0,
+          "RefractoryPeriod": 0
+        }
+      },
+      {
+        "Neuron": {
+          "FireThreshold": 0.0,
+          "MaxActivity": 1.0,
+          "Name": "Skeleton0_RightHandNeuron",
+          "FireDecay": 0.0,
+          "Gain": 0.0,
+          "Activity": 0.5,
+          "MinActivity": 0.0,
+          "Decay": 0.0,
+          "RefractoryPeriod": 0
+        }
+      },
+      {
+        "Neuron": {
+          "FireThreshold": 0.0,
+          "MaxActivity": 1.0,
+          "Name": "Skeleton0_LeftHipNeuron",
+          "FireDecay": 0.0,
+          "Gain": 0.0,
+          "Activity": 0.5,
+          "MinActivity": 0.0,
+          "Decay": 0.0,
+          "RefractoryPeriod": 0
+        }
+      },
+      {
+        "Neuron": {
+          "FireThreshold": 0.0,
+          "MaxActivity": 1.0,
+          "Name": "Skeleton0_RightHipNeuron",
+          "FireDecay": 0.0,
+          "Gain": 0.0,
+          "Activity": 0.5,
+          "MinActivity": 0.0,
+          "Decay": 0.0,
+          "RefractoryPeriod": 0
+        }
+      },
+      {
+        "Neuron": {
+          "FireThreshold": 0.0,
+          "MaxActivity": 1.0,
+          "Name": "Skeleton0_LeftKneeNeuron",
+          "FireDecay": 0.0,
+          "Gain": 0.0,
+          "Activity": 0.5,
+          "MinActivity": 0.0,
+          "Decay": 0.0,
+          "RefractoryPeriod": 0
+        }
+      },
+      {
+        "Neuron": {
+          "FireThreshold": 0.0,
+          "MaxActivity": 1.0,
+          "Name": "Skeleton0_RightKneeNeuron",
+          "FireDecay": 0.0,
+          "Gain": 0.0,
+          "Activity": 0.5,
+          "MinActivity": 0.0,
+          "Decay": 0.0,
+          "RefractoryPeriod": 0
+        }
+      },
+      {
+        "Neuron": {
+          "FireThreshold": 0.0,
+          "MaxActivity": 1.0,
+          "Name": "Skeleton0_LeftFootNeuron",
+          "FireDecay": 0.0,
+          "Gain": 0.0,
+          "Activity": 0.5,
+          "MinActivity": 0.0,
+          "Decay": 0.0,
+          "RefractoryPeriod": 0
+        }
+      },
+      {
+        "Neuron": {
+          "FireThreshold": 0.0,
+          "MaxActivity": 1.0,
+          "Name": "Skeleton0_RightFootNeuron",
+          "FireDecay": 0.0,
+          "Gain": 0.0,
+          "Activity": 0.5,
+          "MinActivity": 0.0,
+          "Decay": 0.0,
+          "RefractoryPeriod": 0
+        }
+      },
+      {
+        "Neuron": {
+          "FireThreshold": 1.0,
+          "MaxActivity": 1.0,
+          "Name": "hiddenNeuron2",
+          "FireDecay": 1.0,
+          "Gain": 0.0,
+          "Activity": 0.5,
+          "MinActivity": 0.0,
+          "Decay": 0.0,
+          "RefractoryPeriod": 0
+        }
+      },
+      {
+        "Neuron": {
+          "FireThreshold": 1.0,
+          "MaxActivity": 1.0,
+          "Name": "hiddenNeuron3",
+          "FireDecay": 1.0,
+          "Gain": 0.0,
+          "Activity": 0.5,
+          "MinActivity": 0.0,
+          "Decay": 0.0,
+          "RefractoryPeriod": 0
+        }
+      },
+      {
+        "Neuron": {
+          "FireThreshold": 1.0,
+          "MaxActivity": 1.0,
+          "Name": "hiddenNeuron4",
+          "FireDecay": 1.0,
+          "Gain": 0.0,
+          "Activity": 0.5,
+          "MinActivity": 0.0,
+          "Decay": 0.0,
+          "RefractoryPeriod": 0
+        }
+      },
+      {
+        "Neuron": {
+          "FireThreshold": 1.0,
+          "MaxActivity": 1.0,
+          "Name": "hiddenNeuron5",
+          "FireDecay": 1.0,
+          "Gain": 0.0,
+          "Activity": 0.5,
+          "MinActivity": 0.0,
+          "Decay": 0.0,
+          "RefractoryPeriod": 0
+        }
+      },
+      {
+        "Neuron": {
+          "FireThreshold": 1.0,
+          "MaxActivity": 1.0,
+          "Name": "hiddenNeuron6",
+          "FireDecay": 1.0,
+          "Gain": 0.0,
+          "Activity": 0.5,
+          "MinActivity": 0.0,
+          "Decay": 0.0,
+          "RefractoryPeriod": 0
+        }
+      },
+      {
+        "Neuron": {
+          "FireThreshold": 1.0,
+          "MaxActivity": 1.0,
+          "Name": "hiddenNeuron7",
+          "FireDecay": 1.0,
+          "Gain": 0.0,
+          "Activity": 0.5,
+          "MinActivity": 0.0,
+          "Decay": 0.0,
+          "RefractoryPeriod": 0
+        }
+      },
+      {
+        "Neuron": {
+          "FireThreshold": 1.0,
+          "MaxActivity": 1.0,
+          "Name": "hiddenNeuron8",
+          "FireDecay": 1.0,
+          "Gain": 0.0,
+          "Activity": 0.5,
+          "MinActivity": 0.0,
+          "Decay": 0.0,
+          "RefractoryPeriod": 0
+        }
+      },
+      {
+        "Neuron": {
+          "FireThreshold": 1.0,
+          "MaxActivity": 1.0,
+          "Name": "segment0_lengthMotorNeuron1",
+          "FireDecay": 1.0,
+          "Gain": 0.0,
+          "Activity": 0.5,
+          "MinActivity": 0.0,
+          "Decay": 0.0,
+          "RefractoryPeriod": 0
+        }
+      },
+      {
+        "Neuron": {
+          "FireThreshold": 1.0,
+          "MaxActivity": 1.0,
+          "Name": "segment1_lengthMotorNeuron0",
+          "FireDecay": 1.0,
+          "Gain": 0.0,
+          "Activity": 0.5,
+          "MinActivity": 0.0,
+          "Decay": 0.0,
+          "RefractoryPeriod": 0
+        }
+      },
+      {
+        "Neuron": {
+          "FireThreshold": 1.0,
+          "MaxActivity": 1.0,
+          "Name": "segment1_lengthMotorNeuron1",
+          "FireDecay": 1.0,
+          "Gain": 0.0,
+          "Activity": 0.5,
+          "MinActivity": 0.0,
+          "Decay": 0.0,
+          "RefractoryPeriod": 0
+        }
+      },
+      {
+        "Neuron": {
+          "FireThreshold": 1.0,
+          "MaxActivity": 1.0,
+          "Name": "segment1_lengthMotorNeuron2",
+          "FireDecay": 1.0,
+          "Gain": 0.0,
+          "Activity": 0.5,
+          "MinActivity": 0.0,
+          "Decay": 0.0,
+          "RefractoryPeriod": 0
+        }
+      },
+      {
+        "Neuron": {
+          "FireThreshold": 1.0,
+          "MaxActivity": 1.0,
+          "Name": "segment1_lengthMotorNeuron3",
+          "FireDecay": 1.0,
+          "Gain": 0.0,
+          "Activity": 0.5,
+          "MinActivity": 0.0,
+          "Decay": 0.0,
+          "RefractoryPeriod": 0
+        }
+      },
+      {
+        "Neuron": {
+          "FireThreshold": 1.0,
+          "MaxActivity": 1.0,
+          "Name": "segment1_lengthMotorNeuron4",
+          "FireDecay": 1.0,
+          "Gain": 0.0,
+          "Activity": 0.5,
+          "MinActivity": 0.0,
+          "Decay": 0.0,
+          "RefractoryPeriod": 0
+        }
+      },
+      {
+        "Neuron": {
+          "FireThreshold": 1.0,
+          "MaxActivity": 1.0,
+          "Name": "segment2_lengthMotorNeuron0",
+          "FireDecay": 1.0,
+          "Gain": 0.0,
+          "Activity": 0.5,
+          "MinActivity": 0.0,
+          "Decay": 0.0,
+          "RefractoryPeriod": 0
+        }
+      },
+      {
+        "Neuron": {
+          "FireThreshold": 1.0,
+          "MaxActivity": 1.0,
+          "Name": "segment2_lengthMotorNeuron1",
+          "FireDecay": 1.0,
+          "Gain": 0.0,
+          "Activity": 0.5,
+          "MinActivity": 0.0,
+          "Decay": 0.0,
+          "RefractoryPeriod": 0
+        }
+      },
+      {
+        "Neuron": {
+          "FireThreshold": 1.0,
+          "MaxActivity": 1.0,
+          "Name": "segment0_dirMotorNeuron0",
+          "FireDecay": 1.0,
+          "Gain": 0.0,
+          "Activity": 0.5,
+          "MinActivity": 0.0,
+          "Decay": 0.0,
+          "RefractoryPeriod": 0
+        }
+      },
+      {
+        "Neuron": {
+          "FireThreshold": 1.0,
+          "MaxActivity": 1.0,
+          "Name": "segment0_dirMotorNeuron1",
+          "FireDecay": 1.0,
+          "Gain": 0.0,
+          "Activity": 0.5,
+          "MinActivity": 0.0,
+          "Decay": 0.0,
+          "RefractoryPeriod": 0
+        }
+      },
+      {
+        "Neuron": {
+          "FireThreshold": 1.0,
+          "MaxActivity": 1.0,
+          "Name": "segment1_dirMotorNeuron0",
+          "FireDecay": 1.0,
+          "Gain": 0.0,
+          "Activity": 0.5,
+          "MinActivity": 0.0,
+          "Decay": 0.0,
+          "RefractoryPeriod": 0
+        }
+      },
+      {
+        "Neuron": {
+          "FireThreshold": 1.0,
+          "MaxActivity": 1.0,
+          "Name": "segment1_dirMotorNeuron1",
+          "FireDecay": 1.0,
+          "Gain": 0.0,
+          "Activity": 0.5,
+          "MinActivity": 0.0,
+          "Decay": 0.0,
+          "RefractoryPeriod": 0
+        }
+      },
+      {
+        "Neuron": {
+          "FireThreshold": 1.0,
+          "MaxActivity": 1.0,
+          "Name": "segment1_dirMotorNeuron2",
+          "FireDecay": 1.0,
+          "Gain": 0.0,
+          "Activity": 0.5,
+          "MinActivity": 0.0,
+          "Decay": 0.0,
+          "RefractoryPeriod": 0
+        }
+      },
+      {
+        "Neuron": {
+          "FireThreshold": 1.0,
+          "MaxActivity": 1.0,
+          "Name": "segment1_dirMotorNeuron3",
+          "FireDecay": 1.0,
+          "Gain": 0.0,
+          "Activity": 0.5,
+          "MinActivity": 0.0,
+          "Decay": 0.0,
+          "RefractoryPeriod": 0
+        }
+      },
+      {
+        "Neuron": {
+          "FireThreshold": 1.0,
+          "MaxActivity": 1.0,
+          "Name": "segment1_dirMotorNeuron4",
+          "FireDecay": 1.0,
+          "Gain": 0.0,
+          "Activity": 0.5,
+          "MinActivity": 0.0,
+          "Decay": 0.0,
+          "RefractoryPeriod": 0
+        }
+      },
+      {
+        "Neuron": {
+          "FireThreshold": 1.0,
+          "MaxActivity": 1.0,
+          "Name": "segment2_dirMotorNeuron0",
+          "FireDecay": 1.0,
+          "Gain": 0.0,
+          "Activity": 0.5,
+          "MinActivity": 0.0,
+          "Decay": 0.0,
+          "RefractoryPeriod": 0
+        }
+      },
+      {
+        "Neuron": {
+          "FireThreshold": 1.0,
+          "MaxActivity": 1.0,
+          "Name": "segment2_dirMotorNeuron1",
+          "FireDecay": 1.0,
+          "Gain": 0.0,
+          "Activity": 0.5,
+          "MinActivity": 0.0,
+          "Decay": 0.0,
+          "RefractoryPeriod": 0
+        }
+      }
+    ],
+    "Connections": [
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron0",
+          "Neuron2": "segment0_lengthMotorNeuron0",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "segment0_dirSensorNeuron0",
+          "Neuron2": "hiddenNeuron0",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "segment0_dirSensorNeuron0",
+          "Neuron2": "hiddenNeuron1",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "segment0_dirSensorNeuron1",
+          "Neuron2": "hiddenNeuron1",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "segment0_dirSensorNeuron1",
+          "Neuron2": "hiddenNeuron0",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "segment1_dirSensorNeuron0",
+          "Neuron2": "hiddenNeuron0",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "segment1_dirSensorNeuron0",
+          "Neuron2": "hiddenNeuron1",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "segment1_dirSensorNeuron1",
+          "Neuron2": "hiddenNeuron1",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "segment1_dirSensorNeuron1",
+          "Neuron2": "hiddenNeuron0",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "segment1_dirSensorNeuron2",
+          "Neuron2": "hiddenNeuron0",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "segment1_dirSensorNeuron2",
+          "Neuron2": "hiddenNeuron1",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "segment1_dirSensorNeuron3",
+          "Neuron2": "hiddenNeuron1",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "segment1_dirSensorNeuron3",
+          "Neuron2": "hiddenNeuron0",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "segment1_dirSensorNeuron4",
+          "Neuron2": "hiddenNeuron0",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "segment1_dirSensorNeuron4",
+          "Neuron2": "hiddenNeuron1",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "segment2_dirSensorNeuron0",
+          "Neuron2": "hiddenNeuron1",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "segment2_dirSensorNeuron0",
+          "Neuron2": "hiddenNeuron0",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "segment2_dirSensorNeuron1",
+          "Neuron2": "hiddenNeuron0",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "segment2_dirSensorNeuron1",
+          "Neuron2": "hiddenNeuron1",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_HeadNeuron",
+          "Neuron2": "hiddenNeuron1",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_HeadNeuron",
+          "Neuron2": "hiddenNeuron0",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_NeckNeuron",
+          "Neuron2": "hiddenNeuron0",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_NeckNeuron",
+          "Neuron2": "hiddenNeuron1",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_LeftShoulderNeuron",
+          "Neuron2": "hiddenNeuron1",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_LeftShoulderNeuron",
+          "Neuron2": "hiddenNeuron0",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_RightShoulderNeuron",
+          "Neuron2": "hiddenNeuron0",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_RightShoulderNeuron",
+          "Neuron2": "hiddenNeuron1",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_LeftElbowNeuron",
+          "Neuron2": "hiddenNeuron1",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_LeftElbowNeuron",
+          "Neuron2": "hiddenNeuron0",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_RightElbowNeuron",
+          "Neuron2": "hiddenNeuron0",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_RightElbowNeuron",
+          "Neuron2": "hiddenNeuron1",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_LeftHandNeuron",
+          "Neuron2": "hiddenNeuron1",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_LeftHandNeuron",
+          "Neuron2": "hiddenNeuron0",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_RightHandNeuron",
+          "Neuron2": "hiddenNeuron0",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_RightHandNeuron",
+          "Neuron2": "hiddenNeuron1",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_LeftHipNeuron",
+          "Neuron2": "hiddenNeuron1",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_LeftHipNeuron",
+          "Neuron2": "hiddenNeuron0",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_RightHipNeuron",
+          "Neuron2": "hiddenNeuron0",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_RightHipNeuron",
+          "Neuron2": "hiddenNeuron1",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_LeftKneeNeuron",
+          "Neuron2": "hiddenNeuron1",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_LeftKneeNeuron",
+          "Neuron2": "hiddenNeuron0",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_RightKneeNeuron",
+          "Neuron2": "hiddenNeuron0",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_RightKneeNeuron",
+          "Neuron2": "hiddenNeuron1",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_LeftFootNeuron",
+          "Neuron2": "hiddenNeuron1",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_LeftFootNeuron",
+          "Neuron2": "hiddenNeuron0",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_RightFootNeuron",
+          "Neuron2": "hiddenNeuron0",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_RightFootNeuron",
+          "Neuron2": "hiddenNeuron1",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron0",
+          "Neuron2": "hiddenNeuron1",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron0",
+          "Neuron2": "hiddenNeuron0",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron1",
+          "Neuron2": "hiddenNeuron0",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron1",
+          "Neuron2": "hiddenNeuron1",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron2",
+          "Neuron2": "hiddenNeuron1",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "segment0_dirSensorNeuron0",
+          "Neuron2": "hiddenNeuron2",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "segment0_dirSensorNeuron0",
+          "Neuron2": "hiddenNeuron3",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "segment0_dirSensorNeuron1",
+          "Neuron2": "hiddenNeuron3",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "segment0_dirSensorNeuron1",
+          "Neuron2": "hiddenNeuron2",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "segment1_dirSensorNeuron0",
+          "Neuron2": "hiddenNeuron2",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "segment1_dirSensorNeuron0",
+          "Neuron2": "hiddenNeuron3",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "segment1_dirSensorNeuron1",
+          "Neuron2": "hiddenNeuron3",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "segment1_dirSensorNeuron1",
+          "Neuron2": "hiddenNeuron2",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "segment1_dirSensorNeuron2",
+          "Neuron2": "hiddenNeuron2",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "segment1_dirSensorNeuron2",
+          "Neuron2": "hiddenNeuron3",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "segment1_dirSensorNeuron3",
+          "Neuron2": "hiddenNeuron3",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "segment1_dirSensorNeuron3",
+          "Neuron2": "hiddenNeuron2",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "segment1_dirSensorNeuron4",
+          "Neuron2": "hiddenNeuron2",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "segment1_dirSensorNeuron4",
+          "Neuron2": "hiddenNeuron3",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "segment2_dirSensorNeuron0",
+          "Neuron2": "hiddenNeuron3",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "segment2_dirSensorNeuron0",
+          "Neuron2": "hiddenNeuron2",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "segment2_dirSensorNeuron1",
+          "Neuron2": "hiddenNeuron2",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "segment2_dirSensorNeuron1",
+          "Neuron2": "hiddenNeuron3",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_HeadNeuron",
+          "Neuron2": "hiddenNeuron3",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_HeadNeuron",
+          "Neuron2": "hiddenNeuron2",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_NeckNeuron",
+          "Neuron2": "hiddenNeuron2",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_NeckNeuron",
+          "Neuron2": "hiddenNeuron3",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_LeftShoulderNeuron",
+          "Neuron2": "hiddenNeuron3",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_LeftShoulderNeuron",
+          "Neuron2": "hiddenNeuron2",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_RightShoulderNeuron",
+          "Neuron2": "hiddenNeuron2",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_RightShoulderNeuron",
+          "Neuron2": "hiddenNeuron3",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_LeftElbowNeuron",
+          "Neuron2": "hiddenNeuron3",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_LeftElbowNeuron",
+          "Neuron2": "hiddenNeuron2",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_RightElbowNeuron",
+          "Neuron2": "hiddenNeuron2",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_RightElbowNeuron",
+          "Neuron2": "hiddenNeuron3",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_LeftHandNeuron",
+          "Neuron2": "hiddenNeuron3",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_LeftHandNeuron",
+          "Neuron2": "hiddenNeuron2",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_RightHandNeuron",
+          "Neuron2": "hiddenNeuron2",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_RightHandNeuron",
+          "Neuron2": "hiddenNeuron3",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_LeftHipNeuron",
+          "Neuron2": "hiddenNeuron3",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_LeftHipNeuron",
+          "Neuron2": "hiddenNeuron2",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_RightHipNeuron",
+          "Neuron2": "hiddenNeuron2",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_RightHipNeuron",
+          "Neuron2": "hiddenNeuron3",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_LeftKneeNeuron",
+          "Neuron2": "hiddenNeuron3",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_LeftKneeNeuron",
+          "Neuron2": "hiddenNeuron2",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_RightKneeNeuron",
+          "Neuron2": "hiddenNeuron2",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_RightKneeNeuron",
+          "Neuron2": "hiddenNeuron3",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_LeftFootNeuron",
+          "Neuron2": "hiddenNeuron3",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_LeftFootNeuron",
+          "Neuron2": "hiddenNeuron2",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_RightFootNeuron",
+          "Neuron2": "hiddenNeuron2",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_RightFootNeuron",
+          "Neuron2": "hiddenNeuron3",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron0",
+          "Neuron2": "hiddenNeuron3",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron2",
+          "Neuron2": "hiddenNeuron0",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron0",
+          "Neuron2": "hiddenNeuron2",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron3",
+          "Neuron2": "hiddenNeuron0",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron1",
+          "Neuron2": "hiddenNeuron3",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron3",
+          "Neuron2": "hiddenNeuron1",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron2",
+          "Neuron2": "hiddenNeuron3",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron1",
+          "Neuron2": "hiddenNeuron2",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron4",
+          "Neuron2": "hiddenNeuron1",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "segment0_dirSensorNeuron0",
+          "Neuron2": "hiddenNeuron4",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "segment0_dirSensorNeuron0",
+          "Neuron2": "hiddenNeuron5",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "segment0_dirSensorNeuron1",
+          "Neuron2": "hiddenNeuron5",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "segment0_dirSensorNeuron1",
+          "Neuron2": "hiddenNeuron4",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "segment1_dirSensorNeuron0",
+          "Neuron2": "hiddenNeuron4",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "segment1_dirSensorNeuron0",
+          "Neuron2": "hiddenNeuron5",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "segment1_dirSensorNeuron1",
+          "Neuron2": "hiddenNeuron5",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "segment1_dirSensorNeuron1",
+          "Neuron2": "hiddenNeuron4",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "segment1_dirSensorNeuron2",
+          "Neuron2": "hiddenNeuron4",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "segment1_dirSensorNeuron2",
+          "Neuron2": "hiddenNeuron5",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "segment1_dirSensorNeuron3",
+          "Neuron2": "hiddenNeuron5",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "segment1_dirSensorNeuron3",
+          "Neuron2": "hiddenNeuron4",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "segment1_dirSensorNeuron4",
+          "Neuron2": "hiddenNeuron4",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "segment1_dirSensorNeuron4",
+          "Neuron2": "hiddenNeuron5",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "segment2_dirSensorNeuron0",
+          "Neuron2": "hiddenNeuron5",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "segment2_dirSensorNeuron0",
+          "Neuron2": "hiddenNeuron4",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "segment2_dirSensorNeuron1",
+          "Neuron2": "hiddenNeuron4",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "segment2_dirSensorNeuron1",
+          "Neuron2": "hiddenNeuron5",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_HeadNeuron",
+          "Neuron2": "hiddenNeuron5",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_HeadNeuron",
+          "Neuron2": "hiddenNeuron4",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_NeckNeuron",
+          "Neuron2": "hiddenNeuron4",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_NeckNeuron",
+          "Neuron2": "hiddenNeuron5",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_LeftShoulderNeuron",
+          "Neuron2": "hiddenNeuron5",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_LeftShoulderNeuron",
+          "Neuron2": "hiddenNeuron4",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_RightShoulderNeuron",
+          "Neuron2": "hiddenNeuron4",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_RightShoulderNeuron",
+          "Neuron2": "hiddenNeuron5",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_LeftElbowNeuron",
+          "Neuron2": "hiddenNeuron5",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_LeftElbowNeuron",
+          "Neuron2": "hiddenNeuron4",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_RightElbowNeuron",
+          "Neuron2": "hiddenNeuron4",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_RightElbowNeuron",
+          "Neuron2": "hiddenNeuron5",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_LeftHandNeuron",
+          "Neuron2": "hiddenNeuron5",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_LeftHandNeuron",
+          "Neuron2": "hiddenNeuron4",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_RightHandNeuron",
+          "Neuron2": "hiddenNeuron4",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_RightHandNeuron",
+          "Neuron2": "hiddenNeuron5",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_LeftHipNeuron",
+          "Neuron2": "hiddenNeuron5",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_LeftHipNeuron",
+          "Neuron2": "hiddenNeuron4",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_RightHipNeuron",
+          "Neuron2": "hiddenNeuron4",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_RightHipNeuron",
+          "Neuron2": "hiddenNeuron5",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_LeftKneeNeuron",
+          "Neuron2": "hiddenNeuron5",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_LeftKneeNeuron",
+          "Neuron2": "hiddenNeuron4",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_RightKneeNeuron",
+          "Neuron2": "hiddenNeuron4",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_RightKneeNeuron",
+          "Neuron2": "hiddenNeuron5",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_LeftFootNeuron",
+          "Neuron2": "hiddenNeuron5",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_LeftFootNeuron",
+          "Neuron2": "hiddenNeuron4",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_RightFootNeuron",
+          "Neuron2": "hiddenNeuron4",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_RightFootNeuron",
+          "Neuron2": "hiddenNeuron5",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron0",
+          "Neuron2": "hiddenNeuron5",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron4",
+          "Neuron2": "hiddenNeuron0",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron0",
+          "Neuron2": "hiddenNeuron4",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron5",
+          "Neuron2": "hiddenNeuron0",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron1",
+          "Neuron2": "hiddenNeuron5",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron5",
+          "Neuron2": "hiddenNeuron1",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron2",
+          "Neuron2": "hiddenNeuron5",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron2",
+          "Neuron2": "hiddenNeuron2",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron3",
+          "Neuron2": "hiddenNeuron2",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron3",
+          "Neuron2": "hiddenNeuron3",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron4",
+          "Neuron2": "hiddenNeuron3",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron1",
+          "Neuron2": "hiddenNeuron4",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron6",
+          "Neuron2": "hiddenNeuron1",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "segment0_dirSensorNeuron0",
+          "Neuron2": "hiddenNeuron6",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "segment0_dirSensorNeuron0",
+          "Neuron2": "hiddenNeuron7",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "segment0_dirSensorNeuron1",
+          "Neuron2": "hiddenNeuron7",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "segment0_dirSensorNeuron1",
+          "Neuron2": "hiddenNeuron6",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "segment1_dirSensorNeuron0",
+          "Neuron2": "hiddenNeuron6",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "segment1_dirSensorNeuron0",
+          "Neuron2": "hiddenNeuron7",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "segment1_dirSensorNeuron1",
+          "Neuron2": "hiddenNeuron7",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "segment1_dirSensorNeuron1",
+          "Neuron2": "hiddenNeuron6",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "segment1_dirSensorNeuron2",
+          "Neuron2": "hiddenNeuron6",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "segment1_dirSensorNeuron2",
+          "Neuron2": "hiddenNeuron7",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "segment1_dirSensorNeuron3",
+          "Neuron2": "hiddenNeuron7",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "segment1_dirSensorNeuron3",
+          "Neuron2": "hiddenNeuron6",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "segment1_dirSensorNeuron4",
+          "Neuron2": "hiddenNeuron6",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "segment1_dirSensorNeuron4",
+          "Neuron2": "hiddenNeuron7",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "segment2_dirSensorNeuron0",
+          "Neuron2": "hiddenNeuron7",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "segment2_dirSensorNeuron0",
+          "Neuron2": "hiddenNeuron6",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "segment2_dirSensorNeuron1",
+          "Neuron2": "hiddenNeuron6",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "segment2_dirSensorNeuron1",
+          "Neuron2": "hiddenNeuron7",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_HeadNeuron",
+          "Neuron2": "hiddenNeuron7",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_HeadNeuron",
+          "Neuron2": "hiddenNeuron6",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_NeckNeuron",
+          "Neuron2": "hiddenNeuron6",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_NeckNeuron",
+          "Neuron2": "hiddenNeuron7",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_LeftShoulderNeuron",
+          "Neuron2": "hiddenNeuron7",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_LeftShoulderNeuron",
+          "Neuron2": "hiddenNeuron6",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_RightShoulderNeuron",
+          "Neuron2": "hiddenNeuron6",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_RightShoulderNeuron",
+          "Neuron2": "hiddenNeuron7",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_LeftElbowNeuron",
+          "Neuron2": "hiddenNeuron7",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_LeftElbowNeuron",
+          "Neuron2": "hiddenNeuron6",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_RightElbowNeuron",
+          "Neuron2": "hiddenNeuron6",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_RightElbowNeuron",
+          "Neuron2": "hiddenNeuron7",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_LeftHandNeuron",
+          "Neuron2": "hiddenNeuron7",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_LeftHandNeuron",
+          "Neuron2": "hiddenNeuron6",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_RightHandNeuron",
+          "Neuron2": "hiddenNeuron6",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_RightHandNeuron",
+          "Neuron2": "hiddenNeuron7",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_LeftHipNeuron",
+          "Neuron2": "hiddenNeuron7",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_LeftHipNeuron",
+          "Neuron2": "hiddenNeuron6",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_RightHipNeuron",
+          "Neuron2": "hiddenNeuron6",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_RightHipNeuron",
+          "Neuron2": "hiddenNeuron7",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_LeftKneeNeuron",
+          "Neuron2": "hiddenNeuron7",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_LeftKneeNeuron",
+          "Neuron2": "hiddenNeuron6",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_RightKneeNeuron",
+          "Neuron2": "hiddenNeuron6",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_RightKneeNeuron",
+          "Neuron2": "hiddenNeuron7",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_LeftFootNeuron",
+          "Neuron2": "hiddenNeuron7",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_LeftFootNeuron",
+          "Neuron2": "hiddenNeuron6",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_RightFootNeuron",
+          "Neuron2": "hiddenNeuron6",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_RightFootNeuron",
+          "Neuron2": "hiddenNeuron7",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron0",
+          "Neuron2": "hiddenNeuron7",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron6",
+          "Neuron2": "hiddenNeuron0",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron0",
+          "Neuron2": "hiddenNeuron6",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron7",
+          "Neuron2": "hiddenNeuron0",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron1",
+          "Neuron2": "hiddenNeuron7",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron7",
+          "Neuron2": "hiddenNeuron1",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron2",
+          "Neuron2": "hiddenNeuron7",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron4",
+          "Neuron2": "hiddenNeuron2",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron2",
+          "Neuron2": "hiddenNeuron4",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron5",
+          "Neuron2": "hiddenNeuron2",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron3",
+          "Neuron2": "hiddenNeuron5",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron5",
+          "Neuron2": "hiddenNeuron3",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron4",
+          "Neuron2": "hiddenNeuron5",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron3",
+          "Neuron2": "hiddenNeuron4",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron6",
+          "Neuron2": "hiddenNeuron3",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron1",
+          "Neuron2": "hiddenNeuron6",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron8",
+          "Neuron2": "hiddenNeuron1",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "segment0_dirSensorNeuron0",
+          "Neuron2": "hiddenNeuron8",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "segment0_dirSensorNeuron1",
+          "Neuron2": "hiddenNeuron8",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "segment1_dirSensorNeuron0",
+          "Neuron2": "hiddenNeuron8",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "segment1_dirSensorNeuron1",
+          "Neuron2": "hiddenNeuron8",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "segment1_dirSensorNeuron2",
+          "Neuron2": "hiddenNeuron8",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "segment1_dirSensorNeuron3",
+          "Neuron2": "hiddenNeuron8",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "segment1_dirSensorNeuron4",
+          "Neuron2": "hiddenNeuron8",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "segment2_dirSensorNeuron0",
+          "Neuron2": "hiddenNeuron8",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "segment2_dirSensorNeuron1",
+          "Neuron2": "hiddenNeuron8",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_HeadNeuron",
+          "Neuron2": "hiddenNeuron8",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_NeckNeuron",
+          "Neuron2": "hiddenNeuron8",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_LeftShoulderNeuron",
+          "Neuron2": "hiddenNeuron8",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_RightShoulderNeuron",
+          "Neuron2": "hiddenNeuron8",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_LeftElbowNeuron",
+          "Neuron2": "hiddenNeuron8",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_RightElbowNeuron",
+          "Neuron2": "hiddenNeuron8",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_LeftHandNeuron",
+          "Neuron2": "hiddenNeuron8",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_RightHandNeuron",
+          "Neuron2": "hiddenNeuron8",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_LeftHipNeuron",
+          "Neuron2": "hiddenNeuron8",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_RightHipNeuron",
+          "Neuron2": "hiddenNeuron8",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_LeftKneeNeuron",
+          "Neuron2": "hiddenNeuron8",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_RightKneeNeuron",
+          "Neuron2": "hiddenNeuron8",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_LeftFootNeuron",
+          "Neuron2": "hiddenNeuron8",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "Skeleton0_RightFootNeuron",
+          "Neuron2": "hiddenNeuron8",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron0",
+          "Neuron2": "hiddenNeuron8",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron8",
+          "Neuron2": "hiddenNeuron0",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron1",
+          "Neuron2": "hiddenNeuron8",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron1",
+          "Neuron2": "segment0_lengthMotorNeuron0",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron2",
+          "Neuron2": "segment0_lengthMotorNeuron0",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron6",
+          "Neuron2": "hiddenNeuron2",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron2",
+          "Neuron2": "hiddenNeuron6",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron7",
+          "Neuron2": "hiddenNeuron2",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron3",
+          "Neuron2": "hiddenNeuron7",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron7",
+          "Neuron2": "hiddenNeuron3",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron4",
+          "Neuron2": "hiddenNeuron7",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron4",
+          "Neuron2": "hiddenNeuron4",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron5",
+          "Neuron2": "hiddenNeuron4",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron5",
+          "Neuron2": "hiddenNeuron5",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron6",
+          "Neuron2": "hiddenNeuron5",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron3",
+          "Neuron2": "hiddenNeuron6",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron8",
+          "Neuron2": "hiddenNeuron3",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron2",
+          "Neuron2": "hiddenNeuron8",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron8",
+          "Neuron2": "hiddenNeuron2",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron3",
+          "Neuron2": "hiddenNeuron8",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron3",
+          "Neuron2": "segment0_lengthMotorNeuron0",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron4",
+          "Neuron2": "segment0_lengthMotorNeuron0",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron6",
+          "Neuron2": "hiddenNeuron4",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron4",
+          "Neuron2": "hiddenNeuron6",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron7",
+          "Neuron2": "hiddenNeuron4",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron5",
+          "Neuron2": "hiddenNeuron7",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron7",
+          "Neuron2": "hiddenNeuron5",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron6",
+          "Neuron2": "hiddenNeuron7",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron5",
+          "Neuron2": "hiddenNeuron6",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron8",
+          "Neuron2": "hiddenNeuron5",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron4",
+          "Neuron2": "hiddenNeuron8",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron8",
+          "Neuron2": "hiddenNeuron4",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron5",
+          "Neuron2": "hiddenNeuron8",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron5",
+          "Neuron2": "segment0_lengthMotorNeuron0",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron6",
+          "Neuron2": "segment0_lengthMotorNeuron0",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron6",
+          "Neuron2": "hiddenNeuron6",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron7",
+          "Neuron2": "hiddenNeuron6",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron7",
+          "Neuron2": "hiddenNeuron7",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron8",
+          "Neuron2": "hiddenNeuron7",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron6",
+          "Neuron2": "hiddenNeuron8",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron8",
+          "Neuron2": "hiddenNeuron6",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron7",
+          "Neuron2": "hiddenNeuron8",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron7",
+          "Neuron2": "segment0_lengthMotorNeuron0",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron8",
+          "Neuron2": "segment0_lengthMotorNeuron0",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron8",
+          "Neuron2": "hiddenNeuron8",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron8",
+          "Neuron2": "segment0_lengthMotorNeuron1",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron0",
+          "Neuron2": "segment0_lengthMotorNeuron1",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron0",
+          "Neuron2": "segment1_lengthMotorNeuron0",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron1",
+          "Neuron2": "segment1_lengthMotorNeuron0",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron1",
+          "Neuron2": "segment0_lengthMotorNeuron1",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron2",
+          "Neuron2": "segment0_lengthMotorNeuron1",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron2",
+          "Neuron2": "segment1_lengthMotorNeuron0",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron3",
+          "Neuron2": "segment1_lengthMotorNeuron0",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron3",
+          "Neuron2": "segment0_lengthMotorNeuron1",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron4",
+          "Neuron2": "segment0_lengthMotorNeuron1",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron4",
+          "Neuron2": "segment1_lengthMotorNeuron0",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron5",
+          "Neuron2": "segment1_lengthMotorNeuron0",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron5",
+          "Neuron2": "segment0_lengthMotorNeuron1",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron6",
+          "Neuron2": "segment0_lengthMotorNeuron1",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron6",
+          "Neuron2": "segment1_lengthMotorNeuron0",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron7",
+          "Neuron2": "segment1_lengthMotorNeuron0",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron7",
+          "Neuron2": "segment0_lengthMotorNeuron1",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron7",
+          "Neuron2": "segment1_lengthMotorNeuron1",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron0",
+          "Neuron2": "segment1_lengthMotorNeuron1",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron0",
+          "Neuron2": "segment1_lengthMotorNeuron2",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron1",
+          "Neuron2": "segment1_lengthMotorNeuron2",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron1",
+          "Neuron2": "segment1_lengthMotorNeuron1",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron2",
+          "Neuron2": "segment1_lengthMotorNeuron1",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron2",
+          "Neuron2": "segment1_lengthMotorNeuron2",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron3",
+          "Neuron2": "segment1_lengthMotorNeuron2",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron3",
+          "Neuron2": "segment1_lengthMotorNeuron1",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron4",
+          "Neuron2": "segment1_lengthMotorNeuron1",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron4",
+          "Neuron2": "segment1_lengthMotorNeuron2",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron5",
+          "Neuron2": "segment1_lengthMotorNeuron2",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron5",
+          "Neuron2": "segment1_lengthMotorNeuron1",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron6",
+          "Neuron2": "segment1_lengthMotorNeuron1",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron6",
+          "Neuron2": "segment1_lengthMotorNeuron2",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron7",
+          "Neuron2": "segment1_lengthMotorNeuron2",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron7",
+          "Neuron2": "segment1_lengthMotorNeuron3",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron0",
+          "Neuron2": "segment1_lengthMotorNeuron3",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron0",
+          "Neuron2": "segment1_lengthMotorNeuron4",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron1",
+          "Neuron2": "segment1_lengthMotorNeuron4",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron1",
+          "Neuron2": "segment1_lengthMotorNeuron3",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron2",
+          "Neuron2": "segment1_lengthMotorNeuron3",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron2",
+          "Neuron2": "segment1_lengthMotorNeuron4",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron3",
+          "Neuron2": "segment1_lengthMotorNeuron4",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron3",
+          "Neuron2": "segment1_lengthMotorNeuron3",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron4",
+          "Neuron2": "segment1_lengthMotorNeuron3",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron4",
+          "Neuron2": "segment1_lengthMotorNeuron4",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron5",
+          "Neuron2": "segment1_lengthMotorNeuron4",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron5",
+          "Neuron2": "segment1_lengthMotorNeuron3",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron6",
+          "Neuron2": "segment1_lengthMotorNeuron3",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron6",
+          "Neuron2": "segment1_lengthMotorNeuron4",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron7",
+          "Neuron2": "segment1_lengthMotorNeuron4",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron7",
+          "Neuron2": "segment2_lengthMotorNeuron0",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron0",
+          "Neuron2": "segment2_lengthMotorNeuron0",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron0",
+          "Neuron2": "segment2_lengthMotorNeuron1",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron1",
+          "Neuron2": "segment2_lengthMotorNeuron1",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron1",
+          "Neuron2": "segment2_lengthMotorNeuron0",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron2",
+          "Neuron2": "segment2_lengthMotorNeuron0",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron2",
+          "Neuron2": "segment2_lengthMotorNeuron1",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron3",
+          "Neuron2": "segment2_lengthMotorNeuron1",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron3",
+          "Neuron2": "segment2_lengthMotorNeuron0",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron4",
+          "Neuron2": "segment2_lengthMotorNeuron0",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron4",
+          "Neuron2": "segment2_lengthMotorNeuron1",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron5",
+          "Neuron2": "segment2_lengthMotorNeuron1",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron5",
+          "Neuron2": "segment2_lengthMotorNeuron0",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron6",
+          "Neuron2": "segment2_lengthMotorNeuron0",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron6",
+          "Neuron2": "segment2_lengthMotorNeuron1",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron7",
+          "Neuron2": "segment2_lengthMotorNeuron1",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron7",
+          "Neuron2": "segment0_dirMotorNeuron0",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron0",
+          "Neuron2": "segment0_dirMotorNeuron0",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron0",
+          "Neuron2": "segment0_dirMotorNeuron1",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron1",
+          "Neuron2": "segment0_dirMotorNeuron1",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron1",
+          "Neuron2": "segment0_dirMotorNeuron0",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron2",
+          "Neuron2": "segment0_dirMotorNeuron0",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron2",
+          "Neuron2": "segment0_dirMotorNeuron1",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron3",
+          "Neuron2": "segment0_dirMotorNeuron1",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron3",
+          "Neuron2": "segment0_dirMotorNeuron0",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron4",
+          "Neuron2": "segment0_dirMotorNeuron0",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron4",
+          "Neuron2": "segment0_dirMotorNeuron1",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron5",
+          "Neuron2": "segment0_dirMotorNeuron1",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron5",
+          "Neuron2": "segment0_dirMotorNeuron0",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron6",
+          "Neuron2": "segment0_dirMotorNeuron0",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron6",
+          "Neuron2": "segment0_dirMotorNeuron1",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron7",
+          "Neuron2": "segment0_dirMotorNeuron1",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron7",
+          "Neuron2": "segment1_dirMotorNeuron0",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron0",
+          "Neuron2": "segment1_dirMotorNeuron0",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron0",
+          "Neuron2": "segment1_dirMotorNeuron1",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron1",
+          "Neuron2": "segment1_dirMotorNeuron1",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron1",
+          "Neuron2": "segment1_dirMotorNeuron0",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron2",
+          "Neuron2": "segment1_dirMotorNeuron0",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron2",
+          "Neuron2": "segment1_dirMotorNeuron1",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron3",
+          "Neuron2": "segment1_dirMotorNeuron1",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron3",
+          "Neuron2": "segment1_dirMotorNeuron0",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron4",
+          "Neuron2": "segment1_dirMotorNeuron0",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron4",
+          "Neuron2": "segment1_dirMotorNeuron1",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron5",
+          "Neuron2": "segment1_dirMotorNeuron1",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron5",
+          "Neuron2": "segment1_dirMotorNeuron0",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron6",
+          "Neuron2": "segment1_dirMotorNeuron0",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron6",
+          "Neuron2": "segment1_dirMotorNeuron1",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron7",
+          "Neuron2": "segment1_dirMotorNeuron1",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron7",
+          "Neuron2": "segment1_dirMotorNeuron2",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron0",
+          "Neuron2": "segment1_dirMotorNeuron2",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron0",
+          "Neuron2": "segment1_dirMotorNeuron3",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron1",
+          "Neuron2": "segment1_dirMotorNeuron3",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron1",
+          "Neuron2": "segment1_dirMotorNeuron2",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron2",
+          "Neuron2": "segment1_dirMotorNeuron2",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron2",
+          "Neuron2": "segment1_dirMotorNeuron3",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron3",
+          "Neuron2": "segment1_dirMotorNeuron3",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron3",
+          "Neuron2": "segment1_dirMotorNeuron2",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron4",
+          "Neuron2": "segment1_dirMotorNeuron2",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron4",
+          "Neuron2": "segment1_dirMotorNeuron3",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron5",
+          "Neuron2": "segment1_dirMotorNeuron3",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron5",
+          "Neuron2": "segment1_dirMotorNeuron2",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron6",
+          "Neuron2": "segment1_dirMotorNeuron2",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron6",
+          "Neuron2": "segment1_dirMotorNeuron3",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron7",
+          "Neuron2": "segment1_dirMotorNeuron3",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron7",
+          "Neuron2": "segment1_dirMotorNeuron4",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron0",
+          "Neuron2": "segment1_dirMotorNeuron4",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron0",
+          "Neuron2": "segment2_dirMotorNeuron0",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron1",
+          "Neuron2": "segment2_dirMotorNeuron0",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron1",
+          "Neuron2": "segment1_dirMotorNeuron4",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron2",
+          "Neuron2": "segment1_dirMotorNeuron4",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron2",
+          "Neuron2": "segment2_dirMotorNeuron0",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron3",
+          "Neuron2": "segment2_dirMotorNeuron0",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron3",
+          "Neuron2": "segment1_dirMotorNeuron4",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron4",
+          "Neuron2": "segment1_dirMotorNeuron4",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron4",
+          "Neuron2": "segment2_dirMotorNeuron0",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron5",
+          "Neuron2": "segment2_dirMotorNeuron0",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron5",
+          "Neuron2": "segment1_dirMotorNeuron4",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron6",
+          "Neuron2": "segment1_dirMotorNeuron4",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron6",
+          "Neuron2": "segment2_dirMotorNeuron0",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron7",
+          "Neuron2": "segment2_dirMotorNeuron0",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron7",
+          "Neuron2": "segment2_dirMotorNeuron1",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron0",
+          "Neuron2": "segment2_dirMotorNeuron1",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron1",
+          "Neuron2": "segment2_dirMotorNeuron1",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron2",
+          "Neuron2": "segment2_dirMotorNeuron1",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron3",
+          "Neuron2": "segment2_dirMotorNeuron1",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron4",
+          "Neuron2": "segment2_dirMotorNeuron1",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron5",
+          "Neuron2": "segment2_dirMotorNeuron1",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron6",
+          "Neuron2": "segment2_dirMotorNeuron1",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron8",
+          "Neuron2": "segment2_dirMotorNeuron1",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron8",
+          "Neuron2": "segment1_lengthMotorNeuron0",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron8",
+          "Neuron2": "segment1_lengthMotorNeuron1",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron8",
+          "Neuron2": "segment1_lengthMotorNeuron2",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron8",
+          "Neuron2": "segment1_lengthMotorNeuron3",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron8",
+          "Neuron2": "segment1_lengthMotorNeuron4",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron8",
+          "Neuron2": "segment2_lengthMotorNeuron0",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron8",
+          "Neuron2": "segment2_lengthMotorNeuron1",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron8",
+          "Neuron2": "segment0_dirMotorNeuron0",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron8",
+          "Neuron2": "segment0_dirMotorNeuron1",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron8",
+          "Neuron2": "segment1_dirMotorNeuron0",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron8",
+          "Neuron2": "segment1_dirMotorNeuron1",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron8",
+          "Neuron2": "segment1_dirMotorNeuron2",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron8",
+          "Neuron2": "segment1_dirMotorNeuron3",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron8",
+          "Neuron2": "segment1_dirMotorNeuron4",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      },
+      {
+        "Connection": {
+          "Neuron1": "hiddenNeuron8",
+          "Neuron2": "segment2_dirMotorNeuron0",
+          "Delay": 0,
+          "Scale": 0.0
+        }
+      }
+    ]
+  },
+  "SpringSystem": {
+    "Springs": [
+      {
+        "Spring": {
+          "Index": 0,
+          "MassPoint1": 0,
+          "RestLength": 0.0099999997764825821,
+          "MassPoint2": 1,
+          "RestDirection": [
+            0.0,
+            0.0099999997764825821,
+            0.0
+          ],
+          "DirStiffness": 0.30000001192092896,
+          "Stiffness": 0.30000001192092896,
+          "Damping": 0.30000001192092896
+        }
+      },
+      {
+        "Spring": {
+          "Index": 1,
+          "MassPoint1": 1,
+          "RestLength": 0.0099999997764825821,
+          "MassPoint2": 2,
+          "RestDirection": [
+            0.0099999997764825821,
+            0.0,
+            0.0
+          ],
+          "DirStiffness": 0.30000001192092896,
+          "Stiffness": 0.30000001192092896,
+          "Damping": 0.30000001192092896
+        }
+      },
+      {
+        "Spring": {
+          "Index": 2,
+          "MassPoint1": 2,
+          "RestLength": 0.010000500828027725,
+          "MassPoint2": 3,
+          "RestDirection": [
+            0.99994999170303345,
+            0.0099994996562600136,
+            0.0
+          ],
+          "DirStiffness": 0.30000001192092896,
+          "Stiffness": 0.30000001192092896,
+          "Damping": 0.30000001192092896
+        }
+      },
+      {
+        "Spring": {
+          "Index": 3,
+          "MassPoint1": 3,
+          "RestLength": 0.0099999997764825821,
+          "MassPoint2": 4,
+          "RestDirection": [
+            0.0099999997764825821,
+            0.0,
+            0.0
+          ],
+          "DirStiffness": 0.30000001192092896,
+          "Stiffness": 0.30000001192092896,
+          "Damping": 0.30000001192092896
+        }
+      },
+      {
+        "Spring": {
+          "Index": 4,
+          "MassPoint1": 4,
+          "RestLength": 0.0099999997764825821,
+          "MassPoint2": 5,
+          "RestDirection": [
+            0.0099999997764825821,
+            0.0,
+            0.0
+          ],
+          "DirStiffness": 0.30000001192092896,
+          "Stiffness": 0.30000001192092896,
+          "Damping": 0.30000001192092896
+        }
+      },
+      {
+        "Spring": {
+          "Index": 5,
+          "MassPoint1": 5,
+          "RestLength": 0.0099999997764825821,
+          "MassPoint2": 6,
+          "RestDirection": [
+            0.0099999997764825821,
+            0.0,
+            0.0
+          ],
+          "DirStiffness": 0.30000001192092896,
+          "Stiffness": 0.30000001192092896,
+          "Damping": 0.30000001192092896
+        }
+      },
+      {
+        "Spring": {
+          "Index": 6,
+          "MassPoint1": 6,
+          "RestLength": 0.0099999997764825821,
+          "MassPoint2": 7,
+          "RestDirection": [
+            0.0099999997764825821,
+            0.0,
+            0.0
+          ],
+          "DirStiffness": 0.30000001192092896,
+          "Stiffness": 0.30000001192092896,
+          "Damping": 0.30000001192092896
+        }
+      },
+      {
+        "Spring": {
+          "Index": 7,
+          "MassPoint1": 7,
+          "RestLength": 0.010000499896705151,
+          "MassPoint2": 8,
+          "RestDirection": [
+            0.99994999170303345,
+            0.0099994996562600136,
+            0.0
+          ],
+          "DirStiffness": 0.30000001192092896,
+          "Stiffness": 0.30000001192092896,
+          "Damping": 0.30000001192092896
+        }
+      },
+      {
+        "Spring": {
+          "Index": 8,
+          "MassPoint1": 8,
+          "RestLength": 0.0099999997764825821,
+          "MassPoint2": 9,
+          "RestDirection": [
+            0.0099999997764825821,
+            0.0,
+            0.0
+          ],
+          "DirStiffness": 0.30000001192092896,
+          "Stiffness": 0.30000001192092896,
+          "Damping": 0.30000001192092896
+        }
+      }
+    ],
+    "MassPoints": [
+      {
+        "MassPoint": {
+          "Index": 0,
+          "Position": [
+            0.69999998807907104,
+            0.44999998807907104,
+            0.0
+          ],
+          "Mass": 0.10000000149011612,
+          "Velocity": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      {
+        "MassPoint": {
+          "Index": 1,
+          "Position": [
+            0.69999998807907104,
+            0.45999997854232788,
+            0.0
+          ],
+          "Mass": 0.10000000149011612,
+          "Velocity": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      {
+        "MassPoint": {
+          "Index": 2,
+          "Position": [
+            0.69999998807907104,
+            0.46999996900558472,
+            0.0
+          ],
+          "Mass": 0.10000000149011612,
+          "Velocity": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      {
+        "MassPoint": {
+          "Index": 3,
+          "Position": [
+            0.69989997148513794,
+            0.46999996900558472,
+            0.0
+          ],
+          "Mass": 0.10000000149011612,
+          "Velocity": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      {
+        "MassPoint": {
+          "Index": 4,
+          "Position": [
+            0.6898999810218811,
+            0.46999996900558472,
+            0.0
+          ],
+          "Mass": 0.10000000149011612,
+          "Velocity": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      {
+        "MassPoint": {
+          "Index": 5,
+          "Position": [
+            0.67989999055862427,
+            0.46999996900558472,
+            0.0
+          ],
+          "Mass": 0.10000000149011612,
+          "Velocity": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      {
+        "MassPoint": {
+          "Index": 6,
+          "Position": [
+            0.66990000009536743,
+            0.46999996900558472,
+            0.0
+          ],
+          "Mass": 0.10000000149011612,
+          "Velocity": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      {
+        "MassPoint": {
+          "Index": 7,
+          "Position": [
+            0.6599000096321106,
+            0.46999996900558472,
+            0.0
+          ],
+          "Mass": 0.10000000149011612,
+          "Velocity": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      {
+        "MassPoint": {
+          "Index": 8,
+          "Position": [
+            0.6599000096321106,
+            0.47009995579719543,
+            0.0
+          ],
+          "Mass": 0.10000000149011612,
+          "Velocity": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      {
+        "MassPoint": {
+          "Index": 9,
+          "Position": [
+            0.6599000096321106,
+            0.48009994626045227,
+            0.0
+          ],
+          "Mass": 0.10000000149011612,
+          "Velocity": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      }
+    ]
+  },
+  "MotorNeurons": [
+    {
+      "MotorNeuron": {
+        "MaxLength": 0.01,
+        "MaxActivity": 1.0,
+        "Name": "segment0_lengthMotor0",
+        "Neuron": "segment0_lengthMotorNeuron0",
+        "BodySegment": "segment0",
+        "Spring": 0,
+        "MinActivity": 0.0,
+        "EffectScale": 1.0,
+        "Type": "LengthMotor",
+        "MinLength": 0.0
+      }
+    },
+    {
+      "MotorNeuron": {
+        "MaxLength": 0.01,
+        "MaxActivity": 1.0,
+        "Name": "segment0_lengthMotor1",
+        "Neuron": "segment0_lengthMotorNeuron1",
+        "BodySegment": "segment0",
+        "Spring": 1,
+        "MinActivity": 0.0,
+        "EffectScale": 1.0,
+        "Type": "LengthMotor",
+        "MinLength": 0.0
+      }
+    },
+    {
+      "MotorNeuron": {
+        "MaxActivity": 1.0,
+        "Name": "segment0_dirMotor0",
+        "Neuron": "segment0_dirMotorNeuron0",
+        "BodySegment": "segment0",
+        "Spring": 0,
+        "MinActivity": 0.0,
+        "EffectScale": 1.0,
+        "MaxDirection": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "MinDirection": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "Type": "DirMotor"
+      }
+    },
+    {
+      "MotorNeuron": {
+        "MaxActivity": 1.0,
+        "Name": "segment0_dirMotor1",
+        "Neuron": "segment0_dirMotorNeuron1",
+        "BodySegment": "segment0",
+        "Spring": 1,
+        "MinActivity": 0.0,
+        "EffectScale": 1.0,
+        "MaxDirection": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "MinDirection": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "Type": "DirMotor"
+      }
+    },
+    {
+      "MotorNeuron": {
+        "MaxLength": 0.01,
+        "MaxActivity": 1.0,
+        "Name": "segment1_lengthMotor0",
+        "Neuron": "segment1_lengthMotorNeuron0",
+        "BodySegment": "segment1",
+        "Spring": 0,
+        "MinActivity": 0.0,
+        "EffectScale": 1.0,
+        "Type": "LengthMotor",
+        "MinLength": 0.0
+      }
+    },
+    {
+      "MotorNeuron": {
+        "MaxLength": 0.01,
+        "MaxActivity": 1.0,
+        "Name": "segment1_lengthMotor1",
+        "Neuron": "segment1_lengthMotorNeuron1",
+        "BodySegment": "segment1",
+        "Spring": 1,
+        "MinActivity": 0.0,
+        "EffectScale": 1.0,
+        "Type": "LengthMotor",
+        "MinLength": 0.0
+      }
+    },
+    {
+      "MotorNeuron": {
+        "MaxLength": 0.01,
+        "MaxActivity": 1.0,
+        "Name": "segment1_lengthMotor2",
+        "Neuron": "segment1_lengthMotorNeuron2",
+        "BodySegment": "segment1",
+        "Spring": 2,
+        "MinActivity": 0.0,
+        "EffectScale": 1.0,
+        "Type": "LengthMotor",
+        "MinLength": 0.0
+      }
+    },
+    {
+      "MotorNeuron": {
+        "MaxLength": 0.01,
+        "MaxActivity": 1.0,
+        "Name": "segment1_lengthMotor3",
+        "Neuron": "segment1_lengthMotorNeuron3",
+        "BodySegment": "segment1",
+        "Spring": 3,
+        "MinActivity": 0.0,
+        "EffectScale": 1.0,
+        "Type": "LengthMotor",
+        "MinLength": 0.0
+      }
+    },
+    {
+      "MotorNeuron": {
+        "MaxLength": 0.01,
+        "MaxActivity": 1.0,
+        "Name": "segment1_lengthMotor4",
+        "Neuron": "segment1_lengthMotorNeuron4",
+        "BodySegment": "segment1",
+        "Spring": 4,
+        "MinActivity": 0.0,
+        "EffectScale": 1.0,
+        "Type": "LengthMotor",
+        "MinLength": 0.0
+      }
+    },
+    {
+      "MotorNeuron": {
+        "MaxActivity": 1.0,
+        "Name": "segment1_dirMotor0",
+        "Neuron": "segment1_dirMotorNeuron0",
+        "BodySegment": "segment1",
+        "Spring": 0,
+        "MinActivity": 0.0,
+        "EffectScale": 1.0,
+        "MaxDirection": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "MinDirection": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "Type": "DirMotor"
+      }
+    },
+    {
+      "MotorNeuron": {
+        "MaxActivity": 1.0,
+        "Name": "segment1_dirMotor1",
+        "Neuron": "segment1_dirMotorNeuron1",
+        "BodySegment": "segment1",
+        "Spring": 1,
+        "MinActivity": 0.0,
+        "EffectScale": 1.0,
+        "MaxDirection": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "MinDirection": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "Type": "DirMotor"
+      }
+    },
+    {
+      "MotorNeuron": {
+        "MaxActivity": 1.0,
+        "Name": "segment1_dirMotor2",
+        "Neuron": "segment1_dirMotorNeuron2",
+        "BodySegment": "segment1",
+        "Spring": 2,
+        "MinActivity": 0.0,
+        "EffectScale": 1.0,
+        "MaxDirection": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "MinDirection": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "Type": "DirMotor"
+      }
+    },
+    {
+      "MotorNeuron": {
+        "MaxActivity": 1.0,
+        "Name": "segment1_dirMotor3",
+        "Neuron": "segment1_dirMotorNeuron3",
+        "BodySegment": "segment1",
+        "Spring": 3,
+        "MinActivity": 0.0,
+        "EffectScale": 1.0,
+        "MaxDirection": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "MinDirection": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "Type": "DirMotor"
+      }
+    },
+    {
+      "MotorNeuron": {
+        "MaxActivity": 1.0,
+        "Name": "segment1_dirMotor4",
+        "Neuron": "segment1_dirMotorNeuron4",
+        "BodySegment": "segment1",
+        "Spring": 4,
+        "MinActivity": 0.0,
+        "EffectScale": 1.0,
+        "MaxDirection": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "MinDirection": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "Type": "DirMotor"
+      }
+    },
+    {
+      "MotorNeuron": {
+        "MaxLength": 0.01,
+        "MaxActivity": 1.0,
+        "Name": "segment2_lengthMotor0",
+        "Neuron": "segment2_lengthMotorNeuron0",
+        "BodySegment": "segment2",
+        "Spring": 0,
+        "MinActivity": 0.0,
+        "EffectScale": 1.0,
+        "Type": "LengthMotor",
+        "MinLength": 0.0
+      }
+    },
+    {
+      "MotorNeuron": {
+        "MaxLength": 0.01,
+        "MaxActivity": 1.0,
+        "Name": "segment2_lengthMotor1",
+        "Neuron": "segment2_lengthMotorNeuron1",
+        "BodySegment": "segment2",
+        "Spring": 1,
+        "MinActivity": 0.0,
+        "EffectScale": 1.0,
+        "Type": "LengthMotor",
+        "MinLength": 0.0
+      }
+    },
+    {
+      "MotorNeuron": {
+        "MaxActivity": 1.0,
+        "Name": "segment2_dirMotor0",
+        "Neuron": "segment2_dirMotorNeuron0",
+        "BodySegment": "segment2",
+        "Spring": 0,
+        "MinActivity": 0.0,
+        "EffectScale": 1.0,
+        "MaxDirection": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "MinDirection": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "Type": "DirMotor"
+      }
+    },
+    {
+      "MotorNeuron": {
+        "MaxActivity": 1.0,
+        "Name": "segment2_dirMotor1",
+        "Neuron": "segment2_dirMotorNeuron1",
+        "BodySegment": "segment2",
+        "Spring": 1,
+        "MinActivity": 0.0,
+        "EffectScale": 1.0,
+        "MaxDirection": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "MinDirection": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "Type": "DirMotor"
+      }
+    }
+  ],
+  "BodyNodes": [
+    {
+      "BodyNode": {
+        "BodySegment": "segment0",
+        "Index": 0,
+        "NextNodes": [
+          1
+        ],
+        "AttachmentIndex": -1,
+        "PreviousNode": -1
+      }
+    },
+    {
+      "BodyNode": {
+        "BodySegment": "segment1",
+        "Index": 1,
+        "NextNodes": [
+          2
+        ],
+        "AttachmentIndex": 2,
+        "PreviousNode": 0
+      }
+    },
+    {
+      "BodyNode": {
+        "BodySegment": "segment2",
+        "Index": 2,
+        "NextNodes": [],
+        "AttachmentIndex": 5,
+        "PreviousNode": 1
+      }
+    }
+  ],
+  "SensorNeurons": [
+    {
+      "SensorNeuron": {
+        "Name": "segment0_dirSensor0",
+        "MaxDirection": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "MinDirection": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "Type": "DirSensor",
+        "Neuron": "segment0_dirSensorNeuron0",
+        "BodySegment": "segment0",
+        "Spring": 0
+      }
+    },
+    {
+      "SensorNeuron": {
+        "Name": "segment0_dirSensor1",
+        "MaxDirection": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "MinDirection": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "Type": "DirSensor",
+        "Neuron": "segment0_dirSensorNeuron1",
+        "BodySegment": "segment0",
+        "Spring": 1
+      }
+    },
+    {
+      "SensorNeuron": {
+        "Name": "segment1_dirSensor0",
+        "MaxDirection": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "MinDirection": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "Type": "DirSensor",
+        "Neuron": "segment1_dirSensorNeuron0",
+        "BodySegment": "segment1",
+        "Spring": 0
+      }
+    },
+    {
+      "SensorNeuron": {
+        "Name": "segment1_dirSensor1",
+        "MaxDirection": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "MinDirection": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "Type": "DirSensor",
+        "Neuron": "segment1_dirSensorNeuron1",
+        "BodySegment": "segment1",
+        "Spring": 1
+      }
+    },
+    {
+      "SensorNeuron": {
+        "Name": "segment1_dirSensor2",
+        "MaxDirection": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "MinDirection": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "Type": "DirSensor",
+        "Neuron": "segment1_dirSensorNeuron2",
+        "BodySegment": "segment1",
+        "Spring": 2
+      }
+    },
+    {
+      "SensorNeuron": {
+        "Name": "segment1_dirSensor3",
+        "MaxDirection": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "MinDirection": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "Type": "DirSensor",
+        "Neuron": "segment1_dirSensorNeuron3",
+        "BodySegment": "segment1",
+        "Spring": 3
+      }
+    },
+    {
+      "SensorNeuron": {
+        "Name": "segment1_dirSensor4",
+        "MaxDirection": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "MinDirection": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "Type": "DirSensor",
+        "Neuron": "segment1_dirSensorNeuron4",
+        "BodySegment": "segment1",
+        "Spring": 4
+      }
+    },
+    {
+      "SensorNeuron": {
+        "Name": "segment2_dirSensor0",
+        "MaxDirection": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "MinDirection": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "Type": "DirSensor",
+        "Neuron": "segment2_dirSensorNeuron0",
+        "BodySegment": "segment2",
+        "Spring": 0
+      }
+    },
+    {
+      "SensorNeuron": {
+        "Name": "segment2_dirSensor1",
+        "MaxDirection": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "MinDirection": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "Type": "DirSensor",
+        "Neuron": "segment2_dirSensorNeuron1",
+        "BodySegment": "segment2",
+        "Spring": 1
+      }
+    }
+  ],
+  "BodySegmentSystem": {
+    "BodySegments": [
+      {
+        "BodySegment": {
+          "SpringLength": 0.05000000074505806,
+          "TipFixed": false,
+          "Name": "segment0",
+          "BodyNode": 0,
+          "RootPosition": [
+            0.69999998807907104,
+            0.44999998807907104,
+            0.0
+          ],
+          "PointMass": 0.10000000149011612,
+          "SpringDamping": 0.30000001192092896,
+          "WidthProfile": [
+            0.10000000149011612,
+            0.10000000149011612,
+            0.10000000149011612
+          ],
+          "RootFixed": false,
+          "Index": 0,
+          "SpringDirStiffness": 0.30000001192092896,
+          "Width": 0.10000000149011612,
+          "Id": 0,
+          "SpringLengthStiffness": 0.30000001192092896,
+          "Springs": [
+            0,
+            1
+          ]
+        }
+      },
+      {
+        "BodySegment": {
+          "SpringLength": 0.05000000074505806,
+          "TipFixed": false,
+          "Name": "segment1",
+          "BodyNode": 1,
+          "RootPosition": [
+            0.69999998807907104,
+            0.45999997854232788,
+            0.0
+          ],
+          "PointMass": 0.10000000149011612,
+          "SpringDamping": 0.30000001192092896,
+          "WidthProfile": [
+            0.10000000149011612,
+            0.10000000149011612,
+            0.10000000149011612,
+            0.10000000149011612,
+            0.10000000149011612,
+            0.10000000149011612
+          ],
+          "RootFixed": false,
+          "Index": 1,
+          "SpringDirStiffness": 0.30000001192092896,
+          "Width": 0.10000000149011612,
+          "Id": 1,
+          "SpringLengthStiffness": 0.30000001192092896,
+          "Springs": [
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        }
+      },
+      {
+        "BodySegment": {
+          "SpringLength": 0.05000000074505806,
+          "TipFixed": false,
+          "Name": "segment2",
+          "BodyNode": 2,
+          "RootPosition": [
+            0.66990000009536743,
+            0.46999996900558472,
+            0.0
+          ],
+          "PointMass": 0.10000000149011612,
+          "SpringDamping": 0.30000001192092896,
+          "WidthProfile": [
+            0.10000000149011612,
+            0.10000000149011612,
+            0.10000000149011612
+          ],
+          "RootFixed": false,
+          "Index": 2,
+          "SpringDirStiffness": 0.30000001192092896,
+          "Width": 0.10000000149011612,
+          "Id": 2,
+          "SpringLengthStiffness": 0.30000001192092896,
+          "Springs": [
+            7,
+            8
+          ]
+        }
+      }
+    ]
+  }
+}

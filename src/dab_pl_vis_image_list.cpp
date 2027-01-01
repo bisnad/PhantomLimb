@@ -6,6 +6,13 @@
 using namespace dab;
 using namespace dab::pl;
 
+namespace
+{
+
+const std::string sFolder = "textures/";
+
+} // namespace
+
 bool
 ImageList::add(const std::string& pFileName)
 {
@@ -40,6 +47,34 @@ void
 ImageList::select(int pIndex)
 {
     if (pIndex >= 0 && pIndex < size()) mSelectedIndex = pIndex;
+}
+
+void
+ImageList::applySettings(const ImageSettings& pSettings)
+{
+    ImageList images;
+
+    for (size_t iI = 0; iI < pSettings.mFileNames.size(); ++iI)
+    {
+        const std::string fileName = sFolder + pSettings.mFileNames[iI];
+        if (!ofFile::doesFileExist(fileName))
+        {
+            ofLogNotice("ImageList") << fileName << " is missing";
+            continue;
+        }
+        if (images.add(fileName) && static_cast<int>(iI) == pSettings.mSelectedIndex) images.select(images.size() - 1);
+    }
+
+    if (images.size() > 0) *this = images;
+}
+
+ImageSettings
+ImageList::settings() const
+{
+    ImageSettings settings;
+    for (const std::string& fileName : mFileNames) settings.mFileNames.push_back(fileName.compare(0, sFolder.size(), sFolder) == 0 ? fileName.substr(sFolder.size()) : fileName);
+    settings.mSelectedIndex = mSelectedIndex;
+    return settings;
 }
 
 const ofTexture*

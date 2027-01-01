@@ -1,8 +1,10 @@
 #include "ofApp.h"
 #include "dab_pl_math_tools.h"
+#include "dab_pl_serialize_tools.h"
 #include "dab_pl_sim_body_segment.h"
 #include "dab_pl_sim_body_simulation.h"
 #include "dab_pl_sim_dir_motor.h"
+#include "dab_pl_sim_neural_simulation.h"
 #include "dab_pl_sim_neuron.h"
 #include "dab_pl_sim_point_attraction.h"
 #include "dab_pl_sim_spring_simulation.h"
@@ -108,7 +110,105 @@ void ofApp::toggleAttraction()
 	BodySimulation& simulation = BodySimulation::get();
 
 	if (simulation.pointAttraction("attraction") != nullptr) simulation.removePointAttractions();
-	else new PointAttraction("attraction", "arm2", 8, Vectorf<3>(0.1f, 0.2f, 0.15f), 0.05f);
+	else if (!simulation.bodySegments().empty()) new PointAttraction("attraction", simulation.bodySegments()[std::min<size_t>(3, simulation.bodySegments().size() - 1)]->name(), 8, Vectorf<3>(0.1f, 0.2f, 0.15f), 0.05f);
+}
+
+//--------------------------------------------------------------
+void ofApp::removeCreatures()
+{
+	BodySimulation::get().removeBodySegments();
+	NeuralSimulation::get().removeNeurons();
+}
+
+//--------------------------------------------------------------
+void ofApp::saveAll()
+{
+	try
+	{
+		ofDirectory::createDirectory("saved", true, true);
+		RenderSettings settings;
+		mRenderer.gatherSettings(settings);
+		mPostProcessing.gatherSettings(settings);
+		SerializeTools::get().saveSimulation(ofToDataPath("saved/simulation.json"));
+		SerializeTools::get().saveVisualization(ofToDataPath("saved/visualization.json"), settings);
+		mMessage = "saved";
+	}
+	catch (const SerializeException& exception)
+	{
+		mMessage = exception.what();
+	}
+}
+
+//--------------------------------------------------------------
+void ofApp::loadAll()
+{
+	openFile(ofToDataPath("saved/simulation.json"));
+	if (ofFile::doesFileExist("saved/visualization.json")) openFile(ofToDataPath("saved/visualization.json"));
+}
+
+//--------------------------------------------------------------
+void ofApp::openFile(const std::string& fileName)
+{
+	SerializeTools& tools = SerializeTools::get();
+
+	try
+	{
+		const std::string text = ofBufferFromFile(fileName).getText();
+
+		if (text.find("\"GLPanelSettings\"") != std::string::npos)
+		{
+			const RenderSettings settings = tools.deserializeVisualization(text);
+			mRenderer.applySettings(settings);
+			mPostProcessing.applySettings(settings);
+		}
+		else if (text.find("\"SimulationSettings\"") != std::string::npos)
+		{
+			SerializeFormat::readSimulation(text); // if this fails, the current creatures are kept
+			removeCreatures();
+			BodySimulation::get().removeBoundaries();
+			tools.deserializeSimulation(text);
+		}
+		else
+		{
+			const CreatureData creature = SerializeFormat::readCreature(text);
+			removeCreatures();
+			// the segments of the original creatures are thin
+			BodyVisualization::get().defaultSegmentStyle().mWidthScale = 6.0f;
+			tools.deserializeCreature(text, "creature0", Vectorf<3>::Zero(), Vectorf<3>::Zero(), 1.0f);
+			BodySimulation::get().addBoundaryAssignment("box");
+
+			// look at the creature from the front
+			Eigen::AlignedBox3f box;
+			for (const MassPointData& point : creature.mMassPoints) box.extend(point.mPosition);
+			mCamera.setPosition(0.0f, 0.0f, std::max(0.05f, box.isEmpty() ? 0.0f : box.diagonal().norm()) * 1.2f);
+			mCamera.lookAt(glm::vec3(0.0f, 0.0f, 0.0f));
+		}
+		mMessage = "loaded " + ofFilePath::getFileName(fileName);
+	}
+	catch (const SerializeException& exception)
+	{
+		mMessage = ofFilePath::getFileName(fileName) + ": " + exception.what();
+		ofLogError("ofApp") << mMessage;
+	}
+}
+
+//--------------------------------------------------------------
+void ofApp::openNextCreature()
+{
+	ofDirectory directory("creatures");
+	directory.allowExt("json");
+	directory.listDir();
+	directory.sort();
+	if (directory.size() == 0) return;
+
+	mCreatureIndex = (mCreatureIndex + 1) % static_cast<int>(directory.size());
+	openFile(directory.getPath(mCreatureIndex));
+}
+
+//--------------------------------------------------------------
+void ofApp::dragEvent(ofDragInfo info)
+{
+	for (const auto& file : info.files) openFile(ofToString(file));
 }
 
 //--------------------------------------------------------------
@@ -123,8 +223,11 @@ void ofApp::update()
 	BodyVisualization::get().update();
 
 	VisualBoundary* box = BodyVisualization::get().visualBoundary("box");
-	box->setRegionVisible(mShowRegion);
-	box->setRegionColor({ { 0.3f, 0.0f, 0.3f, 0.5f } });
+	if (box != nullptr)
+	{
+		box->setRegionVisible(mShowRegion);
+		box->setRegionColor({ { 0.3f, 0.0f, 0.3f, 0.5f } });
+	}
 
 	mRenderer.update(BodyVisualization::get());
 }
@@ -156,6 +259,8 @@ void ofApp::draw()
 	ofDrawBitmapString("s: surface   l: long lines   c: cross lines   t: texture   +/-: line width   space: pause", 20, 30);
 	ofDrawBitmapString("g: glow   f: focus " + std::string(focus.mEnabled ? "on" : "off") + "   up/down: focal plane at " + ofToString(focus.mDistance, 2) + "   left/right: blur " + ofToString(focus.mMaxBlur, 0), 20, 50);
 	ofDrawBitmapString("b: boundary   r: filled region   a: attraction", 20, 70);
+	ofDrawBitmapString("w: save   e: load   n: next creature   or drop a file on the window", 20, 90);
+	ofDrawBitmapString(mMessage, 20, 120);
 }
 
 //--------------------------------------------------------------
@@ -195,7 +300,14 @@ void ofApp::keyPressed(int key)
 	else if (key == '-') mLineWidth = std::max(mLineWidth - 1.0f, 1.0f);
 	else if (key == ' ') mPaused = !mPaused;
 	else if (key == 'g') mShowGlow = !mShowGlow;
-	else if (key == 'b') BodySimulation::get().boundary("box")->setActive(!BodySimulation::get().boundary("box")->active());
+	else if (key == 'b')
+	{
+		Boundary* box = BodySimulation::get().boundary("box");
+		if (box != nullptr) box->setActive(!box->active());
+	}
+	else if (key == 'w') saveAll();
+	else if (key == 'e') loadAll();
+	else if (key == 'n') openNextCreature();
 	else if (key == 'r') mShowRegion = !mShowRegion;
 	else if (key == 'a') toggleAttraction();
 	else if (key == 'f') focus.mEnabled = !focus.mEnabled;
@@ -204,5 +316,6 @@ void ofApp::keyPressed(int key)
 	else if (key == OF_KEY_RIGHT) focus.mMaxBlur = std::min(focus.mMaxBlur + 2.0f, 40.0f);
 	else if (key == OF_KEY_LEFT) focus.mMaxBlur = std::max(focus.mMaxBlur - 2.0f, 0.0f);
 
-	updateGlow();
+	// otherwise, the settings of a loaded file are kept
+	if (std::string("slcg+-").find(static_cast<char>(key)) != std::string::npos && key < 128) updateGlow();
 }

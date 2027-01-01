@@ -5,6 +5,7 @@
 
 #include "ofMain.h"
 #include "dab_pl_vis_image_list.h"
+#include "dab_pl_vis_render_settings.h"
 #include "dab_pl_vis_visual_object.h"
 
 #include <map>
@@ -58,6 +59,10 @@ public:
     /// In pixels. Lines are at least one pixel wide.
     void setSegmentLineWidth(float pLineWidth) { mSegmentLineWidth = pLineWidth; }
     void setWingLineWidth(float pLineWidth) { mWingLineWidth = pLineWidth; }
+
+    /// Line widths and images. Images are loaded from data/textures. If one is missing, it is left out.
+    void applySettings(const RenderSettings& pSettings);
+    void gatherSettings(RenderSettings& pSettings) const;
 
 protected:
     /// What the graphics card needs to draw an object.

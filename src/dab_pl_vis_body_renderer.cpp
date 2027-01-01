@@ -29,6 +29,24 @@ BodyRenderer::setup()
     return success;
 }
 
+void
+BodyRenderer::applySettings(const RenderSettings& pSettings)
+{
+    mSegmentLineWidth = pSettings.mSegmentLineWidth;
+    mWingLineWidth = pSettings.mWingLineWidth;
+    mSegmentImages.applySettings(pSettings.mSegmentImages);
+    mWingImages.applySettings(pSettings.mWingImages);
+}
+
+void
+BodyRenderer::gatherSettings(RenderSettings& pSettings) const
+{
+    pSettings.mSegmentLineWidth = mSegmentLineWidth;
+    pSettings.mWingLineWidth = mWingLineWidth;
+    pSettings.mSegmentImages = mSegmentImages.settings();
+    pSettings.mWingImages = mWingImages.settings();
+}
+
 template<typename ObjectList>
 void
 BodyRenderer::updateItems(const ObjectList& pObjects, DrawItems& pItems, std::vector<DrawItem*>& pOrder)

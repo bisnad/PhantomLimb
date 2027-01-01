@@ -29,6 +29,7 @@ class NeuralConnection
 public:
     friend class Neuron;
     friend class NeuralConnectionSetting;
+    friend class SerializeTools;
     friend class SimulationSettingsManager;
 
     NeuralConnection(const NeuralConnection& pConnection) = delete;

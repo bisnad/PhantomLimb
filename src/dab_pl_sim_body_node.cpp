@@ -135,6 +135,7 @@ BodyNode::moveSpring(DirSpring* pSpring, MassPoint* pMassPoint, bool pKeepWorldD
 {
     SpringSimulation& simulation = SpringSimulation::get();
     MassPoint* oldPoint = pSpring->massPoint1();
+    if (pMassPoint == oldPoint) return; // usually the case when a creature is restored from a file
 
     // without a previous spring, the rest direction is a direction in space
     const Spring* prevSpring = pSpring->firstPrevSpring();

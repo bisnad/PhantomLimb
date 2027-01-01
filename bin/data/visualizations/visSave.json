@@ -1,0 +1,1207 @@
+{
+  "GLPanelSettings": {
+    "BlurHrTransWireScale": 0.0,
+    "RenderSkeletons": false,
+    "BackgroundColor": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "FinalScale": 1.0,
+    "ViewScale": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "ViewTranslation": [
+      0.0,
+      -0.68389999866485596,
+      0.0
+    ],
+    "BlurLrLongWireScale": 0.038707971572875977,
+    "LRLongWireScale": 0.0,
+    "HRSurfaceScale": 0.24516010284423828,
+    "LRSurfaceScale": 0.0,
+    "BlurHrLongWireScale": 0.0,
+    "HRLongWireScale": 0.038707971572875977,
+    "BlurHrSurfaceScale": 0.0,
+    "HRTransWireScale": 2.0,
+    "BlurLrSurfaceScale": 0.24516010284423828,
+    "HRLineWidthScale": 5.0967698097229004,
+    "LRTransWireScale": 0.0,
+    "BlurLrTransWireScale": 2.0,
+    "BGColor": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "LRLineWidthScale": 10.0,
+    "RenderCollisionContours": false
+  },
+  "BodyVisualizationSettings": {
+    "BodySegments": [
+      {
+        "BodySegment": {
+          "WidthScale": 6.9032258987426758,
+          "BodySegment": "creature0_segment0",
+          "Color": [
+            0.75161302089691162,
+            0.82580602169036865,
+            1.0,
+            1.0
+          ],
+          "TextureColorScale": 0.0,
+          "TextureOffset": [
+            0.0,
+            0.0
+          ],
+          "TextureScale": [
+            0.0048076999373733997,
+            0.030128199607133865
+          ],
+          "TextureAlphaScale": 0.0
+        }
+      },
+      {
+        "BodySegment": {
+          "WidthScale": 6.9032258987426758,
+          "BodySegment": "creature0_segment1",
+          "Color": [
+            0.75161302089691162,
+            0.82580602169036865,
+            1.0,
+            1.0
+          ],
+          "TextureColorScale": 0.0,
+          "TextureOffset": [
+            0.0,
+            0.0
+          ],
+          "TextureScale": [
+            0.0048076999373733997,
+            0.030128199607133865
+          ],
+          "TextureAlphaScale": 0.0
+        }
+      },
+      {
+        "BodySegment": {
+          "WidthScale": 6.9032258987426758,
+          "BodySegment": "creature0_segment2",
+          "Color": [
+            0.75161302089691162,
+            0.82580602169036865,
+            1.0,
+            1.0
+          ],
+          "TextureColorScale": 0.0,
+          "TextureOffset": [
+            0.0,
+            0.0
+          ],
+          "TextureScale": [
+            0.0048076999373733997,
+            0.030128199607133865
+          ],
+          "TextureAlphaScale": 0.0
+        }
+      },
+      {
+        "BodySegment": {
+          "WidthScale": 6.9032258987426758,
+          "BodySegment": "creature1_segment0",
+          "Color": [
+            0.75161302089691162,
+            0.82580602169036865,
+            1.0,
+            1.0
+          ],
+          "TextureColorScale": 0.0,
+          "TextureOffset": [
+            0.0,
+            0.0
+          ],
+          "TextureScale": [
+            0.0048076999373733997,
+            0.030128199607133865
+          ],
+          "TextureAlphaScale": 0.0
+        }
+      },
+      {
+        "BodySegment": {
+          "WidthScale": 6.9032258987426758,
+          "BodySegment": "creature1_segment1",
+          "Color": [
+            0.75161302089691162,
+            0.82580602169036865,
+            1.0,
+            1.0
+          ],
+          "TextureColorScale": 0.0,
+          "TextureOffset": [
+            0.0,
+            0.0
+          ],
+          "TextureScale": [
+            0.0048076999373733997,
+            0.030128199607133865
+          ],
+          "TextureAlphaScale": 0.0
+        }
+      },
+      {
+        "BodySegment": {
+          "WidthScale": 6.9032258987426758,
+          "BodySegment": "creature1_segment2",
+          "Color": [
+            0.75161302089691162,
+            0.82580602169036865,
+            1.0,
+            1.0
+          ],
+          "TextureColorScale": 0.0,
+          "TextureOffset": [
+            0.0,
+            0.0
+          ],
+          "TextureScale": [
+            0.0048076999373733997,
+            0.030128199607133865
+          ],
+          "TextureAlphaScale": 0.0
+        }
+      },
+      {
+        "BodySegment": {
+          "WidthScale": 6.9032258987426758,
+          "BodySegment": "creature2_segment0",
+          "Color": [
+            0.75161302089691162,
+            0.82580602169036865,
+            1.0,
+            1.0
+          ],
+          "TextureColorScale": 0.0,
+          "TextureOffset": [
+            0.0,
+            0.0
+          ],
+          "TextureScale": [
+            0.0048076999373733997,
+            0.030128199607133865
+          ],
+          "TextureAlphaScale": 0.0
+        }
+      },
+      {
+        "BodySegment": {
+          "WidthScale": 6.9032258987426758,
+          "BodySegment": "creature2_segment1",
+          "Color": [
+            0.75161302089691162,
+            0.82580602169036865,
+            1.0,
+            1.0
+          ],
+          "TextureColorScale": 0.0,
+          "TextureOffset": [
+            0.0,
+            0.0
+          ],
+          "TextureScale": [
+            0.0048076999373733997,
+            0.030128199607133865
+          ],
+          "TextureAlphaScale": 0.0
+        }
+      },
+      {
+        "BodySegment": {
+          "WidthScale": 6.9032258987426758,
+          "BodySegment": "creature2_segment2",
+          "Color": [
+            0.75161302089691162,
+            0.82580602169036865,
+            1.0,
+            1.0
+          ],
+          "TextureColorScale": 0.0,
+          "TextureOffset": [
+            0.0,
+            0.0
+          ],
+          "TextureScale": [
+            0.0048076999373733997,
+            0.030128199607133865
+          ],
+          "TextureAlphaScale": 0.0
+        }
+      },
+      {
+        "BodySegment": {
+          "WidthScale": 6.9032258987426758,
+          "BodySegment": "creature3_segment0",
+          "Color": [
+            0.75161302089691162,
+            0.82580602169036865,
+            1.0,
+            1.0
+          ],
+          "TextureColorScale": 0.0,
+          "TextureOffset": [
+            0.0,
+            0.0
+          ],
+          "TextureScale": [
+            0.0048076999373733997,
+            0.030128199607133865
+          ],
+          "TextureAlphaScale": 0.0
+        }
+      },
+      {
+        "BodySegment": {
+          "WidthScale": 6.9032258987426758,
+          "BodySegment": "creature3_segment1",
+          "Color": [
+            0.75161302089691162,
+            0.82580602169036865,
+            1.0,
+            1.0
+          ],
+          "TextureColorScale": 0.0,
+          "TextureOffset": [
+            0.0,
+            0.0
+          ],
+          "TextureScale": [
+            0.0048076999373733997,
+            0.030128199607133865
+          ],
+          "TextureAlphaScale": 0.0
+        }
+      },
+      {
+        "BodySegment": {
+          "WidthScale": 6.9032258987426758,
+          "BodySegment": "creature3_segment2",
+          "Color": [
+            0.75161302089691162,
+            0.82580602169036865,
+            1.0,
+            1.0
+          ],
+          "TextureColorScale": 0.0,
+          "TextureOffset": [
+            0.0,
+            0.0
+          ],
+          "TextureScale": [
+            0.0048076999373733997,
+            0.030128199607133865
+          ],
+          "TextureAlphaScale": 0.0
+        }
+      },
+      {
+        "BodySegment": {
+          "WidthScale": 6.9032258987426758,
+          "BodySegment": "creature4_segment0",
+          "Color": [
+            0.75161302089691162,
+            0.82580602169036865,
+            1.0,
+            1.0
+          ],
+          "TextureColorScale": 0.0,
+          "TextureOffset": [
+            0.0,
+            0.0
+          ],
+          "TextureScale": [
+            0.0048076999373733997,
+            0.030128199607133865
+          ],
+          "TextureAlphaScale": 0.0
+        }
+      },
+      {
+        "BodySegment": {
+          "WidthScale": 6.9032258987426758,
+          "BodySegment": "creature4_segment1",
+          "Color": [
+            0.75161302089691162,
+            0.82580602169036865,
+            1.0,
+            1.0
+          ],
+          "TextureColorScale": 0.0,
+          "TextureOffset": [
+            0.0,
+            0.0
+          ],
+          "TextureScale": [
+            0.0048076999373733997,
+            0.030128199607133865
+          ],
+          "TextureAlphaScale": 0.0
+        }
+      },
+      {
+        "BodySegment": {
+          "WidthScale": 6.9032258987426758,
+          "BodySegment": "creature4_segment2",
+          "Color": [
+            0.75161302089691162,
+            0.82580602169036865,
+            1.0,
+            1.0
+          ],
+          "TextureColorScale": 0.0,
+          "TextureOffset": [
+            0.0,
+            0.0
+          ],
+          "TextureScale": [
+            0.0048076999373733997,
+            0.030128199607133865
+          ],
+          "TextureAlphaScale": 0.0
+        }
+      },
+      {
+        "BodySegment": {
+          "WidthScale": 6.9032258987426758,
+          "BodySegment": "creature5_segment0",
+          "Color": [
+            0.75161302089691162,
+            0.82580602169036865,
+            1.0,
+            1.0
+          ],
+          "TextureColorScale": 0.0,
+          "TextureOffset": [
+            0.0,
+            0.0
+          ],
+          "TextureScale": [
+            0.0048076999373733997,
+            0.030128199607133865
+          ],
+          "TextureAlphaScale": 0.0
+        }
+      },
+      {
+        "BodySegment": {
+          "WidthScale": 6.9032258987426758,
+          "BodySegment": "creature5_segment1",
+          "Color": [
+            0.75161302089691162,
+            0.82580602169036865,
+            1.0,
+            1.0
+          ],
+          "TextureColorScale": 0.0,
+          "TextureOffset": [
+            0.0,
+            0.0
+          ],
+          "TextureScale": [
+            0.0048076999373733997,
+            0.030128199607133865
+          ],
+          "TextureAlphaScale": 0.0
+        }
+      },
+      {
+        "BodySegment": {
+          "WidthScale": 6.9032258987426758,
+          "BodySegment": "creature5_segment2",
+          "Color": [
+            0.75161302089691162,
+            0.82580602169036865,
+            1.0,
+            1.0
+          ],
+          "TextureColorScale": 0.0,
+          "TextureOffset": [
+            0.0,
+            0.0
+          ],
+          "TextureScale": [
+            0.0048076999373733997,
+            0.030128199607133865
+          ],
+          "TextureAlphaScale": 0.0
+        }
+      },
+      {
+        "BodySegment": {
+          "WidthScale": 6.9032258987426758,
+          "BodySegment": "creature6_segment0",
+          "Color": [
+            0.75161302089691162,
+            0.82580602169036865,
+            1.0,
+            1.0
+          ],
+          "TextureColorScale": 0.0,
+          "TextureOffset": [
+            0.0,
+            0.0
+          ],
+          "TextureScale": [
+            0.0048076999373733997,
+            0.030128199607133865
+          ],
+          "TextureAlphaScale": 0.0
+        }
+      },
+      {
+        "BodySegment": {
+          "WidthScale": 6.9032258987426758,
+          "BodySegment": "creature6_segment1",
+          "Color": [
+            0.75161302089691162,
+            0.82580602169036865,
+            1.0,
+            1.0
+          ],
+          "TextureColorScale": 0.0,
+          "TextureOffset": [
+            0.0,
+            0.0
+          ],
+          "TextureScale": [
+            0.0048076999373733997,
+            0.030128199607133865
+          ],
+          "TextureAlphaScale": 0.0
+        }
+      },
+      {
+        "BodySegment": {
+          "WidthScale": 6.9032258987426758,
+          "BodySegment": "creature6_segment2",
+          "Color": [
+            0.75161302089691162,
+            0.82580602169036865,
+            1.0,
+            1.0
+          ],
+          "TextureColorScale": 0.0,
+          "TextureOffset": [
+            0.0,
+            0.0
+          ],
+          "TextureScale": [
+            0.0048076999373733997,
+            0.030128199607133865
+          ],
+          "TextureAlphaScale": 0.0
+        }
+      },
+      {
+        "BodySegment": {
+          "WidthScale": 6.9032258987426758,
+          "BodySegment": "creature7_segment0",
+          "Color": [
+            0.75161302089691162,
+            0.82580602169036865,
+            1.0,
+            1.0
+          ],
+          "TextureColorScale": 0.0,
+          "TextureOffset": [
+            0.0,
+            0.0
+          ],
+          "TextureScale": [
+            0.0048076999373733997,
+            0.030128199607133865
+          ],
+          "TextureAlphaScale": 0.0
+        }
+      },
+      {
+        "BodySegment": {
+          "WidthScale": 6.9032258987426758,
+          "BodySegment": "creature7_segment1",
+          "Color": [
+            0.75161302089691162,
+            0.82580602169036865,
+            1.0,
+            1.0
+          ],
+          "TextureColorScale": 0.0,
+          "TextureOffset": [
+            0.0,
+            0.0
+          ],
+          "TextureScale": [
+            0.0048076999373733997,
+            0.030128199607133865
+          ],
+          "TextureAlphaScale": 0.0
+        }
+      },
+      {
+        "BodySegment": {
+          "WidthScale": 6.9032258987426758,
+          "BodySegment": "creature7_segment2",
+          "Color": [
+            0.75161302089691162,
+            0.82580602169036865,
+            1.0,
+            1.0
+          ],
+          "TextureColorScale": 0.0,
+          "TextureOffset": [
+            0.0,
+            0.0
+          ],
+          "TextureScale": [
+            0.0048076999373733997,
+            0.030128199607133865
+          ],
+          "TextureAlphaScale": 0.0
+        }
+      },
+      {
+        "BodySegment": {
+          "WidthScale": 6.9032258987426758,
+          "BodySegment": "creature8_segment0",
+          "Color": [
+            0.75161302089691162,
+            0.82580602169036865,
+            1.0,
+            1.0
+          ],
+          "TextureColorScale": 0.0,
+          "TextureOffset": [
+            0.0,
+            0.0
+          ],
+          "TextureScale": [
+            0.0048076999373733997,
+            0.030128199607133865
+          ],
+          "TextureAlphaScale": 0.0
+        }
+      },
+      {
+        "BodySegment": {
+          "WidthScale": 6.9032258987426758,
+          "BodySegment": "creature8_segment1",
+          "Color": [
+            0.75161302089691162,
+            0.82580602169036865,
+            1.0,
+            1.0
+          ],
+          "TextureColorScale": 0.0,
+          "TextureOffset": [
+            0.0,
+            0.0
+          ],
+          "TextureScale": [
+            0.0048076999373733997,
+            0.030128199607133865
+          ],
+          "TextureAlphaScale": 0.0
+        }
+      },
+      {
+        "BodySegment": {
+          "WidthScale": 6.9032258987426758,
+          "BodySegment": "creature8_segment2",
+          "Color": [
+            0.75161302089691162,
+            0.82580602169036865,
+            1.0,
+            1.0
+          ],
+          "TextureColorScale": 0.0,
+          "TextureOffset": [
+            0.0,
+            0.0
+          ],
+          "TextureScale": [
+            0.0048076999373733997,
+            0.030128199607133865
+          ],
+          "TextureAlphaScale": 0.0
+        }
+      },
+      {
+        "BodySegment": {
+          "WidthScale": 6.9032258987426758,
+          "BodySegment": "creature9_segment0",
+          "Color": [
+            0.75161302089691162,
+            0.82580602169036865,
+            1.0,
+            1.0
+          ],
+          "TextureColorScale": 0.0,
+          "TextureOffset": [
+            0.0,
+            0.0
+          ],
+          "TextureScale": [
+            0.0048076999373733997,
+            0.030128199607133865
+          ],
+          "TextureAlphaScale": 0.0
+        }
+      },
+      {
+        "BodySegment": {
+          "WidthScale": 6.9032258987426758,
+          "BodySegment": "creature9_segment1",
+          "Color": [
+            0.75161302089691162,
+            0.82580602169036865,
+            1.0,
+            1.0
+          ],
+          "TextureColorScale": 0.0,
+          "TextureOffset": [
+            0.0,
+            0.0
+          ],
+          "TextureScale": [
+            0.0048076999373733997,
+            0.030128199607133865
+          ],
+          "TextureAlphaScale": 0.0
+        }
+      },
+      {
+        "BodySegment": {
+          "WidthScale": 6.9032258987426758,
+          "BodySegment": "creature9_segment2",
+          "Color": [
+            0.75161302089691162,
+            0.82580602169036865,
+            1.0,
+            1.0
+          ],
+          "TextureColorScale": 0.0,
+          "TextureOffset": [
+            0.0,
+            0.0
+          ],
+          "TextureScale": [
+            0.0048076999373733997,
+            0.030128199607133865
+          ],
+          "TextureAlphaScale": 0.0
+        }
+      },
+      {
+        "BodySegment": {
+          "WidthScale": 6.9032258987426758,
+          "BodySegment": "creature10_segment0",
+          "Color": [
+            0.75161302089691162,
+            0.82580602169036865,
+            1.0,
+            1.0
+          ],
+          "TextureColorScale": 0.0,
+          "TextureOffset": [
+            0.0,
+            0.0
+          ],
+          "TextureScale": [
+            0.0048076999373733997,
+            0.030128199607133865
+          ],
+          "TextureAlphaScale": 0.0
+        }
+      },
+      {
+        "BodySegment": {
+          "WidthScale": 6.9032258987426758,
+          "BodySegment": "creature10_segment1",
+          "Color": [
+            0.75161302089691162,
+            0.82580602169036865,
+            1.0,
+            1.0
+          ],
+          "TextureColorScale": 0.0,
+          "TextureOffset": [
+            0.0,
+            0.0
+          ],
+          "TextureScale": [
+            0.0048076999373733997,
+            0.030128199607133865
+          ],
+          "TextureAlphaScale": 0.0
+        }
+      },
+      {
+        "BodySegment": {
+          "WidthScale": 6.9032258987426758,
+          "BodySegment": "creature10_segment2",
+          "Color": [
+            0.75161302089691162,
+            0.82580602169036865,
+            1.0,
+            1.0
+          ],
+          "TextureColorScale": 0.0,
+          "TextureOffset": [
+            0.0,
+            0.0
+          ],
+          "TextureScale": [
+            0.0048076999373733997,
+            0.030128199607133865
+          ],
+          "TextureAlphaScale": 0.0
+        }
+      },
+      {
+        "BodySegment": {
+          "WidthScale": 6.9032258987426758,
+          "BodySegment": "creature11_segment0",
+          "Color": [
+            0.75161302089691162,
+            0.82580602169036865,
+            1.0,
+            1.0
+          ],
+          "TextureColorScale": 0.0,
+          "TextureOffset": [
+            0.0,
+            0.0
+          ],
+          "TextureScale": [
+            0.0048076999373733997,
+            0.030128199607133865
+          ],
+          "TextureAlphaScale": 0.0
+        }
+      },
+      {
+        "BodySegment": {
+          "WidthScale": 6.9032258987426758,
+          "BodySegment": "creature11_segment1",
+          "Color": [
+            0.75161302089691162,
+            0.82580602169036865,
+            1.0,
+            1.0
+          ],
+          "TextureColorScale": 0.0,
+          "TextureOffset": [
+            0.0,
+            0.0
+          ],
+          "TextureScale": [
+            0.0048076999373733997,
+            0.030128199607133865
+          ],
+          "TextureAlphaScale": 0.0
+        }
+      },
+      {
+        "BodySegment": {
+          "WidthScale": 6.9032258987426758,
+          "BodySegment": "creature11_segment2",
+          "Color": [
+            0.75161302089691162,
+            0.82580602169036865,
+            1.0,
+            1.0
+          ],
+          "TextureColorScale": 0.0,
+          "TextureOffset": [
+            0.0,
+            0.0
+          ],
+          "TextureScale": [
+            0.0048076999373733997,
+            0.030128199607133865
+          ],
+          "TextureAlphaScale": 0.0
+        }
+      },
+      {
+        "BodySegment": {
+          "WidthScale": 6.9032258987426758,
+          "BodySegment": "creature12_segment0",
+          "Color": [
+            0.75161302089691162,
+            0.82580602169036865,
+            1.0,
+            1.0
+          ],
+          "TextureColorScale": 0.0,
+          "TextureOffset": [
+            0.0,
+            0.0
+          ],
+          "TextureScale": [
+            0.0048076999373733997,
+            0.030128199607133865
+          ],
+          "TextureAlphaScale": 0.0
+        }
+      },
+      {
+        "BodySegment": {
+          "WidthScale": 6.9032258987426758,
+          "BodySegment": "creature12_segment1",
+          "Color": [
+            0.75161302089691162,
+            0.82580602169036865,
+            1.0,
+            1.0
+          ],
+          "TextureColorScale": 0.0,
+          "TextureOffset": [
+            0.0,
+            0.0
+          ],
+          "TextureScale": [
+            0.0048076999373733997,
+            0.030128199607133865
+          ],
+          "TextureAlphaScale": 0.0
+        }
+      },
+      {
+        "BodySegment": {
+          "WidthScale": 6.9032258987426758,
+          "BodySegment": "creature12_segment2",
+          "Color": [
+            0.75161302089691162,
+            0.82580602169036865,
+            1.0,
+            1.0
+          ],
+          "TextureColorScale": 0.0,
+          "TextureOffset": [
+            0.0,
+            0.0
+          ],
+          "TextureScale": [
+            0.0048076999373733997,
+            0.030128199607133865
+          ],
+          "TextureAlphaScale": 0.0
+        }
+      },
+      {
+        "BodySegment": {
+          "WidthScale": 6.9032258987426758,
+          "BodySegment": "creature13_segment0",
+          "Color": [
+            0.75161302089691162,
+            0.82580602169036865,
+            1.0,
+            1.0
+          ],
+          "TextureColorScale": 0.0,
+          "TextureOffset": [
+            0.0,
+            0.0
+          ],
+          "TextureScale": [
+            0.0048076999373733997,
+            0.030128199607133865
+          ],
+          "TextureAlphaScale": 0.0
+        }
+      },
+      {
+        "BodySegment": {
+          "WidthScale": 6.9032258987426758,
+          "BodySegment": "creature13_segment1",
+          "Color": [
+            0.75161302089691162,
+            0.82580602169036865,
+            1.0,
+            1.0
+          ],
+          "TextureColorScale": 0.0,
+          "TextureOffset": [
+            0.0,
+            0.0
+          ],
+          "TextureScale": [
+            0.0048076999373733997,
+            0.030128199607133865
+          ],
+          "TextureAlphaScale": 0.0
+        }
+      },
+      {
+        "BodySegment": {
+          "WidthScale": 6.9032258987426758,
+          "BodySegment": "creature13_segment2",
+          "Color": [
+            0.75161302089691162,
+            0.82580602169036865,
+            1.0,
+            1.0
+          ],
+          "TextureColorScale": 0.0,
+          "TextureOffset": [
+            0.0,
+            0.0
+          ],
+          "TextureScale": [
+            0.0048076999373733997,
+            0.030128199607133865
+          ],
+          "TextureAlphaScale": 0.0
+        }
+      },
+      {
+        "BodySegment": {
+          "WidthScale": 6.9032258987426758,
+          "BodySegment": "creature14_segment0",
+          "Color": [
+            0.75161302089691162,
+            0.82580602169036865,
+            1.0,
+            1.0
+          ],
+          "TextureColorScale": 0.0,
+          "TextureOffset": [
+            0.0,
+            0.0
+          ],
+          "TextureScale": [
+            0.0048076999373733997,
+            0.030128199607133865
+          ],
+          "TextureAlphaScale": 0.0
+        }
+      },
+      {
+        "BodySegment": {
+          "WidthScale": 6.9032258987426758,
+          "BodySegment": "creature14_segment1",
+          "Color": [
+            0.75161302089691162,
+            0.82580602169036865,
+            1.0,
+            1.0
+          ],
+          "TextureColorScale": 0.0,
+          "TextureOffset": [
+            0.0,
+            0.0
+          ],
+          "TextureScale": [
+            0.0048076999373733997,
+            0.030128199607133865
+          ],
+          "TextureAlphaScale": 0.0
+        }
+      },
+      {
+        "BodySegment": {
+          "WidthScale": 6.9032258987426758,
+          "BodySegment": "creature14_segment2",
+          "Color": [
+            0.75161302089691162,
+            0.82580602169036865,
+            1.0,
+            1.0
+          ],
+          "TextureColorScale": 0.0,
+          "TextureOffset": [
+            0.0,
+            0.0
+          ],
+          "TextureScale": [
+            0.0048076999373733997,
+            0.030128199607133865
+          ],
+          "TextureAlphaScale": 0.0
+        }
+      },
+      {
+        "BodySegment": {
+          "WidthScale": 6.9032258987426758,
+          "BodySegment": "creature15_segment0",
+          "Color": [
+            0.75161302089691162,
+            0.82580602169036865,
+            1.0,
+            1.0
+          ],
+          "TextureColorScale": 0.0,
+          "TextureOffset": [
+            0.0,
+            0.0
+          ],
+          "TextureScale": [
+            0.0048076999373733997,
+            0.030128199607133865
+          ],
+          "TextureAlphaScale": 0.0
+        }
+      },
+      {
+        "BodySegment": {
+          "WidthScale": 6.9032258987426758,
+          "BodySegment": "creature15_segment1",
+          "Color": [
+            0.75161302089691162,
+            0.82580602169036865,
+            1.0,
+            1.0
+          ],
+          "TextureColorScale": 0.0,
+          "TextureOffset": [
+            0.0,
+            0.0
+          ],
+          "TextureScale": [
+            0.0048076999373733997,
+            0.030128199607133865
+          ],
+          "TextureAlphaScale": 0.0
+        }
+      },
+      {
+        "BodySegment": {
+          "WidthScale": 6.9032258987426758,
+          "BodySegment": "creature15_segment2",
+          "Color": [
+            0.75161302089691162,
+            0.82580602169036865,
+            1.0,
+            1.0
+          ],
+          "TextureColorScale": 0.0,
+          "TextureOffset": [
+            0.0,
+            0.0
+          ],
+          "TextureScale": [
+            0.0048076999373733997,
+            0.030128199607133865
+          ],
+          "TextureAlphaScale": 0.0
+        }
+      }
+    ],
+    "SegmentImages": {
+      "ImageFileNames": [
+        "segmentTexture_2_1.jpg",
+        "segmentTexture_2_2.jpg",
+        "segmentTexture_2_3.jpg",
+        "segmentTexture_2_4.jpg",
+        "segmentTexture_2_5.jpg",
+        "segmentTexture_2_6.jpg",
+        "segmentTexture_2_7.jpg",
+        "segmentTexture_2_8.jpg",
+        "segmentTexture_2_9.jpg",
+        "segmentTexture_2_10.jpg",
+        "segmentTexture_2_11.jpg",
+        "segmentTexture_2_12.jpg",
+        "segmentTexture_2_13.jpg",
+        "segmentTexture_2_14.jpg",
+        "segmentTexture_2_15.jpg",
+        "segmentTexture_2_16.jpg",
+        "segmentTexture_2_17.jpg"
+      ],
+      "ImageIndex": 3
+    },
+    "RefBodySegment": {
+      "Color": [
+        0.75161302089691162,
+        0.82580602169036865,
+        1.0,
+        1.0
+      ],
+      "LineWidth": 0.8064500093460083,
+      "WidthScale": 6.9032258987426758,
+      "TextureColorScale": 0.0,
+      "TextureOffset": [
+        0.0,
+        0.0
+      ],
+      "TextureScale": [
+        0.0048076999373733997,
+        0.030128199607133865
+      ],
+      "TextureAlphaScale": 0.0
+    },
+    "WingImages": {
+      "ImageFileNames": [
+        "wingTexture_2_1.jpg",
+        "wingTexture_2_2.jpg",
+        "wingTexture_2_3.jpg",
+        "wingTexture_2_4.jpg",
+        "wingTexture_2_5.jpg",
+        "wingTexture_2_6.jpg",
+        "wingTexture_2_7.jpg",
+        "wingTexture_2_8.jpg",
+        "wingTexture_2_9.jpg",
+        "wingTexture_2_10.jpg",
+        "wingTexture_2_11.jpg",
+        "wingTexture_2_12.jpg",
+        "wingTexture_2_13.jpg",
+        "wingTexture_2_14.jpg",
+        "wingTexture_2_15.jpg",
+        "wingTexture_2_16.jpg",
+        "wingTexture_2_17.jpg"
+      ],
+      "ImageIndex": 3
+    },
+    "BodySegmentCrossSection": [
+      0.004999999888241291,
+      0.0,
+      0.0,
+      0.0024999997112900019,
+      0.0043301270343363285,
+      0.0,
+      -0.0025000001769512892,
+      0.0043301265686750412,
+      0.0,
+      -0.004999999888241291,
+      -4.3711387287537207e-10,
+      0.0,
+      -0.0024999994784593582,
+      -0.0043301270343363285,
+      0.0,
+      0.0025000018067657948,
+      -0.0043301261030137539,
+      0.0
+    ],
+    "RefBodyWing": {
+      "Color": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "LineWidth": 0.10000000149011612,
+      "TextureOffset": [
+        0.0,
+        0.0
+      ],
+      "TextureColorScale": 0.0,
+      "TextureScale": [
+        0.086538001894950867,
+        0.17628200352191925
+      ],
+      "TextureAlphaScale": 0.1328900009393692
+    },
+    "BodyWings": []
+  }
+}

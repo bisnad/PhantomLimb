@@ -14,11 +14,17 @@ class ofApp : public ofBaseApp
 		void draw() override;
 		void keyPressed(int key) override;
 		void windowResized(int w, int h) override;
+		void dragEvent(ofDragInfo info) override; ///< opens files that are dropped on the window
 
 	protected:
 		void createCreature();
 		void createBoundary();
 		void toggleAttraction(); ///< pulls the tip of an arm towards a point
+		void removeCreatures();
+		void saveAll(); ///< the simulation and the visualization
+		void loadAll();
+		void openFile(const std::string& fileName); ///< a creature, simulation or visualization
+		void openNextCreature(); ///< in data/creatures
 		void updateGlow(); ///< applies the values that can be changed with the keyboard
 
 		dab::pl::BodyRenderer mRenderer;
@@ -33,4 +39,6 @@ class ofApp : public ofBaseApp
 		bool mShowGlow = true;
 		bool mShowRegion = false;
 		float mLineWidth = 1.0f;
+		int mCreatureIndex = -1;
+		std::string mMessage;
 };
