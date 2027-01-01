@@ -3,6 +3,12 @@
 
 #include "dab_pl_evo_movement_fitness.h"
 #include "dab_pl_evo_creature.h"
+#include "dab_pl_evo_exception.h"
+#include "dab_pl_sim_mass_point.h"
+#include "dab_pl_sim_spring_simulation.h"
+
+#include <algorithm>
+#include <cmath>
 
 using namespace dab;
 using namespace dab::pl;
@@ -31,6 +37,40 @@ DirectionFitness::value() const
     const float forward = movement.dot(mDirection);
 
     return forward - mSidewaysScale * (movement - forward * mDirection).norm();
+}
+
+void
+WalkingFitness::check() const
+{
+    if (!SpringSimulation::get().ground().active()) throw EvolutionException("the walking fitness needs a ground");
+}
+
+void
+WalkingFitness::start(const Creature& pCreature)
+{
+    DistanceFitness::start(pCreature);
+    mContact = 0.0;
+    mStepCount = 0;
+}
+
+void
+WalkingFitness::update(const Creature& pCreature)
+{
+    DistanceFitness::update(pCreature);
+
+    // several parts of the body can take turns within one step of the simulation
+    float touch = 0.0f;
+    for (const MassPoint* point : pCreature.massPoints()) touch += point->touch();
+    mContact += std::min(touch, 1.0f);
+    ++mStepCount;
+}
+
+float
+WalkingFitness::value() const
+{
+    const Vectorf<3> movement = mEnd - mStart;
+
+    return std::hypot(movement.x(), movement.z()) * std::pow(groundContact(), mStrictness);
 }
 
 void

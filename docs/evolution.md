@@ -37,6 +37,7 @@ and let it evolve further.
 |---|---|
 | DistanceFitness | moves as far away as possible (used last in the original software) |
 | DirectionFitness | moves in one direction, and not to the side |
+| WalkingFitness | moves far along the ground without hopping (needs the ground) |
 | PathFitness | moves along a long path, which doesn't have to lead anywhere |
 | ActivityFitness | moves its body a lot, also on the spot |
 | SkeletonSensorFitness | has sensors that are as active as those of a tracked person |

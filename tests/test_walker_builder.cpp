@@ -16,6 +16,7 @@
 #include "dab_pl_sim_spring_simulation.h"
 
 #include <algorithm>
+#include <cmath>
 #include <fstream>
 #include <memory>
 
@@ -191,6 +192,60 @@ TEST_CASE("an evolution starts with the gait")
     evolution.stop();
     evolution.fitness().clear();
     evolution.settings() = settings;
+}
+
+TEST_CASE("the walking fitness rewards walking, but not hopping")
+{
+    WalkerWorld world;
+    WalkerBuilder::buildGait("creature0_");
+    const Creature creature("creature0_segment0");
+
+    // the gait always stands on some legs, so the whole distance counts
+    WalkingFitness walking;
+    CHECK_NOTHROW(walking.check());
+    world.run(132);
+    const Vec3 start = world.center();
+    walking.start(creature);
+    for (int i = 0; i < 264; ++i)
+    {
+        world.run(1);
+        walking.update(creature);
+    }
+    const Vec3 movement = world.center() - start;
+    CHECK(walking.groundContact() > 0.98f);
+    CHECK(walking.value() > 0.4f);
+    CHECK(walking.value() == doctest::Approx(std::hypot(movement.x(), movement.z()) * std::pow(walking.groundContact(), 4.0f)));
+
+    // the same distance counts less if it is in the air for half of the time, and rising doesn't count
+    const auto hop = [&](float pStrictness)
+    {
+        WalkingFitness hopping(pStrictness);
+        for (int run = 0; run < 2; ++run) // it can be used again
+        {
+            hopping.start(creature);
+            for (int i = 0; i < 10; ++i)
+            {
+                for (MassPoint* point : creature.massPoints())
+                {
+                    point->setPosition(point->position() + Vec3(0.03f, 0.1f, 0.04f));
+                    point->clearTouch();
+                }
+                if (i % 2 == 0)
+                {
+                    creature.massPoints().back()->setTouching();
+                    creature.massPoints().back()->finishTouchStep(1);
+                }
+                hopping.update(creature);
+            }
+        }
+        CHECK(hopping.groundContact() == doctest::Approx(0.5f));
+        return hopping.value();
+    };
+    CHECK(hop(0.0f) == doctest::Approx(0.5f));
+    CHECK(hop(4.0f) == doctest::Approx(0.5f / 16.0f));
+
+    world.springs.ground().setActive(false);
+    CHECK_THROWS_AS(walking.check(), EvolutionException);
 }
 
 TEST_CASE("the gait needs the right body")

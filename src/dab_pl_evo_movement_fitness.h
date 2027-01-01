@@ -44,6 +44,31 @@ protected:
     float mSidewaysScale;
 };
 
+/// Distance along the ground, for creatures that walk. Needs an active ground.
+///
+/// The distance is multiplied by groundContact() to the power of the strictness. So it counts fully if some part of
+/// the body always touches the ground. A creature that hops, and is in the air for half of the time, only keeps 1/16
+/// of it with the default strictness. With a strictness of 0, hopping is as good as walking.
+class WalkingFitness : public DistanceFitness
+{
+public:
+    explicit WalkingFitness(float pStrictness = 4.0f) : mStrictness(pStrictness) {}
+
+    std::string name() const override { return "walking"; }
+    void check() const override;
+    void start(const Creature& pCreature) override;
+    void update(const Creature& pCreature) override;
+    float value() const override;
+
+    /// Part of the time during which the creature touched the ground, 0 to 1. Collision boundaries also count.
+    float groundContact() const { return mStepCount > 0 ? static_cast<float>(mContact / mStepCount) : 0.0f; }
+
+protected:
+    float mStrictness;
+    double mContact = 0.0;
+    int mStepCount = 0;
+};
+
 /// Length of the path, which doesn't have to lead anywhere.
 class PathFitness : public FitnessFunction
 {

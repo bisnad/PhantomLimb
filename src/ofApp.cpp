@@ -399,7 +399,7 @@ void ofApp::openWalker()
 	mCamera.setTarget(glm::vec3(0.0f, 0.0f, 0.0f));
 	mCamera.setPosition(0.25f, 0.2f, 0.4f);
 	mCamera.lookAt(glm::vec3(0.0f, 0.0f, 0.0f));
-	mMessage = "this body walks on the ground with a simple gait. Press v to let it evolve.";
+	mMessage = "this body walks on the ground with a simple gait. Press v to let it evolve, and m before that for the walking fitness.";
 }
 
 //--------------------------------------------------------------
@@ -505,13 +505,14 @@ void ofApp::toggleEvolution()
 void ofApp::selectFitness(int index)
 {
 	Fitness& fitness = EvolutionManager::get().fitness();
-	mFitnessIndex = index % 4;
+	mFitnessIndex = index % 5;
 	fitness.clear();
 
 	// add your own fitness functions here. Several of them can be combined.
 	if (mFitnessIndex == 0) fitness.add(std::make_unique<DistanceFitness>());
 	else if (mFitnessIndex == 1) fitness.add(std::make_unique<DirectionFitness>(Vectorf<3>(0.0f, 1.0f, 0.0f)));
 	else if (mFitnessIndex == 2) fitness.add(std::make_unique<ActivityFitness>());
+	else if (mFitnessIndex == 3) fitness.add(std::make_unique<WalkingFitness>()); // doesn't reward hopping
 	else
 	{
 		// moves on the spot
