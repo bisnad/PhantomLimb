@@ -9,6 +9,7 @@ simulation, and the best ones become the parents of the next generation.
 |---|---|
 | z | next body without a network: worm, six legs, star |
 | n | next creature with a network, or drop a creature file on the window |
+| u | directed or angled springs for these bodies |
 | m | what the creature should achieve (only before the start) |
 | v | start and stop. When you stop, the creature keeps the best network. |
 | x | as fast as possible, or in real time |

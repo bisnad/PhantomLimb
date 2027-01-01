@@ -11,6 +11,7 @@ using namespace dab;
 using namespace dab::pl;
 
 int BodySegment::sId = 0;
+SpringType BodySegment::sSpringType = SpringType::Directed;
 float BodySegment::sSpringLength = 0.05f;
 float BodySegment::sSpringLengthStiffness = 0.9f;
 float BodySegment::sSpringDirStiffness = 0.1f;
@@ -25,6 +26,7 @@ BodySegment::BodySegment(const Vectorf<3>& pRootPosition)
 BodySegment::BodySegment(const std::string& pName, const Vectorf<3>& pRootPosition)
 : mId(sId++)
 , mName(pName)
+, mSpringType(sSpringType)
 , mSpringLength(sSpringLength)
 , mPointMass(sPointMass)
 , mSpringLengthStiffness(sSpringLengthStiffness)
@@ -315,7 +317,8 @@ BodySegment::extend(const Vectorf<3>& pDirection, float pPointMass, float pSprin
 
     MassPoint* massPoint2 = new MassPoint(mTipFixed ? 0.0f : pPointMass, massPoint1->position() + direction);
 
-    mSprings.push_back(new DirSpring(massPoint1, massPoint2, pDirection.norm(), pSpringLengthStiffness, pDirection, pSpringDirStiffness, pSpringDamping));
+    if (mSpringType == SpringType::Angled) mSprings.push_back(new AngledSpring(massPoint1, massPoint2, pDirection.norm(), pSpringLengthStiffness, pDirection, pSpringDirStiffness, pSpringDamping));
+    else mSprings.push_back(new DirSpring(massPoint1, massPoint2, pDirection.norm(), pSpringLengthStiffness, pDirection, pSpringDirStiffness, pSpringDamping));
     mWidthProfile.push_back(pWidth < 0.0f ? mWidth : pWidth);
     SpringSimulation::get().addSpring(mSprings.back());
 }
@@ -383,6 +386,7 @@ BodySegment::fracture(int pPointIndex, const std::string& pName)
     mWidthProfile.resize(pPointIndex + 1);
 
     BodySegment* segment = new BodySegment(pName, springs, widthProfile);
+    segment->mSpringType = mSpringType;
     segment->mSpringLength = mSpringLength;
     segment->mPointMass = mPointMass;
     segment->mSpringLengthStiffness = mSpringLengthStiffness;
@@ -425,6 +429,7 @@ BodySegment::join(BodySegment* pSegment)
     pSegment->moveMotorsAndSensors(this);
     node->moveNextNodes(mBodyNode, 0, springCount);
 
+    mSpringType = pSegment->mSpringType;
     mSpringLength = pSegment->mSpringLength;
     mPointMass = pSegment->mPointMass;
     mSpringLengthStiffness = pSegment->mSpringLengthStiffness;

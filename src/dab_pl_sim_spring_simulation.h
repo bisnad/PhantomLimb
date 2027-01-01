@@ -53,6 +53,7 @@ public:
     std::vector<MassPoint*>& massPoints() { return mMassPoints; }
     const std::vector<Spring*>& springs() const { return mSprings; }
     std::vector<Spring*>& springs() { return mSprings; }
+    /// Without the angled springs, which have their own list.
     const std::vector<DirSpring*>& dirSprings() const { return mDirSprings; }
     std::vector<DirSpring*>& dirSprings() { return mDirSprings; }
 

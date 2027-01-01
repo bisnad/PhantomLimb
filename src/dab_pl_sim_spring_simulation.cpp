@@ -58,6 +58,12 @@ SpringSimulation::addSpring(AngledSpring* pSpring)
 void
 SpringSimulation::addSpring(DirSpring* pSpring)
 {
+    if (AngledSpring* angledSpring = dynamic_cast<AngledSpring*>(pSpring))
+    {
+        addSpring(angledSpring);
+        return;
+    }
+
     addSpring(static_cast<Spring*>(pSpring));
     mDirSprings.push_back(pSpring);
 }

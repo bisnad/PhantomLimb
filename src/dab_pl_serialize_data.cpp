@@ -104,17 +104,29 @@ writeActuator(const ActuatorData& pActuator, bool pMotor)
     return data;
 }
 
+const char* const sAngled = "Angled";
+
+/// Only written for angled springs, which don't exist in files of the original software.
+void
+writeSpringType(SpringType pType, const std::string& pKey, json& pData)
+{
+    if (pType == SpringType::Angled) pData[pKey] = sAngled;
+}
+
 /// Values for new springs.
 json
 writeSegmentValues(const SegmentData& pSegment)
 {
-    return {
+    json data = {
         { "SpringLength", pSegment.mSpringLength },
         { "SpringLengthStiffness", pSegment.mSpringLengthStiffness },
         { "SpringDirStiffness", pSegment.mSpringDirStiffness },
         { "SpringDamping", pSegment.mSpringDamping },
         { "PointMass", pSegment.mPointMass },
         { "Width", pSegment.mWidth } };
+    writeSpringType(pSegment.mSpringType, "SpringType", data);
+
+    return data;
 }
 
 void
@@ -141,7 +153,7 @@ writeCreatures(const CreatureData& pCreatures, json& pData)
     for (size_t sI = 0; sI < pCreatures.mSprings.size(); ++sI)
     {
         const SpringData& spring = pCreatures.mSprings[sI];
-        springs.push_back({ { "Spring", {
+        json data = {
             { "Index", sI },
             { "MassPoint1", spring.mMassPoint1 },
             { "MassPoint2", spring.mMassPoint2 },
@@ -149,7 +161,9 @@ writeCreatures(const CreatureData& pCreatures, json& pData)
             { "RestDirection", toJson(spring.mRestDirection) },
             { "Stiffness", spring.mStiffness },
             { "DirStiffness", spring.mDirStiffness },
-            { "Damping", spring.mDamping } } } });
+            { "Damping", spring.mDamping } };
+        writeSpringType(spring.mType, "Type", data);
+        springs.push_back({ { "Spring", data } });
     }
 
     json& motors = pData["MotorNeurons"] = json::array();
@@ -362,9 +376,18 @@ readActuators(const JsonReader& pData, const std::string& pListKey, const std::s
     return actuators;
 }
 
+SpringType
+readSpringType(const JsonReader& pData, const std::string& pKey)
+{
+    if (!pData.has(pKey)) return SpringType::Directed;
+    if (pData.get<std::string>(pKey) != sAngled) pData.child(pKey).fail("is unknown");
+    return SpringType::Angled;
+}
+
 void
 readSegmentValues(const JsonReader& pData, SegmentData& pSegment)
 {
+    pSegment.mSpringType = readSpringType(pData, "SpringType");
     pSegment.mSpringLength = pData.get<float>("SpringLength");
     pSegment.mSpringLengthStiffness = pData.get<float>("SpringLengthStiffness");
     pSegment.mSpringDirStiffness = pData.get<float>("SpringDirStiffness");
@@ -459,6 +482,7 @@ readCreatures(const JsonReader& pData)
         spring.mStiffness = data.get<float>("Stiffness");
         spring.mDirStiffness = data.get<float>("DirStiffness");
         spring.mDamping = data.get<float>("Damping");
+        spring.mType = readSpringType(data, "Type");
         creatures.mSprings.push_back(spring);
     }
 

@@ -11,16 +11,19 @@ namespace dab
 namespace pl
 {
 
-/// A spring that also tries to keep a direction relative to the previous spring.
+/// A spring that also tries to keep a direction relative to the previous spring. See also AngledSpring, which
+/// does the same with other forces.
 class DirSpring : public Spring
 {
 public:
     DirSpring(MassPoint* pMassPoint1, MassPoint* pMassPoint2);
     DirSpring(MassPoint* pMassPoint1, MassPoint* pMassPoint2, float pRestLength, float pStiffness, const Vectorf<3>& pRestDir, float pDirStiffness, float pDamping);
 
+    virtual SpringType type() const { return SpringType::Directed; }
+
     /// Preferred direction, relative to the previous spring. Its z component is ignored in planar space.
     const Vectorf<3>& restDir() const { return mRestDir; }
-    void setRestDir(const Vectorf<3>& pDir);
+    virtual void setRestDir(const Vectorf<3>& pDir);
 
     /// Preferred direction in world space.
     const Vectorf<3>& worldRestDir() const { return mWorldRestDir; }

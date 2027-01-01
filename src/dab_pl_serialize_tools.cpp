@@ -157,6 +157,7 @@ SerializeTools::gather(const std::vector<const BodySegment*>& pSegments, bool pA
         data.mRestDirection = spring.restDir();
         data.mStiffness = spring.stiffness();
         data.mDirStiffness = spring.dirStiffness();
+        data.mType = spring.type();
         data.mDamping = spring.damping();
         creatures.mSprings.push_back(data);
     }
@@ -171,6 +172,7 @@ SerializeTools::gather(const std::vector<const BodySegment*>& pSegments, bool pA
         for (const DirSpring* spring : segment->springs()) data.mSprings.push_back(springIndices[spring]);
         data.mWidthProfile = segment->mWidthProfile;
         data.mRootPosition = segment->mRootPosition;
+        data.mSpringType = segment->mSpringType;
         data.mSpringLength = segment->mSpringLength;
         data.mPointMass = segment->mPointMass;
         data.mSpringLengthStiffness = segment->mSpringLengthStiffness;
@@ -396,6 +398,7 @@ SerializeTools::serializeSimulation() const
     data.mViscosityScale = springSimulation.viscosityScale();
     data.mPropulsionScale = springSimulation.propulsionScale();
 
+    data.mSegmentDefaults.mSpringType = BodySegment::sSpringType;
     data.mSegmentDefaults.mSpringLength = BodySegment::sSpringLength;
     data.mSegmentDefaults.mSpringLengthStiffness = BodySegment::sSpringLengthStiffness;
     data.mSegmentDefaults.mSpringDirStiffness = BodySegment::sSpringDirStiffness;
@@ -582,7 +585,8 @@ SerializeTools::create(const CreatureData& pCreatures, bool pReplaceSkeletonNeur
         const SpringData& data = pCreatures.mSprings[index];
         MassPoint* point1 = massPoint(data.mMassPoint1);
         MassPoint* point2 = massPoint(data.mMassPoint2);
-        springs[index] = new DirSpring(point1, point2, data.mRestLength, data.mStiffness, data.mRestDirection, data.mDirStiffness, data.mDamping);
+        if (data.mType == SpringType::Angled) springs[index] = new AngledSpring(point1, point2, data.mRestLength, data.mStiffness, data.mRestDirection, data.mDirStiffness, data.mDamping);
+        else springs[index] = new DirSpring(point1, point2, data.mRestLength, data.mStiffness, data.mRestDirection, data.mDirStiffness, data.mDamping);
         springSimulation.addSpring(springs[index]);
     }
 
@@ -594,6 +598,7 @@ SerializeTools::create(const CreatureData& pCreatures, bool pReplaceSkeletonNeur
 
         BodySegment* segment = new BodySegment(data.mName, segmentSprings, data.mWidthProfile);
         segment->mRootPosition = data.mRootPosition;
+        segment->mSpringType = data.mSpringType;
         segment->mSpringLength = data.mSpringLength;
         segment->mPointMass = data.mPointMass;
         segment->mSpringLengthStiffness = data.mSpringLengthStiffness;
@@ -727,6 +732,7 @@ SerializeTools::deserializeSimulation(const std::string& pText)
     springSimulation.setViscosityScale(data.mViscosityScale);
     springSimulation.setPropulsionScale(data.mPropulsionScale);
 
+    BodySegment::configureSpringType(data.mSegmentDefaults.mSpringType);
     BodySegment::configureSpringLength(data.mSegmentDefaults.mSpringLength);
     BodySegment::configureSpringLengthStiffness(data.mSegmentDefaults.mSpringLengthStiffness);
     BodySegment::configureSpringDirStiffness(data.mSegmentDefaults.mSpringDirStiffness);

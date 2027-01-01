@@ -35,6 +35,7 @@ struct SettingsReset : public doctest::IReporter
         body.setSpringSimStepCount(50);
         body.setContactListener(nullptr);
 
+        BodySegment::configureSpringType(SpringType::Directed);
         BodySegment::configureSpringLength(0.05f);
         BodySegment::configureSpringLengthStiffness(0.9f);
         BodySegment::configureSpringDirStiffness(0.1f);

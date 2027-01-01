@@ -351,13 +351,20 @@ void ofApp::openNextCreature()
 }
 
 //--------------------------------------------------------------
-/// Simple bodies of the original software: a worm, a creature with six legs, and a star.
 void ofApp::openNextBody()
+{
+	mBodyIndex = (mBodyIndex + 1) % 3;
+	openBody();
+}
+
+//--------------------------------------------------------------
+/// Simple bodies of the original software: a worm, a creature with six legs, and a star.
+void ofApp::openBody()
 {
 	removeCreatures();
 	SpringSimulation3D::get().setGravity(Vectorf<3>::Zero());
 	BodyVisualization::get().defaultSegmentStyle().mWidthScale = 1.0f;
-	mBodyIndex = (mBodyIndex + 1) % 3;
+	BodySegment::configureSpringType(mBodySpringType);
 
 	const float springLength = 0.03f;
 	const Vectorf<3> forward(springLength, 0.0f, 0.0f);
@@ -387,10 +394,12 @@ void ofApp::openNextBody()
 		}
 	}
 
+	BodySegment::configureSpringType(SpringType::Directed);
+
 	BodySimulation::get().addBoundaryAssignment("box");
 	mCamera.setPosition(0.0f, 0.0f, 1.0f);
 	mCamera.lookAt(glm::vec3(0.0f, 0.0f, 0.0f));
-	mMessage = "this body has no neural network yet. Press v to let it evolve.";
+	mMessage = "this body with " + std::string(mBodySpringType == SpringType::Angled ? "angled" : "directed") + " springs has no neural network yet. Press v to let it evolve.";
 }
 
 //--------------------------------------------------------------
@@ -450,7 +459,7 @@ void ofApp::selectFitness(int index)
 std::string ofApp::evolutionText() const
 {
 	EvolutionManager& evolution = EvolutionManager::get();
-	std::string text = "v: " + std::string(evolution.active() ? "stop" : "start") + " evolution   m: fitness (" + evolution.fitness().name() + ")   x: " + (mFastEvolution ? "fast" : "real time") + "   z: next body   i: skip   p: save individual";
+	std::string text = "v: " + std::string(evolution.active() ? "stop" : "start") + " evolution   m: fitness (" + evolution.fitness().name() + ")   x: " + (mFastEvolution ? "fast" : "real time") + "   z: next body   u: its type of springs   i: skip   p: save individual";
 	if (evolution.active())
 	{
 		text += "\ngeneration " + ofToString(evolution.generation()) + "   individual " + ofToString(evolution.individual() + 1) + " of " + ofToString(evolution.population().size());
@@ -602,6 +611,11 @@ void ofApp::keyPressed(int key)
 	else if (key == 'k') createSkeletonCreatures();
 	else if (key == 'v') toggleEvolution();
 	else if (key == 'z') openNextBody();
+	else if (key == 'u' && mBodyIndex >= 0 && !EvolutionManager::get().active())
+	{
+		mBodySpringType = mBodySpringType == SpringType::Angled ? SpringType::Directed : SpringType::Angled;
+		openBody();
+	}
 	else if (key == 'x') mFastEvolution = !mFastEvolution;
 	else if (key == 'i') EvolutionManager::get().skipIndividual();
 	else if (key == 'm')

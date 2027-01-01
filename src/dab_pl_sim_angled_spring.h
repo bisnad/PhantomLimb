@@ -3,7 +3,7 @@
 
 #pragma once
 
-#include "dab_pl_sim_spring.h"
+#include "dab_pl_sim_dir_spring.h"
 
 namespace dab
 {
@@ -17,13 +17,24 @@ namespace pl
 /// Angle 1 is the turn within the XY plane of the previous spring's frame, angle 2 the elevation out of that plane.
 /// In planar space, angle 1 is the turn around the z axis (positive is counterclockwise), and angle 2 is not used.
 ///
-/// Compared to DirSpring: the force grows with the angle, and the reaction acts on both springs of the joint.
-class AngledSpring : public Spring
+/// Compared to DirSpring: the force grows with the angle, and the reaction acts on both springs of the joint. So
+/// bending a joint can't push or turn a creature as a whole. Two things can still turn it: in three dimensions,
+/// the part of the torque that twists a spring around its own axis, because two mass points can't take it up.
+/// And the damping of the length, which is the same for all springs and also slows down sideways movements.
+///
+/// Everything that works with a DirSpring also works with this one, such as body segments, motors and sensors.
+/// The rest angles and restDir() describe the same direction.
+class AngledSpring : public DirSpring
 {
 public:
     AngledSpring(MassPoint* pMassPoint1, MassPoint* pMassPoint2);
     AngledSpring(MassPoint* pMassPoint1, MassPoint* pMassPoint2, float pRestLength, float pStiffness, float pRestAngle1, float pAngleStiffness, float pDamping);
     AngledSpring(MassPoint* pMassPoint1, MassPoint* pMassPoint2, float pRestLength, float pStiffness, float pRestAngle1, float pRestAngle2, float pAngleStiffness, float pDamping);
+    AngledSpring(MassPoint* pMassPoint1, MassPoint* pMassPoint2, float pRestLength, float pStiffness, const Vectorf<3>& pRestDir, float pAngleStiffness, float pDamping);
+
+    SpringType type() const override { return SpringType::Angled; }
+
+    void setRestDir(const Vectorf<3>& pDir) override; ///< also changes the rest angles
 
     float angle1() const { return mAngle1; } ///< -pi to pi
     float angle2() const { return mAngle2; } ///< -pi/2 to pi/2
@@ -37,21 +48,19 @@ public:
     float relAngle1() const;
     float relAngle2() const;
 
-    /// Preferred direction in world space.
-    const Vectorf<3>& worldRestDir() const { return mWorldRestDir; }
-
-    float angleStiffness() const { return mAngleStiffness; }
-    void setAngleStiffness(float pAngleStiffness) { mAngleStiffness = pAngleStiffness; }
+    /// The same as dirStiffness().
+    float angleStiffness() const { return mDirStiffness; }
+    void setAngleStiffness(float pAngleStiffness) { mDirStiffness = pAngleStiffness; }
 
     void updateRestDirection() override;
 
 protected:
+    static Vectorf<3> directionOf(float pAngle1, float pAngle2);
+
     float mRestAngle1;
     float mRestAngle2;
-    float mAngleStiffness;
     float mAngle1;
     float mAngle2;
-    Vectorf<3> mWorldRestDir;
 };
 
 using AngledSpring3D = AngledSpring;

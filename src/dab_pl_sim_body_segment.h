@@ -79,6 +79,7 @@ public:
 
     // default values for new segments
 
+    static void configureSpringType(SpringType pSpringType) { sSpringType = pSpringType; }
     static void configureSpringLength(float pSpringLength) { sSpringLength = pSpringLength; }
     static void configureSpringLengthStiffness(float pSpringLengthStiffness) { sSpringLengthStiffness = pSpringLengthStiffness; }
     static void configureSpringDirStiffness(float pSpringDirStiffness) { sSpringDirStiffness = pSpringDirStiffness; }
@@ -88,6 +89,8 @@ public:
 
     // values for new springs of this segment
 
+    SpringType springType() const { return mSpringType; }
+    void setSpringType(SpringType pSpringType) { mSpringType = pSpringType; }
     void setSpringLength(float pSpringLength) { mSpringLength = pSpringLength; }
     void setSpringLengthStiffness(float pSpringLengthStiffness) { mSpringLengthStiffness = pSpringLengthStiffness; }
     void setSpringDirStiffness(float pSpringDirStiffness) { mSpringDirStiffness = pSpringDirStiffness; }
@@ -155,6 +158,7 @@ protected:
     template<typename Function> void forSprings(int pSpringIndex, Function pFunction);
 
     static int sId;
+    static SpringType sSpringType;
     static float sSpringLength;
     static float sSpringLengthStiffness;
     static float sSpringDirStiffness;
@@ -165,6 +169,7 @@ protected:
     int mId;
     std::string mName;
 
+    SpringType mSpringType;
     float mSpringLength;
     float mPointMass;
     float mSpringLengthStiffness;

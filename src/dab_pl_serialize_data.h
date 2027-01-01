@@ -6,6 +6,7 @@
 
 #include "dab_pl_sim_boundary.h"
 #include "dab_pl_sim_skeleton.h"
+#include "dab_pl_sim_spring.h"
 
 #include <string>
 #include <utility>
@@ -56,6 +57,7 @@ struct SpringData
     Vectorf<3> mRestDirection = Vectorf<3>::UnitX();
     float mStiffness = 0.0f;
     float mDirStiffness = 0.0f;
+    SpringType mType = SpringType::Directed;
     float mDamping = 0.0f;
 };
 
@@ -86,6 +88,7 @@ struct SegmentData
     Vectorf<3> mRootPosition = Vectorf<3>::Zero();
 
     // values for new springs
+    SpringType mSpringType = SpringType::Directed;
     float mSpringLength = 0.0f;
     float mPointMass = 0.0f;
     float mSpringLengthStiffness = 0.0f;

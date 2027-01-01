@@ -17,6 +17,13 @@ enum class SimulationSpace
     Planar   ///< 2D: everything stays in the XY plane, at z = 0
 };
 
+/// How a spring keeps its direction relative to the previous spring.
+enum class SpringType
+{
+    Directed, ///< DirSpring, as in the original creatures
+    Angled    ///< AngledSpring
+};
+
 /// Connects two mass points and tries to keep them at a given distance.
 /// Deleting a spring also deletes those of its mass points that no other spring uses.
 /// Remove a spring from the simulation before deleting it.

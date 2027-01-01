@@ -2,6 +2,7 @@
 
 #include "ofMain.h"
 #include "dab_pl_com_manager.h"
+#include "dab_pl_sim_spring.h"
 #include "dab_pl_vis_body_renderer.h"
 #include "dab_pl_vis_boundary_renderer.h"
 #include "dab_pl_vis_post_processing.h"
@@ -29,6 +30,7 @@ class ofApp : public ofBaseApp
 		void loadAll();
 		void openFile(const std::string& fileName); ///< a creature, simulation, visualization or skeleton format
 		void openNextCreature(); ///< in data/creatures
+		void openBody();
 		void openNextBody(); ///< a body without a network, for the evolution
 		void toggleEvolution(); ///< evolves the network of the first creature
 		void selectFitness(int index); ///< what creatures evolve for
@@ -60,6 +62,7 @@ class ofApp : public ofBaseApp
 		float mLineWidth = 1.0f;
 		int mCreatureIndex = -1;
 		int mBodyIndex = -1;
+		dab::pl::SpringType mBodySpringType = dab::pl::SpringType::Directed;
 		int mFitnessIndex = 0;
 		bool mFastEvolution = true; ///< as fast as possible, instead of real time
 		std::string mMessage;
