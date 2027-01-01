@@ -125,6 +125,24 @@ TEST_CASE("it walks straight ahead, and the trunk stays calm")
     CHECK(maxHeight < 0.045f);
 }
 
+TEST_CASE("it turns to the side on which the clocks are inhibited")
+{
+    WalkerWorld world;
+    float expected = 0.0f;
+    SUBCASE("right") { expected = 1.0f; }
+    SUBCASE("left") { expected = -1.0f; }
+    WalkerBuilder::buildGait("creature0_");
+    const std::string side = expected > 0.0f ? "right" : "left";
+    Neuron* inhibitor = new Neuron("creature0_inhibitor", 1.0f, 1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0);
+    for (const std::string& index : { "0", "1" }) inhibitor->connect(NeuralSimulation::get().neuron("creature0_" + side + "ClockNeuron" + index), -0.05f, 0);
+
+    const BodySegment* trunk = world.body.bodySegment("creature0_segment0");
+    const auto heading = [&] { return Vec3(trunk->massPoint(3)->position() - trunk->massPoint(1)->position()); };
+    world.run(200);
+    const Vec3 direction = heading();
+    CHECK(direction.z() * expected > 0.71f * direction.norm()); // more than 45 degrees
+}
+
 TEST_CASE("the antennae feel walls, but not the floor")
 {
     WalkerWorld world;

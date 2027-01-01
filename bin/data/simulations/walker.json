@@ -468,7 +468,7 @@
      0.0
     ],
     "Name": "creature0_segment1_swingMotor",
-    "Neuron": "creature0_clockNeuron0",
+    "Neuron": "creature0_rightClockNeuron0",
     "Spring": 0,
     "Type": "AngleMotor"
    }
@@ -490,7 +490,7 @@
      0.0
     ],
     "Name": "creature0_segment1_liftMotor",
-    "Neuron": "creature0_liftNeuron0",
+    "Neuron": "creature0_rightLiftNeuron0",
     "Spring": 1,
     "Type": "AngleMotor"
    }
@@ -512,7 +512,7 @@
      0.0
     ],
     "Name": "creature0_segment2_swingMotor",
-    "Neuron": "creature0_clockNeuron1",
+    "Neuron": "creature0_leftClockNeuron1",
     "Spring": 0,
     "Type": "AngleMotor"
    }
@@ -534,7 +534,7 @@
      0.0
     ],
     "Name": "creature0_segment2_liftMotor",
-    "Neuron": "creature0_liftNeuron1",
+    "Neuron": "creature0_leftLiftNeuron1",
     "Spring": 1,
     "Type": "AngleMotor"
    }
@@ -556,7 +556,7 @@
      0.0
     ],
     "Name": "creature0_segment3_swingMotor",
-    "Neuron": "creature0_clockNeuron1",
+    "Neuron": "creature0_rightClockNeuron1",
     "Spring": 0,
     "Type": "AngleMotor"
    }
@@ -578,7 +578,7 @@
      0.0
     ],
     "Name": "creature0_segment3_liftMotor",
-    "Neuron": "creature0_liftNeuron1",
+    "Neuron": "creature0_rightLiftNeuron1",
     "Spring": 1,
     "Type": "AngleMotor"
    }
@@ -600,7 +600,7 @@
      0.0
     ],
     "Name": "creature0_segment4_swingMotor",
-    "Neuron": "creature0_clockNeuron0",
+    "Neuron": "creature0_leftClockNeuron0",
     "Spring": 0,
     "Type": "AngleMotor"
    }
@@ -622,7 +622,7 @@
      0.0
     ],
     "Name": "creature0_segment4_liftMotor",
-    "Neuron": "creature0_liftNeuron0",
+    "Neuron": "creature0_leftLiftNeuron0",
     "Spring": 1,
     "Type": "AngleMotor"
    }
@@ -644,7 +644,7 @@
      0.0
     ],
     "Name": "creature0_segment5_swingMotor",
-    "Neuron": "creature0_clockNeuron0",
+    "Neuron": "creature0_rightClockNeuron0",
     "Spring": 0,
     "Type": "AngleMotor"
    }
@@ -666,7 +666,7 @@
      0.0
     ],
     "Name": "creature0_segment5_liftMotor",
-    "Neuron": "creature0_liftNeuron0",
+    "Neuron": "creature0_rightLiftNeuron0",
     "Spring": 1,
     "Type": "AngleMotor"
    }
@@ -688,7 +688,7 @@
      0.0
     ],
     "Name": "creature0_segment6_swingMotor",
-    "Neuron": "creature0_clockNeuron1",
+    "Neuron": "creature0_leftClockNeuron1",
     "Spring": 0,
     "Type": "AngleMotor"
    }
@@ -710,7 +710,7 @@
      0.0
     ],
     "Name": "creature0_segment6_liftMotor",
-    "Neuron": "creature0_liftNeuron1",
+    "Neuron": "creature0_leftLiftNeuron1",
     "Spring": 1,
     "Type": "AngleMotor"
    }
@@ -721,16 +721,32 @@
    {
     "Connection": {
      "Delay": 0,
-     "Neuron1": "creature0_clockNeuron0",
-     "Neuron2": "creature0_liftNeuron0",
+     "Neuron1": "creature0_rightClockNeuron0",
+     "Neuron2": "creature0_rightLiftNeuron0",
      "Scale": 1.0
     }
    },
    {
     "Connection": {
      "Delay": 0,
-     "Neuron1": "creature0_clockNeuron1",
-     "Neuron2": "creature0_liftNeuron1",
+     "Neuron1": "creature0_leftClockNeuron1",
+     "Neuron2": "creature0_leftLiftNeuron1",
+     "Scale": 1.0
+    }
+   },
+   {
+    "Connection": {
+     "Delay": 0,
+     "Neuron1": "creature0_rightClockNeuron1",
+     "Neuron2": "creature0_rightLiftNeuron1",
+     "Scale": 1.0
+    }
+   },
+   {
+    "Connection": {
+     "Delay": 0,
+     "Neuron1": "creature0_leftClockNeuron0",
+     "Neuron2": "creature0_leftLiftNeuron0",
      "Scale": 1.0
     }
    },
@@ -738,7 +754,7 @@
     "Connection": {
      "Delay": 0,
      "Neuron1": "creature0_segment1_touchNeuron",
-     "Neuron2": "creature0_clockNeuron0",
+     "Neuron2": "creature0_rightClockNeuron0",
      "Scale": 0.0
     }
    },
@@ -746,7 +762,7 @@
     "Connection": {
      "Delay": 0,
      "Neuron1": "creature0_segment1_touchNeuron",
-     "Neuron2": "creature0_liftNeuron0",
+     "Neuron2": "creature0_rightLiftNeuron0",
      "Scale": 0.0
     }
    },
@@ -754,7 +770,7 @@
     "Connection": {
      "Delay": 0,
      "Neuron1": "creature0_segment1_touchNeuron",
-     "Neuron2": "creature0_clockNeuron1",
+     "Neuron2": "creature0_leftClockNeuron1",
      "Scale": 0.0
     }
    },
@@ -762,7 +778,39 @@
     "Connection": {
      "Delay": 0,
      "Neuron1": "creature0_segment1_touchNeuron",
-     "Neuron2": "creature0_liftNeuron1",
+     "Neuron2": "creature0_leftLiftNeuron1",
+     "Scale": 0.0
+    }
+   },
+   {
+    "Connection": {
+     "Delay": 0,
+     "Neuron1": "creature0_segment1_touchNeuron",
+     "Neuron2": "creature0_rightClockNeuron1",
+     "Scale": 0.0
+    }
+   },
+   {
+    "Connection": {
+     "Delay": 0,
+     "Neuron1": "creature0_segment1_touchNeuron",
+     "Neuron2": "creature0_rightLiftNeuron1",
+     "Scale": 0.0
+    }
+   },
+   {
+    "Connection": {
+     "Delay": 0,
+     "Neuron1": "creature0_segment1_touchNeuron",
+     "Neuron2": "creature0_leftClockNeuron0",
+     "Scale": 0.0
+    }
+   },
+   {
+    "Connection": {
+     "Delay": 0,
+     "Neuron1": "creature0_segment1_touchNeuron",
+     "Neuron2": "creature0_leftLiftNeuron0",
      "Scale": 0.0
     }
    },
@@ -770,7 +818,7 @@
     "Connection": {
      "Delay": 0,
      "Neuron1": "creature0_segment2_touchNeuron",
-     "Neuron2": "creature0_clockNeuron0",
+     "Neuron2": "creature0_rightClockNeuron0",
      "Scale": 0.0
     }
    },
@@ -778,7 +826,7 @@
     "Connection": {
      "Delay": 0,
      "Neuron1": "creature0_segment2_touchNeuron",
-     "Neuron2": "creature0_liftNeuron0",
+     "Neuron2": "creature0_rightLiftNeuron0",
      "Scale": 0.0
     }
    },
@@ -786,7 +834,7 @@
     "Connection": {
      "Delay": 0,
      "Neuron1": "creature0_segment2_touchNeuron",
-     "Neuron2": "creature0_clockNeuron1",
+     "Neuron2": "creature0_leftClockNeuron1",
      "Scale": 0.0
     }
    },
@@ -794,7 +842,39 @@
     "Connection": {
      "Delay": 0,
      "Neuron1": "creature0_segment2_touchNeuron",
-     "Neuron2": "creature0_liftNeuron1",
+     "Neuron2": "creature0_leftLiftNeuron1",
+     "Scale": 0.0
+    }
+   },
+   {
+    "Connection": {
+     "Delay": 0,
+     "Neuron1": "creature0_segment2_touchNeuron",
+     "Neuron2": "creature0_rightClockNeuron1",
+     "Scale": 0.0
+    }
+   },
+   {
+    "Connection": {
+     "Delay": 0,
+     "Neuron1": "creature0_segment2_touchNeuron",
+     "Neuron2": "creature0_rightLiftNeuron1",
+     "Scale": 0.0
+    }
+   },
+   {
+    "Connection": {
+     "Delay": 0,
+     "Neuron1": "creature0_segment2_touchNeuron",
+     "Neuron2": "creature0_leftClockNeuron0",
+     "Scale": 0.0
+    }
+   },
+   {
+    "Connection": {
+     "Delay": 0,
+     "Neuron1": "creature0_segment2_touchNeuron",
+     "Neuron2": "creature0_leftLiftNeuron0",
      "Scale": 0.0
     }
    },
@@ -802,7 +882,7 @@
     "Connection": {
      "Delay": 0,
      "Neuron1": "creature0_segment3_touchNeuron",
-     "Neuron2": "creature0_clockNeuron0",
+     "Neuron2": "creature0_rightClockNeuron0",
      "Scale": 0.0
     }
    },
@@ -810,7 +890,7 @@
     "Connection": {
      "Delay": 0,
      "Neuron1": "creature0_segment3_touchNeuron",
-     "Neuron2": "creature0_liftNeuron0",
+     "Neuron2": "creature0_rightLiftNeuron0",
      "Scale": 0.0
     }
    },
@@ -818,7 +898,7 @@
     "Connection": {
      "Delay": 0,
      "Neuron1": "creature0_segment3_touchNeuron",
-     "Neuron2": "creature0_clockNeuron1",
+     "Neuron2": "creature0_leftClockNeuron1",
      "Scale": 0.0
     }
    },
@@ -826,7 +906,39 @@
     "Connection": {
      "Delay": 0,
      "Neuron1": "creature0_segment3_touchNeuron",
-     "Neuron2": "creature0_liftNeuron1",
+     "Neuron2": "creature0_leftLiftNeuron1",
+     "Scale": 0.0
+    }
+   },
+   {
+    "Connection": {
+     "Delay": 0,
+     "Neuron1": "creature0_segment3_touchNeuron",
+     "Neuron2": "creature0_rightClockNeuron1",
+     "Scale": 0.0
+    }
+   },
+   {
+    "Connection": {
+     "Delay": 0,
+     "Neuron1": "creature0_segment3_touchNeuron",
+     "Neuron2": "creature0_rightLiftNeuron1",
+     "Scale": 0.0
+    }
+   },
+   {
+    "Connection": {
+     "Delay": 0,
+     "Neuron1": "creature0_segment3_touchNeuron",
+     "Neuron2": "creature0_leftClockNeuron0",
+     "Scale": 0.0
+    }
+   },
+   {
+    "Connection": {
+     "Delay": 0,
+     "Neuron1": "creature0_segment3_touchNeuron",
+     "Neuron2": "creature0_leftLiftNeuron0",
      "Scale": 0.0
     }
    },
@@ -834,7 +946,7 @@
     "Connection": {
      "Delay": 0,
      "Neuron1": "creature0_segment4_touchNeuron",
-     "Neuron2": "creature0_clockNeuron0",
+     "Neuron2": "creature0_rightClockNeuron0",
      "Scale": 0.0
     }
    },
@@ -842,7 +954,7 @@
     "Connection": {
      "Delay": 0,
      "Neuron1": "creature0_segment4_touchNeuron",
-     "Neuron2": "creature0_liftNeuron0",
+     "Neuron2": "creature0_rightLiftNeuron0",
      "Scale": 0.0
     }
    },
@@ -850,7 +962,7 @@
     "Connection": {
      "Delay": 0,
      "Neuron1": "creature0_segment4_touchNeuron",
-     "Neuron2": "creature0_clockNeuron1",
+     "Neuron2": "creature0_leftClockNeuron1",
      "Scale": 0.0
     }
    },
@@ -858,7 +970,39 @@
     "Connection": {
      "Delay": 0,
      "Neuron1": "creature0_segment4_touchNeuron",
-     "Neuron2": "creature0_liftNeuron1",
+     "Neuron2": "creature0_leftLiftNeuron1",
+     "Scale": 0.0
+    }
+   },
+   {
+    "Connection": {
+     "Delay": 0,
+     "Neuron1": "creature0_segment4_touchNeuron",
+     "Neuron2": "creature0_rightClockNeuron1",
+     "Scale": 0.0
+    }
+   },
+   {
+    "Connection": {
+     "Delay": 0,
+     "Neuron1": "creature0_segment4_touchNeuron",
+     "Neuron2": "creature0_rightLiftNeuron1",
+     "Scale": 0.0
+    }
+   },
+   {
+    "Connection": {
+     "Delay": 0,
+     "Neuron1": "creature0_segment4_touchNeuron",
+     "Neuron2": "creature0_leftClockNeuron0",
+     "Scale": 0.0
+    }
+   },
+   {
+    "Connection": {
+     "Delay": 0,
+     "Neuron1": "creature0_segment4_touchNeuron",
+     "Neuron2": "creature0_leftLiftNeuron0",
      "Scale": 0.0
     }
    },
@@ -866,7 +1010,7 @@
     "Connection": {
      "Delay": 0,
      "Neuron1": "creature0_segment5_touchNeuron",
-     "Neuron2": "creature0_clockNeuron0",
+     "Neuron2": "creature0_rightClockNeuron0",
      "Scale": 0.0
     }
    },
@@ -874,7 +1018,7 @@
     "Connection": {
      "Delay": 0,
      "Neuron1": "creature0_segment5_touchNeuron",
-     "Neuron2": "creature0_liftNeuron0",
+     "Neuron2": "creature0_rightLiftNeuron0",
      "Scale": 0.0
     }
    },
@@ -882,7 +1026,7 @@
     "Connection": {
      "Delay": 0,
      "Neuron1": "creature0_segment5_touchNeuron",
-     "Neuron2": "creature0_clockNeuron1",
+     "Neuron2": "creature0_leftClockNeuron1",
      "Scale": 0.0
     }
    },
@@ -890,7 +1034,39 @@
     "Connection": {
      "Delay": 0,
      "Neuron1": "creature0_segment5_touchNeuron",
-     "Neuron2": "creature0_liftNeuron1",
+     "Neuron2": "creature0_leftLiftNeuron1",
+     "Scale": 0.0
+    }
+   },
+   {
+    "Connection": {
+     "Delay": 0,
+     "Neuron1": "creature0_segment5_touchNeuron",
+     "Neuron2": "creature0_rightClockNeuron1",
+     "Scale": 0.0
+    }
+   },
+   {
+    "Connection": {
+     "Delay": 0,
+     "Neuron1": "creature0_segment5_touchNeuron",
+     "Neuron2": "creature0_rightLiftNeuron1",
+     "Scale": 0.0
+    }
+   },
+   {
+    "Connection": {
+     "Delay": 0,
+     "Neuron1": "creature0_segment5_touchNeuron",
+     "Neuron2": "creature0_leftClockNeuron0",
+     "Scale": 0.0
+    }
+   },
+   {
+    "Connection": {
+     "Delay": 0,
+     "Neuron1": "creature0_segment5_touchNeuron",
+     "Neuron2": "creature0_leftLiftNeuron0",
      "Scale": 0.0
     }
    },
@@ -898,7 +1074,7 @@
     "Connection": {
      "Delay": 0,
      "Neuron1": "creature0_segment6_touchNeuron",
-     "Neuron2": "creature0_clockNeuron0",
+     "Neuron2": "creature0_rightClockNeuron0",
      "Scale": 0.0
     }
    },
@@ -906,7 +1082,7 @@
     "Connection": {
      "Delay": 0,
      "Neuron1": "creature0_segment6_touchNeuron",
-     "Neuron2": "creature0_liftNeuron0",
+     "Neuron2": "creature0_rightLiftNeuron0",
      "Scale": 0.0
     }
    },
@@ -914,7 +1090,7 @@
     "Connection": {
      "Delay": 0,
      "Neuron1": "creature0_segment6_touchNeuron",
-     "Neuron2": "creature0_clockNeuron1",
+     "Neuron2": "creature0_leftClockNeuron1",
      "Scale": 0.0
     }
    },
@@ -922,7 +1098,39 @@
     "Connection": {
      "Delay": 0,
      "Neuron1": "creature0_segment6_touchNeuron",
-     "Neuron2": "creature0_liftNeuron1",
+     "Neuron2": "creature0_leftLiftNeuron1",
+     "Scale": 0.0
+    }
+   },
+   {
+    "Connection": {
+     "Delay": 0,
+     "Neuron1": "creature0_segment6_touchNeuron",
+     "Neuron2": "creature0_rightClockNeuron1",
+     "Scale": 0.0
+    }
+   },
+   {
+    "Connection": {
+     "Delay": 0,
+     "Neuron1": "creature0_segment6_touchNeuron",
+     "Neuron2": "creature0_rightLiftNeuron1",
+     "Scale": 0.0
+    }
+   },
+   {
+    "Connection": {
+     "Delay": 0,
+     "Neuron1": "creature0_segment6_touchNeuron",
+     "Neuron2": "creature0_leftClockNeuron0",
+     "Scale": 0.0
+    }
+   },
+   {
+    "Connection": {
+     "Delay": 0,
+     "Neuron1": "creature0_segment6_touchNeuron",
+     "Neuron2": "creature0_leftLiftNeuron0",
      "Scale": 0.0
     }
    },
@@ -930,7 +1138,7 @@
     "Connection": {
      "Delay": 0,
      "Neuron1": "creature0_antenna1_touchNeuron",
-     "Neuron2": "creature0_clockNeuron0",
+     "Neuron2": "creature0_rightClockNeuron0",
      "Scale": 0.0
     }
    },
@@ -938,7 +1146,7 @@
     "Connection": {
      "Delay": 0,
      "Neuron1": "creature0_antenna1_touchNeuron",
-     "Neuron2": "creature0_liftNeuron0",
+     "Neuron2": "creature0_rightLiftNeuron0",
      "Scale": 0.0
     }
    },
@@ -946,7 +1154,7 @@
     "Connection": {
      "Delay": 0,
      "Neuron1": "creature0_antenna1_touchNeuron",
-     "Neuron2": "creature0_clockNeuron1",
+     "Neuron2": "creature0_leftClockNeuron1",
      "Scale": 0.0
     }
    },
@@ -954,7 +1162,39 @@
     "Connection": {
      "Delay": 0,
      "Neuron1": "creature0_antenna1_touchNeuron",
-     "Neuron2": "creature0_liftNeuron1",
+     "Neuron2": "creature0_leftLiftNeuron1",
+     "Scale": 0.0
+    }
+   },
+   {
+    "Connection": {
+     "Delay": 0,
+     "Neuron1": "creature0_antenna1_touchNeuron",
+     "Neuron2": "creature0_rightClockNeuron1",
+     "Scale": 0.0
+    }
+   },
+   {
+    "Connection": {
+     "Delay": 0,
+     "Neuron1": "creature0_antenna1_touchNeuron",
+     "Neuron2": "creature0_rightLiftNeuron1",
+     "Scale": 0.0
+    }
+   },
+   {
+    "Connection": {
+     "Delay": 0,
+     "Neuron1": "creature0_antenna1_touchNeuron",
+     "Neuron2": "creature0_leftClockNeuron0",
+     "Scale": 0.0
+    }
+   },
+   {
+    "Connection": {
+     "Delay": 0,
+     "Neuron1": "creature0_antenna1_touchNeuron",
+     "Neuron2": "creature0_leftLiftNeuron0",
      "Scale": 0.0
     }
    },
@@ -962,7 +1202,7 @@
     "Connection": {
      "Delay": 0,
      "Neuron1": "creature0_antenna2_touchNeuron",
-     "Neuron2": "creature0_clockNeuron0",
+     "Neuron2": "creature0_rightClockNeuron0",
      "Scale": 0.0
     }
    },
@@ -970,7 +1210,7 @@
     "Connection": {
      "Delay": 0,
      "Neuron1": "creature0_antenna2_touchNeuron",
-     "Neuron2": "creature0_liftNeuron0",
+     "Neuron2": "creature0_rightLiftNeuron0",
      "Scale": 0.0
     }
    },
@@ -978,7 +1218,7 @@
     "Connection": {
      "Delay": 0,
      "Neuron1": "creature0_antenna2_touchNeuron",
-     "Neuron2": "creature0_clockNeuron1",
+     "Neuron2": "creature0_leftClockNeuron1",
      "Scale": 0.0
     }
    },
@@ -986,7 +1226,39 @@
     "Connection": {
      "Delay": 0,
      "Neuron1": "creature0_antenna2_touchNeuron",
-     "Neuron2": "creature0_liftNeuron1",
+     "Neuron2": "creature0_leftLiftNeuron1",
+     "Scale": 0.0
+    }
+   },
+   {
+    "Connection": {
+     "Delay": 0,
+     "Neuron1": "creature0_antenna2_touchNeuron",
+     "Neuron2": "creature0_rightClockNeuron1",
+     "Scale": 0.0
+    }
+   },
+   {
+    "Connection": {
+     "Delay": 0,
+     "Neuron1": "creature0_antenna2_touchNeuron",
+     "Neuron2": "creature0_rightLiftNeuron1",
+     "Scale": 0.0
+    }
+   },
+   {
+    "Connection": {
+     "Delay": 0,
+     "Neuron1": "creature0_antenna2_touchNeuron",
+     "Neuron2": "creature0_leftClockNeuron0",
+     "Scale": 0.0
+    }
+   },
+   {
+    "Connection": {
+     "Delay": 0,
+     "Neuron1": "creature0_antenna2_touchNeuron",
+     "Neuron2": "creature0_leftLiftNeuron0",
      "Scale": 0.0
     }
    }
@@ -1001,7 +1273,7 @@
      "Gain": 0.05000000074505806,
      "MaxActivity": 1.0,
      "MinActivity": 0.0,
-     "Name": "creature0_clockNeuron0",
+     "Name": "creature0_rightClockNeuron0",
      "RefractoryPeriod": 0
     }
    },
@@ -1014,7 +1286,7 @@
      "Gain": 0.0,
      "MaxActivity": 1.0,
      "MinActivity": 0.0,
-     "Name": "creature0_liftNeuron0",
+     "Name": "creature0_rightLiftNeuron0",
      "RefractoryPeriod": 0
     }
    },
@@ -1027,7 +1299,7 @@
      "Gain": 0.05000000074505806,
      "MaxActivity": 1.0,
      "MinActivity": 0.0,
-     "Name": "creature0_clockNeuron1",
+     "Name": "creature0_leftClockNeuron1",
      "RefractoryPeriod": 0
     }
    },
@@ -1040,7 +1312,59 @@
      "Gain": 0.0,
      "MaxActivity": 1.0,
      "MinActivity": 0.0,
-     "Name": "creature0_liftNeuron1",
+     "Name": "creature0_leftLiftNeuron1",
+     "RefractoryPeriod": 0
+    }
+   },
+   {
+    "Neuron": {
+     "Activity": 0.5,
+     "Decay": 0.0,
+     "FireDecay": 1.0,
+     "FireThreshold": 1.0,
+     "Gain": 0.05000000074505806,
+     "MaxActivity": 1.0,
+     "MinActivity": 0.0,
+     "Name": "creature0_rightClockNeuron1",
+     "RefractoryPeriod": 0
+    }
+   },
+   {
+    "Neuron": {
+     "Activity": 0.0,
+     "Decay": 0.20000000298023224,
+     "FireDecay": 0.0,
+     "FireThreshold": 1.0,
+     "Gain": 0.0,
+     "MaxActivity": 1.0,
+     "MinActivity": 0.0,
+     "Name": "creature0_rightLiftNeuron1",
+     "RefractoryPeriod": 0
+    }
+   },
+   {
+    "Neuron": {
+     "Activity": 0.0,
+     "Decay": 0.0,
+     "FireDecay": 1.0,
+     "FireThreshold": 1.0,
+     "Gain": 0.05000000074505806,
+     "MaxActivity": 1.0,
+     "MinActivity": 0.0,
+     "Name": "creature0_leftClockNeuron0",
+     "RefractoryPeriod": 0
+    }
+   },
+   {
+    "Neuron": {
+     "Activity": 0.0,
+     "Decay": 0.20000000298023224,
+     "FireDecay": 0.0,
+     "FireThreshold": 1.0,
+     "Gain": 0.0,
+     "MaxActivity": 1.0,
+     "MinActivity": 0.0,
+     "Name": "creature0_leftLiftNeuron0",
      "RefractoryPeriod": 0
     }
    },

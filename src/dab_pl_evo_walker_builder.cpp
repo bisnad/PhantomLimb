@@ -31,6 +31,13 @@ float side(int pLeg) { return pLeg % 2 == 0 ? 1.0f : -1.0f; }
 /// Neighbouring legs belong to different groups.
 int group(int pLeg) { return (pLeg / 2 + pLeg % 2) % 2; }
 
+/// The neuron that moves this leg, together with the other legs of its group on the same side.
+std::string
+gaitNeuronName(const std::string& pPrefix, int pLeg, const std::string& pKind)
+{
+    return pPrefix + (side(pLeg) > 0.0f ? "right" : "left") + pKind + "Neuron" + std::to_string(group(pLeg));
+}
+
 std::string legName(const std::string& pPrefix, int pLeg) { return pPrefix + "segment" + std::to_string(pLeg + 1); }
 
 std::string antennaName(const std::string& pPrefix, int pAntenna) { return pPrefix + "antenna" + std::to_string(pAntenna + 1); }
@@ -136,12 +143,11 @@ WalkerBuilder::buildGait(const std::string& pPrefix, const WalkerSettings& pSett
     }
 
     std::vector<Neuron*> gaitNeurons;
-    for (int groupIndex = 0; groupIndex < 2; ++groupIndex)
+    for (int legIndex = 0; legIndex < 4; ++legIndex) // one leg for each group and side
     {
-        const std::string index = std::to_string(groupIndex);
-        const float start = 0.5f * groupIndex; // the groups take turns
-        Neuron* clock = new Neuron(pPrefix + "clockNeuron" + index, start, 0.0f, 1.0f, 1.0f / pSettings.mPeriod, 0.0f, 1.0f, 1.0f, 0);
-        Neuron* lift = new Neuron(pPrefix + "liftNeuron" + index, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f / pSettings.mLiftDuration, 1.0f, 0.0f, 0);
+        const float start = 0.5f * group(legIndex); // the groups take turns
+        Neuron* clock = new Neuron(gaitNeuronName(pPrefix, legIndex, "Clock"), start, 0.0f, 1.0f, 1.0f / pSettings.mPeriod, 0.0f, 1.0f, 1.0f, 0);
+        Neuron* lift = new Neuron(gaitNeuronName(pPrefix, legIndex, "Lift"), 0.0f, 0.0f, 1.0f, 0.0f, 1.0f / pSettings.mLiftDuration, 1.0f, 0.0f, 0);
         clock->connect(lift, 1.0f, 0);
         gaitNeurons.push_back(clock);
         gaitNeurons.push_back(lift);
@@ -150,17 +156,16 @@ WalkerBuilder::buildGait(const std::string& pPrefix, const WalkerSettings& pSett
     for (int legIndex = 0; legIndex < sLegCount; ++legIndex)
     {
         const std::string name = legName(pPrefix, legIndex);
-        const std::string index = std::to_string(group(legIndex));
         const BodySegment* leg = BodySimulation::get().bodySegment(name);
         const AngleSpring* hip = dynamic_cast<const AngleSpring*>(leg->spring(0));
         const AngleSpring* knee = dynamic_cast<const AngleSpring*>(leg->spring(1));
 
-        AngleMotor* swing = new AngleMotor(name + "_swingMotor", pPrefix + "clockNeuron" + index, name, 0);
+        AngleMotor* swing = new AngleMotor(name + "_swingMotor", gaitNeuronName(pPrefix, legIndex, "Clock"), name, 0);
         swing->setMinAngles(restAngles(hip, legDirection(legIndex, 0, pSettings.mSwingAngle, 0.0f)));
         swing->setMaxAngles(restAngles(hip, legDirection(legIndex, 0, -pSettings.mSwingAngle, 0.0f)));
         swing->setEffectScale(pSettings.mMotorSpeed);
 
-        AngleMotor* lift = new AngleMotor(name + "_liftMotor", pPrefix + "liftNeuron" + index, name, 1);
+        AngleMotor* lift = new AngleMotor(name + "_liftMotor", gaitNeuronName(pPrefix, legIndex, "Lift"), name, 1);
         lift->setMinAngles(restAngles(knee, legDirection(legIndex, 1, 0.0f, 0.0f)));
         lift->setMaxAngles(restAngles(knee, legDirection(legIndex, 1, 0.0f, pSettings.mLiftAngle)));
         lift->setEffectScale(pSettings.mMotorSpeed);

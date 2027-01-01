@@ -58,7 +58,11 @@ public:
     /// clock neuron. Its activity increases slowly, which moves the legs backward, until it fires and starts again. The
     /// signal goes to a lift neuron, which bends the knees while the legs return.
     ///
-    /// Each foot and each antenna has a touch sensor. Its neuron is connected to these four neurons, but the connections
+    /// The legs on both sides have their own neurons ("<prefix>rightClockNeuron0", "<prefix>leftLiftNeuron1" ...), which
+    /// run in step. Right is the side of the positive Z axis. If the clocks of one side are inhibited, its legs stop, and
+    /// the walker turns to this side.
+    ///
+    /// Each foot and each antenna has a touch sensor. Its neuron is connected to these eight neurons, but the connections
     /// have no effect at first (their scale is zero). Evolution can find out how to use them.
     static void buildGait(const std::string& pPrefix, const WalkerSettings& pSettings = WalkerSettings());
 };

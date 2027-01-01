@@ -115,8 +115,9 @@ a physical medium with little resistance, and the camera follows it. The next cr
 `simulations/walker.json` contains the same.
 
 It walks with a simple gait from the beginning, about 4 times the length of its trunk in 8 seconds. Like an insect, it
-stands on three legs while the other three move forward. The gait comes from only four neurons: one clock for
-each group of legs, and one neuron that lifts them. The feet have touch sensors, and so have the
+stands on three legs while the other three move forward. The gait comes from only eight neurons: one clock for
+each group of legs on each side, and one neuron that lifts them. If the clocks of one side are inhibited, the walker turns
+to this side. The feet have touch sensors, and so have the
 two antennae at its front, which feel walls but not the floor. They have no effect on the gait until evolution finds a
 use for them. Key `v` starts an evolution with variations of this gait. See
 `WalkerBuilder` in the source code.

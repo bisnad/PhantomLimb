@@ -185,7 +185,7 @@ TEST_CASE("the sensors of the walker don't change its gait, but evolution can us
         {
             Neuron* touch = NeuralSimulation::get().neuron("creature0_" + limb + "_touchNeuron");
             if (pChange == "remove") delete touch;
-            else if (pChange == "use") touch->connect(NeuralSimulation::get().neuron("creature0_clockNeuron0"), 0.05f, 0);
+            else if (pChange == "use") touch->connect(NeuralSimulation::get().neuron("creature0_rightClockNeuron0"), 0.05f, 0);
         }
         world.run(100);
         return Creature("creature0_segment0").center();
