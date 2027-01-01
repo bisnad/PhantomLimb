@@ -102,6 +102,7 @@ struct ControlWorld
         springs.setMedium(Medium::Original);
         springs.setDrag(3.0f);
         springs.setDragRatio(2.0f);
+        springs.ground() = Ground();
         body.setSpringSimStepSize(stepSize);
         body.setSpringSimStepCount(stepCount);
         CHECK(springs.massPoints().empty());
@@ -188,6 +189,19 @@ TEST_SUITE("ControlListener")
         CHECK(springs.gravity() == Vec3(1.0f, -2.0f, 0.0f));
         CHECK(springs.viscosityScale() == 2.0f);
         CHECK(springs.propulsionScale() == 0.25f);
+
+        run("/SetGroundActive 1");
+        run("/SetGroundHeight -0.5");
+        run("/SetGroundNormal [ 0. 2. 0. ]");
+        run("/SetGroundFriction 0.25");
+        CHECK(springs.ground().active());
+        CHECK(springs.ground().height() == -0.5f);
+        CHECK(springs.ground().normal() == Vec3(0, 1, 0));
+        CHECK(springs.ground().friction() == 0.25f);
+        CHECK(error("/SetGroundNormal 0. 0. 0.") != "");
+        CHECK(error("/SetGroundFriction -1.") != "");
+        run("/SetGroundActive 0");
+        CHECK(!springs.ground().active());
 
         CHECK(springs.medium() == Medium::Original);
         run("/SetMedium Physical");

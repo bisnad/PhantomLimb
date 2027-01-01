@@ -101,6 +101,7 @@ struct Empty
         springs.setMedium(Medium::Original);
         springs.setDrag(3.0f);
         springs.setDragRatio(2.0f);
+        springs.ground() = Ground();
     }
 
     std::vector<Vec3> positions() const
@@ -252,6 +253,10 @@ TEST_CASE("the settings of the simulation are restored")
     world.springs.setMedium(Medium::Physical);
     world.springs.setDrag(4.0f);
     world.springs.setDragRatio(5.0f);
+    world.springs.ground().setActive(true);
+    world.springs.ground().setHeight(-0.25f);
+    world.springs.ground().setNormal(Vec3(1, 0, 0));
+    world.springs.ground().setFriction(0.5f);
     world.springs.setSpace(SimulationSpace::Planar);
     const std::string text = world.tools.serializeSimulation();
 
@@ -266,12 +271,17 @@ TEST_CASE("the settings of the simulation are restored")
     CHECK(world.springs.medium() == Medium::Physical);
     CHECK(world.springs.drag() == 4.0f);
     CHECK(world.springs.dragRatio() == 5.0f);
+    CHECK(world.springs.ground().active());
+    CHECK(world.springs.ground().height() == -0.25f);
+    CHECK(world.springs.ground().normal() == Vec3(1, 0, 0));
+    CHECK(world.springs.ground().friction() == 0.5f);
     CHECK_THROWS_AS(world.tools.deserializeSimulation(replaced(text, "\"Physical\"", "\"Air\"")), SerializeException);
 
     // files from before the physical medium
     world.clear();
     world.springs.setMedium(Medium::Physical);
-    world.tools.deserializeSimulation(replaced(text, "\"Medium\"", "\"Unknown\""));
+    world.tools.deserializeSimulation(replaced(replaced(text, "\"Medium\"", "\"Unknown\""), "\"Ground\"", "\"Unknown2\""));
+    CHECK(!world.springs.ground().active());
     CHECK(world.springs.medium() == Medium::Original);
     CHECK(world.springs.space() == SimulationSpace::Planar);
 

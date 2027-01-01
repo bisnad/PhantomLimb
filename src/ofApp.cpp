@@ -362,7 +362,7 @@ void ofApp::openNextBody()
 void ofApp::openBody()
 {
 	removeCreatures();
-	SpringSimulation3D::get().setGravity(Vectorf<3>::Zero());
+	applyGravity();
 	BodyVisualization::get().defaultSegmentStyle().mWidthScale = 1.0f;
 	BodySegment::configureSpringType(mBodySpringType);
 
@@ -515,6 +515,53 @@ void ofApp::applyTexture()
 }
 
 //--------------------------------------------------------------
+void ofApp::toggleGround()
+{
+	Ground& ground = SpringSimulation3D::get().ground();
+	ground.setActive(!ground.active());
+
+	// below everything that is there already
+	float height = -0.3f;
+	for (const MassPoint* point : SpringSimulation3D::get().massPoints()) height = std::min(height, point->position().y());
+	if (ground.active()) ground.setHeight(height);
+	applyGravity();
+}
+
+//--------------------------------------------------------------
+void ofApp::applyGravity()
+{
+	SpringSimulation3D& simulation = SpringSimulation3D::get();
+	const float acceleration = simulation.ground().active() ? 0.001f : 0.0f;
+
+	// in the original medium, gravity is a force. The bodies of this app have a mass of 0.1 at each point.
+	simulation.setGravity(Vectorf<3>(0.0f, simulation.medium() == Medium::Physical ? -acceleration : -0.1f * acceleration, 0.0f));
+}
+
+//--------------------------------------------------------------
+void ofApp::drawGround() const
+{
+	const Ground& ground = SpringSimulation3D::get().ground();
+	if (!ground.active()) return;
+
+	const Eigen::Matrix3f rotation = Eigen::Quaternionf::FromTwoVectors(Vectorf<3>::UnitY(), ground.normal()).toRotationMatrix();
+	const auto corner = [&](float x, float z)
+	{
+		const Vectorf<3> position = ground.normal() * ground.height() + rotation * Vectorf<3>(x, 0.0f, z);
+		return glm::vec3(position.x(), position.y(), position.z());
+	};
+
+	const int lineCount = 20; // on each side of the middle
+	const float distance = 0.1f;
+	const float size = lineCount * distance;
+	ofSetColor(70);
+	for (int i = -lineCount; i <= lineCount; ++i)
+	{
+		ofDrawLine(corner(i * distance, -size), corner(i * distance, size));
+		ofDrawLine(corner(-size, i * distance), corner(size, i * distance));
+	}
+}
+
+//--------------------------------------------------------------
 void ofApp::applyRegion()
 {
 	VisualBoundary* box = BodyVisualization::get().visualBoundary("box");
@@ -537,6 +584,7 @@ void ofApp::draw()
 
 	// boundaries are drawn on top of the creatures
 	mCamera.begin();
+	drawGround();
 	mBoundaryRenderer.renderRegions(BodyVisualization::get());
 	if (mShowBoundaries) mBoundaryRenderer.renderLines(BodyVisualization::get());
 	if (mShowSkeleton) mSkeletonRenderer.render(BodySimulation::get());
@@ -552,7 +600,7 @@ void ofApp::draw()
 	ofSetColor(160);
 	ofDrawBitmapString("s: surface   l: long lines   c: cross lines   t: texture   +/-: line width   space: pause", 20, 30);
 	ofDrawBitmapString("g: glow   f: focus " + std::string(focus.mEnabled ? "on" : "off") + "   up/down: focal plane at " + ofToString(focus.mDistance, 2) + "   left/right: blur " + ofToString(focus.mMaxBlur, 0), 20, 50);
-	ofDrawBitmapString("b: boundary   r: filled region   a: attraction   o: medium (" + std::string(SpringSimulation3D::get().medium() == Medium::Physical ? "physical" : "original") + ")", 20, 70);
+	ofDrawBitmapString("b: boundary   r: filled region   a: attraction   o: medium (" + std::string(SpringSimulation3D::get().medium() == Medium::Physical ? "physical" : "original") + ")   h: ground and gravity " + (SpringSimulation3D::get().ground().active() ? "on" : "off"), 20, 70);
 	ofDrawBitmapString("w: save   e: load   n: next creature   k: skeleton   j: show/hide skeleton   or drop a file on the window", 20, 90);
 	ofDrawBitmapString(mNetworkMessage, 20, 110);
 	ofDrawBitmapString(mMessage, 20, 140);
@@ -620,7 +668,16 @@ void ofApp::keyPressed(int key)
 	{
 		SpringSimulation3D& simulation = SpringSimulation3D::get();
 		if (EvolutionManager::get().active()) mMessage = "the medium can't be changed during an evolution";
-		else simulation.setMedium(simulation.medium() == Medium::Physical ? Medium::Original : Medium::Physical);
+		else
+		{
+			simulation.setMedium(simulation.medium() == Medium::Physical ? Medium::Original : Medium::Physical);
+			if (simulation.ground().active()) applyGravity();
+		}
+	}
+	else if (key == 'h')
+	{
+		if (EvolutionManager::get().active()) mMessage = "the ground can't be changed during an evolution";
+		else toggleGround();
 	}
 	else if (key == 'x') mFastEvolution = !mFastEvolution;
 	else if (key == 'i') EvolutionManager::get().skipIndividual();

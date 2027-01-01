@@ -43,27 +43,51 @@ BodySimulation::updateSprings()
     SpringSimulation& simulation = SpringSimulation::get();
     mSolver->setTimeStep(mSpringSimStepSize);
 
+    if (simulation.ground().active())
+    {
+        // Friction depends on all forces together. Half of them in each part has the same effect as below.
+        const auto addForces = [this, &simulation]
+        {
+            addOuterForces();
+            addJointForces();
+        };
+        simulation.solve(*mSolver, addForces, 0.5f);
+        updateSkeletonAttachments();
+        updateCollisions();
+        updateWrapping();
+        simulation.solve(*mSolver, addForces, 0.5f);
+        return;
+    }
+
     // The forces are split into two groups, and time moves on for each of them, as in the original
     // software. Creatures would move differently if all forces were calculated together.
 
-    simulation.solve(*mSolver, [&simulation]
-    {
-        simulation.updateGravity();
-        simulation.updateMedium();
-        simulation.updateLength();
-    });
+    simulation.solve(*mSolver, [this] { addOuterForces(); });
 
     updateSkeletonAttachments();
     updateCollisions();
     updateWrapping();
 
-    simulation.solve(*mSolver, [this, &simulation]
-    {
-        simulation.updateDir();
-        simulation.updateAngle();
-        for (PointAttraction* attraction : pointAttractions()) attraction->update();
-        updateRepulsion();
-    });
+    simulation.solve(*mSolver, [this] { addJointForces(); });
+}
+
+void
+BodySimulation::addOuterForces()
+{
+    SpringSimulation& simulation = SpringSimulation::get();
+    simulation.updateGravity();
+    simulation.updateMedium();
+    simulation.updateLength();
+}
+
+void
+BodySimulation::addJointForces()
+{
+    SpringSimulation& simulation = SpringSimulation::get();
+    simulation.updateDir();
+    simulation.updateAngle();
+    for (PointAttraction* attraction : pointAttractions()) attraction->update();
+    updateRepulsion();
 }
 
 void

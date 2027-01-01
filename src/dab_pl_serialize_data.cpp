@@ -690,6 +690,11 @@ SerializeFormat::write(const SimulationData& pData)
     settings["Medium"] = pData.mPhysicalMedium ? sPhysical : sOriginal;
     settings["MediumDrag"] = pData.mDrag;
     settings["MediumDragRatio"] = pData.mDragRatio;
+    settings["Ground"] = {
+        { "Active", pData.mGround.active() },
+        { "Height", pData.mGround.height() },
+        { "Up", toJson(pData.mGround.normal()) },
+        { "Friction", pData.mGround.friction() } };
     if (pData.mSpace != SimulationData::Space::Unknown) settings["Planar"] = pData.mSpace == SimulationData::Space::Planar;
 
     data["BodySegmentSystem"].update(writeSegmentValues(pData.mSegmentDefaults));
@@ -751,6 +756,14 @@ SerializeFormat::readSimulation(const std::string& pText)
     simulation.mPhysicalMedium = medium == sPhysical;
     simulation.mDrag = settings.get<float>("MediumDrag", simulation.mDrag);
     simulation.mDragRatio = settings.get<float>("MediumDragRatio", simulation.mDragRatio);
+    if (settings.has("Ground"))
+    {
+        const JsonReader ground = settings.child("Ground");
+        simulation.mGround.setActive(ground.get<bool>("Active"));
+        simulation.mGround.setHeight(ground.get<float>("Height"));
+        simulation.mGround.setNormal(ground.vector<3>("Up"));
+        simulation.mGround.setFriction(ground.get<float>("Friction"));
+    }
     if (settings.has("Planar")) simulation.mSpace = settings.get<bool>("Planar") ? SimulationData::Space::Planar : SimulationData::Space::Spatial;
 
     readSegmentValues(reader.child("BodySegmentSystem"), simulation.mSegmentDefaults);

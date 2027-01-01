@@ -356,7 +356,7 @@ SpringSimulation::updatePropulsion()
 }
 
 void
-SpringSimulation::solve(const Solver& pSolver, const ForceFunction& pAddForces)
+SpringSimulation::solve(const Solver& pSolver, const ForceFunction& pAddForces, float pForceScale)
 {
     mMovingPoints.clear();
 
@@ -421,6 +421,15 @@ SpringSimulation::solve(const Solver& pSolver, const ForceFunction& pAddForces)
 
         if (moved) updateSprings();
         pAddForces();
+        if (pForceScale != 1.0f)
+        {
+            for (int pI = 0; pI < pointCount; ++pI)
+            {
+                Vectorf<3>& force = mMovingPoints[pI]->force();
+                force = externalForces.col(pI) + (force - externalForces.col(pI)) * pForceScale;
+            }
+            for (AngleSpring* spring : mAngleSprings) spring->addRollTorque((pForceScale - 1.0f) * spring->rollTorque());
+        }
         for (AngleSpring* spring : mRollingSprings) addGyroscopicForce(spring);
 
         pAccelerations = Solver::Vectors::Zero(3, pointCount + rollCount);
@@ -460,6 +469,7 @@ SpringSimulation::solve(const Solver& pSolver, const ForceFunction& pAddForces)
             mMovingPoints[pI]->position()[d] = std::isnan(position) ? startPositions(d, pI) : position;
             mMovingPoints[pI]->velocity()[d] = std::isnan(velocity) ? startVelocities(d, pI) : velocity;
         }
+        if (mGround.active()) mGround.collide(startPositions.col(pI), mMovingPoints[pI]->position(), mMovingPoints[pI]->velocity(), pSolver.timeStep());
     }
 
     for (int rI = 0; rI < rollCount; ++rI)

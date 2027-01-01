@@ -13,6 +13,7 @@
 #include "dab_pl_sim_spring.h"
 #include "dab_pl_sim_dir_spring.h"
 #include "dab_pl_sim_angle_spring.h"
+#include "dab_pl_sim_ground.h"
 #include "dab_pl_sim_solver.h"
 #include "dab_pl_sim_euler_solver.h"
 #include "dab_pl_sim_leapfrog_solver.h"
@@ -116,6 +117,9 @@ public:
     float dragRatio() const { return mDragRatio; }
     void setDragRatio(float pDragRatio) { mDragRatio = pDragRatio; }
 
+    const Ground& ground() const { return mGround; }
+    Ground& ground() { return mGround; }
+
     // these functions add forces to the mass points
     void updateLength();
     void updateDir();
@@ -134,7 +138,10 @@ public:
     ///
     /// Forces that were added to mass points before the call act during the whole step.
     /// All forces are cleared at the end.
-    void solve(const Solver& pSolver, const ForceFunction& pAddForces);
+    ///
+    /// If the ground is active, pAddForces must add all forces, because friction depends on all of them together.
+    /// The forces from pAddForces are multiplied by pForceScale.
+    void solve(const Solver& pSolver, const ForceFunction& pAddForces, float pForceScale = 1.0f);
 
     /// Call this after changing positions from outside, so that the springs are up to date.
     void update();
@@ -166,6 +173,7 @@ protected:
     Medium mMedium = Medium::Original;
     float mDrag = 3.0f; ///< for springs of the usual length, similar to the original damping
     float mDragRatio = 2.0f;
+    Ground mGround;
 };
 
 using SpringSimulation3D = SpringSimulation;

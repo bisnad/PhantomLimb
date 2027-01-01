@@ -28,6 +28,9 @@ Errors are shown in the window of the app, and in its console.
 | /SetMediumDrag | f resistance along the body (only for the physical medium, default: 3) |
 | /SetMediumDragRatio | f how much larger the resistance across the body is (only for the physical medium, default: 2) |
 | /SetGravity | f3 |
+| /SetGroundActive | i (1: on, 0: off), see [evolution.md](evolution.md#ground) |
+| /SetGroundHeight, /SetGroundFriction | f |
+| /SetGroundNormal | f3 direction that points upwards, to make a slope |
 | /ClearSimulation | |
 | /RemoveCreature | s (regular expression without `_reg_`) |
 

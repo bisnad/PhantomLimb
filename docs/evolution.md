@@ -13,6 +13,7 @@ simulation, and the best ones become the parents of the next generation.
 | m | what the creature should achieve (only before the start) |
 | v | start and stop. When you stop, the creature keeps the best network. |
 | o | original or physical medium (see below) |
+| h | ground and gravity (see below) |
 | x | as fast as possible, or in real time |
 | i | skip this individual: it gets the worst fitness |
 | p | save this individual ("Handpicked") |
@@ -72,6 +73,21 @@ can turn a creature without touching the medium.
 With `/SetMediumDragRatio`, swimming gets easier (more than 2, as if the body had fins) or nearly impossible (1).
 
 Example: `simulations/physical_worm.json` (drop it on the window), which evolved for 30 generations.
+
+## Ground
+
+Key `h` or `/SetGroundActive 1` adds a flat, endless ground with friction. It works in both media, and needs gravity:
+key `h` also switches it on, and with OSC, use `/SetGravity 0. -0.001 0.`. Simulation files contain the ground,
+creature files don't.
+
+- A foot stands still as long as it is not pulled sideways too strongly, and slides otherwise. With the default friction
+  of 0.8, a body starts to slide on a slope of 39 degrees.
+- The mass points touch the ground, not the surface of the body.
+- For a creature that walks on land, use the physical medium with little resistance: `/SetMedium Physical` and
+  `/SetMediumDrag 0.05`. With more, it walks on the bottom of a thick fluid.
+- The joints must be strong enough to carry the body. A stiffness (`/SetBodySegmentSpringDirStiffness`) of 1 is enough
+  for a small creature with six legs and a gravity of 0.001.
+- Use angled springs. Directed springs can turn a creature without touching the ground.
 
 ## Two kinds of evolution
 

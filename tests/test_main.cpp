@@ -31,6 +31,7 @@ struct SettingsReset : public doctest::IReporter
         springs.setMedium(Medium::Original);
         springs.setDrag(3.0f);
         springs.setDragRatio(2.0f);
+        springs.ground() = Ground();
 
         BodySimulation& body = BodySimulation::get();
         body.setSolver(LeapFrogSolver::get());

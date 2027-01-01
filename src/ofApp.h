@@ -38,6 +38,9 @@ class ofApp : public ofBaseApp
 		void startNetwork(); ///< receives commands and skeletons, and sends the state of creatures
 		dab::pl::RenderSettings gatherSettings() const;
 		void applySettings(const dab::pl::RenderSettings& settings);
+		void toggleGround(); ///< together with gravity
+		void applyGravity(); ///< the same acceleration in both media
+		void drawGround() const;
 		void applyTexture(); ///< to all creatures, and those that are added later
 		void applyRegion();
 		void updateGlow(); ///< applies the values that can be changed with the keyboard

@@ -419,6 +419,7 @@ SerializeTools::serializeSimulation() const
     data.mPhysicalMedium = springSimulation.medium() == Medium::Physical;
     data.mDrag = springSimulation.drag();
     data.mDragRatio = springSimulation.dragRatio();
+    data.mGround = springSimulation.ground();
 
     data.mSegmentDefaults.mSpringType = BodySegment::sSpringType;
     data.mSegmentDefaults.mSpringLength = BodySegment::sSpringLength;
@@ -796,6 +797,7 @@ SerializeTools::deserializeSimulation(const std::string& pText)
     springSimulation.setMedium(data.mPhysicalMedium ? Medium::Physical : Medium::Original);
     springSimulation.setDrag(data.mDrag);
     springSimulation.setDragRatio(data.mDragRatio);
+    springSimulation.ground() = data.mGround;
 
     BodySegment::configureSpringType(data.mSegmentDefaults.mSpringType);
     BodySegment::configureSpringLength(data.mSegmentDefaults.mSpringLength);

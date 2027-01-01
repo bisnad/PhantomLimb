@@ -310,6 +310,19 @@ ControlListener::addSimulationCommands()
         SpringSimulation::get().setDragRatio(a.number(0));
     });
 
+    add("/SetGroundActive", "i", [](const OscArguments& a) { SpringSimulation::get().ground().setActive(a.flag(0)); });
+    add("/SetGroundHeight", "f", [](const OscArguments& a) { SpringSimulation::get().ground().setHeight(a.number(0)); });
+    add("/SetGroundNormal", "f3", [](const OscArguments& a)
+    {
+        if (a.vector<3>(0).isZero(0.0f)) throw OscException("the normal can't be zero");
+        SpringSimulation::get().ground().setNormal(a.vector<3>(0));
+    });
+    add("/SetGroundFriction", "f", [](const OscArguments& a)
+    {
+        if (!(a.number(0) >= 0.0f)) throw OscException("the friction can't be negative");
+        SpringSimulation::get().ground().setFriction(a.number(0));
+    });
+
     add("/ClearSimulation", "", [](const OscArguments&)
     {
         BodySimulation& simulation = BodySimulation::get();

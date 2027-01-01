@@ -172,6 +172,8 @@ protected:
 
     void updateSkeletonAttachments(); ///< moves mass points
     void updateCollisions(); ///< moves mass points
+    void addOuterForces(); ///< and those along the springs
+    void addJointForces(); ///< and those of attractions and boundaries
     void updateWrapping(); ///< moves creatures
     void updateRepulsion(); ///< adds forces
 

@@ -5,6 +5,7 @@
 #pragma once
 
 #include "dab_pl_sim_boundary.h"
+#include "dab_pl_sim_ground.h"
 #include "dab_pl_sim_skeleton.h"
 #include "dab_pl_sim_spring.h"
 
@@ -170,6 +171,7 @@ struct SimulationData
     bool mPhysicalMedium = false; ///< missing in files of the original software, like the next two values
     float mDrag = 3.0f;
     float mDragRatio = 2.0f;
+    Ground mGround; ///< missing in files of the original software
     SegmentData mSegmentDefaults; ///< only the values for new springs
     std::vector<Boundary> mBoundaries;
     std::vector<AttractionData> mAttractions;

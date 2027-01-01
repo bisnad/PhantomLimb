@@ -184,6 +184,7 @@
     <ClCompile Include="src\dab_pl_sim_mass_point.cpp" />
     <ClCompile Include="src\dab_pl_sim_spring.cpp" />
     <ClCompile Include="src\dab_pl_sim_dir_spring.cpp" />
+    <ClCompile Include="src\dab_pl_sim_ground.cpp" />
     <ClCompile Include="src\dab_pl_sim_angle_spring.cpp" />
     <ClCompile Include="src\dab_pl_sim_euler_solver.cpp" />
     <ClCompile Include="src\dab_pl_sim_leapfrog_solver.cpp" />
@@ -207,7 +208,9 @@
     <ClCompile Include="src\dab_pl_evo_skeleton_fitness.cpp" />
     <ClCompile Include="src\dab_pl_skeleton_recorder.cpp" />
     <ClCompile Include="src\dab_pl_com_manager.cpp" />
-    <ClCompile Include="src\dab_pl_control_listener.cpp" />
+    <ClCompile Include="src\dab_pl_control_listener.cpp">
+      <AdditionalOptions>/bigobj %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
     <ClCompile Include="src\dab_pl_simulation_sender.cpp" />
     <ClCompile Include="src\dab_pl_osc_sender.cpp" />
     <ClCompile Include="src\dab_pl_osc_receiver.cpp" />
@@ -285,6 +288,7 @@
     <ClInclude Include="src\dab_pl_sim_mass_point.h" />
     <ClInclude Include="src\dab_pl_sim_spring.h" />
     <ClInclude Include="src\dab_pl_sim_dir_spring.h" />
+    <ClInclude Include="src\dab_pl_sim_ground.h" />
     <ClInclude Include="src\dab_pl_sim_angle_spring.h" />
     <ClInclude Include="src\dab_pl_sim_solver.h" />
     <ClInclude Include="src\dab_pl_sim_euler_solver.h" />

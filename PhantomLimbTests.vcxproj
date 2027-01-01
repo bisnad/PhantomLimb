@@ -45,6 +45,7 @@
       <WarningLevel>Level3</WarningLevel>
       <LanguageStandard>stdcpp14</LanguageStandard>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <AdditionalOptions>/bigobj %(AdditionalOptions)</AdditionalOptions>
       <!-- the Debug tests run much faster with this, and keep all their checks -->
       <InlineFunctionExpansion>OnlyExplicitInline</InlineFunctionExpansion>
       <SupportJustMyCode>false</SupportJustMyCode>
@@ -64,6 +65,7 @@
     <ClCompile Include="tests\test_spring.cpp" />
     <ClCompile Include="tests\test_spring_simulation.cpp" />
     <ClCompile Include="tests\test_angle_spring.cpp" />
+    <ClCompile Include="tests\test_ground.cpp" />
     <ClCompile Include="tests\test_medium.cpp" />
     <ClCompile Include="tests\test_spring_twist.cpp" />
     <ClCompile Include="tests\test_angle_motors.cpp" />
@@ -106,8 +108,10 @@
     <ClCompile Include="src\dab_pl_sim_spring.cpp" />
     <ClInclude Include="src\dab_pl_sim_spring.h" />
     <ClCompile Include="src\dab_pl_sim_dir_spring.cpp" />
+    <ClCompile Include="src\dab_pl_sim_ground.cpp" />
     <ClCompile Include="src\dab_pl_sim_angle_spring.cpp" />
     <ClInclude Include="src\dab_pl_sim_dir_spring.h" />
+    <ClInclude Include="src\dab_pl_sim_ground.h" />
     <ClInclude Include="src\dab_pl_sim_angle_spring.h" />
     <ClCompile Include="src\dab_pl_sim_euler_solver.cpp" />
     <ClCompile Include="src\dab_pl_sim_leapfrog_solver.cpp" />
