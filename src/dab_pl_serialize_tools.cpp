@@ -12,6 +12,7 @@
 #include "dab_pl_sim_dir_sensor.h"
 #include "dab_pl_sim_length_motor.h"
 #include "dab_pl_sim_length_sensor.h"
+#include "dab_pl_sim_touch_sensor.h"
 #include "dab_pl_sim_neural_simulation.h"
 #include "dab_pl_vis_body_visualization.h"
 
@@ -265,6 +266,12 @@ SerializeTools::gather(const std::vector<const BodySegment*>& pSegments, bool pA
         if (const DirSensor* dirSensor = dynamic_cast<const DirSensor*>(sensor)) setDirection(*dirSensor, data);
         else if (const AngleSensor* angleSensor = dynamic_cast<const AngleSensor*>(sensor)) setAngles(*angleSensor, data);
         else if (const LengthSensor* lengthSensor = dynamic_cast<const LengthSensor*>(sensor)) setLength(*lengthSensor, data);
+        else if (const TouchSensor* touchSensor = dynamic_cast<const TouchSensor*>(sensor))
+        {
+            data.mType = ActuatorData::Type::Touch;
+            data.mMinTouch = touchSensor->minTouch();
+            data.mMaxTouch = touchSensor->maxTouch();
+        }
         else throw SerializeException("sensor " + sensor->name() + " can't be saved because its type is unknown");
 
         creatures.mSensors.push_back(data);
@@ -715,6 +722,13 @@ SerializeTools::create(const CreatureData& pCreatures, bool pReplaceSkeletonNeur
             angleSensor->setMinAngles(data.mMinAngles);
             angleSensor->setMaxAngles(data.mMaxAngles);
             sensor = angleSensor;
+        }
+        else if (data.mType == ActuatorData::Type::Touch)
+        {
+            TouchSensor* touchSensor = new TouchSensor(data.mName, data.mNeuron, data.mSegment, data.mSpring);
+            touchSensor->setMinTouch(data.mMinTouch);
+            touchSensor->setMaxTouch(data.mMaxTouch);
+            sensor = touchSensor;
         }
         else
         {

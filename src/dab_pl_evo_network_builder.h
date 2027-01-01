@@ -18,6 +18,7 @@ struct NetworkBuilderSettings
 {
     int mHiddenNeurons = -1; ///< negative: one per spring
     bool mLengthMotors = true;
+    bool mTouchSensors = false; ///< at the end of each segment, for creatures on a ground
 
     /// How far motors can change their springs at the beginning: components of the direction, angles in radians
     /// (for angled springs), and length relative to the rest length. Evolution can change all of them.

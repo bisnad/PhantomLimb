@@ -47,12 +47,30 @@ public:
     void setForce(const Vectorf<3>& pForce) { mForce = pForce; }
     void addForce(const Vectorf<3>& pForce) { mForce += pForce; }
 
+    /// Part of the last frame during which the point touched the ground or a boundary, 0 to 1. See TouchSensor.
+    float touch() const { return mTouch; } ///< exactly 1 if it was the whole frame
+    void setTouching() { mTouching = true; } ///< in the current step
+    void clearTouch()
+    {
+        mTouch = 0.0f;
+        mTouchSteps = 0;
+        mTouching = false;
+    }
+    void finishTouchStep(int pStepCount) ///< number of steps in each frame
+    {
+        if (mTouching) mTouch = static_cast<float>(++mTouchSteps) / pStepCount;
+        mTouching = false;
+    }
+
 protected:
     float mMass;
     Vectorf<3> mPosition;
     Vectorf<3> mVelocity;
     Vectorf<3> mForce;
     std::vector<Spring*> mSprings;
+    float mTouch = 0.0f;
+    int mTouchSteps = 0;
+    bool mTouching = false;
 
 private:
     bool mPropelled = false; ///< only used within SpringSimulation::updatePropulsion()

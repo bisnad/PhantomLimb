@@ -10,9 +10,11 @@
 #include "dab_pl_sim_body_simulation.h"
 #include "dab_pl_sim_neural_connection.h"
 #include "dab_pl_sim_neuron.h"
+#include "dab_pl_sim_touch_sensor.h"
 
 #include <algorithm>
 #include <cmath>
+#include <vector>
 
 using namespace dab;
 using namespace dab::pl;
@@ -86,6 +88,7 @@ WalkerBuilder::buildGait(const std::string& pPrefix, const WalkerSettings& pSett
         }
     }
 
+    std::vector<Neuron*> gaitNeurons;
     for (int groupIndex = 0; groupIndex < 2; ++groupIndex)
     {
         const std::string index = std::to_string(groupIndex);
@@ -93,6 +96,8 @@ WalkerBuilder::buildGait(const std::string& pPrefix, const WalkerSettings& pSett
         Neuron* clock = new Neuron(pPrefix + "clockNeuron" + index, start, 0.0f, 1.0f, 1.0f / pSettings.mPeriod, 0.0f, 1.0f, 1.0f, 0);
         Neuron* lift = new Neuron(pPrefix + "liftNeuron" + index, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f / pSettings.mLiftDuration, 1.0f, 0.0f, 0);
         clock->connect(lift, 1.0f, 0);
+        gaitNeurons.push_back(clock);
+        gaitNeurons.push_back(lift);
     }
 
     for (int legIndex = 0; legIndex < sLegCount; ++legIndex)
@@ -112,5 +117,10 @@ WalkerBuilder::buildGait(const std::string& pPrefix, const WalkerSettings& pSett
         lift->setMinAngles(restAngles(knee, legDirection(legIndex, 1, 0.0f, 0.0f)));
         lift->setMaxAngles(restAngles(knee, legDirection(legIndex, 1, 0.0f, pSettings.mLiftAngle)));
         lift->setEffectScale(pSettings.mMotorSpeed);
+
+        // sends signals as long as the foot stands on the ground
+        Neuron* touch = new Neuron(name + "_touchNeuron", 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0);
+        new TouchSensor(name + "_touchSensor", touch->name(), name, 1);
+        for (Neuron* neuron : gaitNeurons) touch->connect(neuron, 0.0f, 0);
     }
 }

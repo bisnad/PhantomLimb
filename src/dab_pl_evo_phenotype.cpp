@@ -12,6 +12,7 @@
 #include "dab_pl_sim_dir_sensor.h"
 #include "dab_pl_sim_length_motor.h"
 #include "dab_pl_sim_length_sensor.h"
+#include "dab_pl_sim_touch_sensor.h"
 #include "dab_pl_sim_neural_connection.h"
 #include "dab_pl_sim_neural_simulation.h"
 #include "dab_pl_sim_neuron.h"
@@ -137,7 +138,15 @@ Phenotype::changeNetwork(const Genotype& pGenotype) const
         connections[gI]->clearQueue();
     }
 
-    for (size_t gI = 0; gI < sensors.size(); ++gI) setLimits<DirSensor, AngleSensor, LengthSensor>(sensors[gI], sensorGenes, gI, sensorLengths[gI], Vectorf<3>::Zero());
+    for (size_t gI = 0; gI < sensors.size(); ++gI)
+    {
+        if (TouchSensor* touchSensor = dynamic_cast<TouchSensor*>(sensors[gI]))
+        {
+            touchSensor->setMinTouch(sensorGenes.value(gI, "minTouch"));
+            touchSensor->setMaxTouch(sensorGenes.value(gI, "maxTouch"));
+        }
+        else setLimits<DirSensor, AngleSensor, LengthSensor>(sensors[gI], sensorGenes, gI, sensorLengths[gI], Vectorf<3>::Zero());
+    }
     for (size_t gI = 0; gI < motors.size(); ++gI) setLimits<DirMotor, AngleMotor, LengthMotor>(motors[gI], motorGenes, gI, motorLengths[gI], motorAngles[gI]);
 }
 

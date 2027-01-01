@@ -30,7 +30,14 @@ BodySimulation::~BodySimulation()
 void
 BodySimulation::update()
 {
-    for (int sI = 0; sI < mSpringSimStepCount; ++sI) updateSprings();
+    const std::vector<MassPoint*>& massPoints = SpringSimulation::get().massPoints();
+    for (MassPoint* point : massPoints) point->clearTouch();
+
+    for (int sI = 0; sI < mSpringSimStepCount; ++sI)
+    {
+        updateSprings();
+        for (MassPoint* point : massPoints) point->finishTouchStep(mSpringSimStepCount);
+    }
 
     NeuralSimulation::get().update();
     updateSensors();
@@ -117,6 +124,7 @@ BodySimulation::updateCollisions()
             MassPoint* point = segment.massPoint(pI);
             const Vectorf<3> position = boundary.collisionPoint(point->position());
             if (position == point->position()) continue;
+            point->setTouching();
 
             // as in the original software, touching the front or back is not reported
             if (mContactListener != nullptr && position.head<2>() != point->position().head<2>()) mContactListener->onCollision(segment, pI, boundary, position);

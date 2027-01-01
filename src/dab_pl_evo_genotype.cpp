@@ -12,6 +12,7 @@
 #include "dab_pl_sim_dir_spring.h"
 #include "dab_pl_sim_length_motor.h"
 #include "dab_pl_sim_length_sensor.h"
+#include "dab_pl_sim_touch_sensor.h"
 #include "dab_pl_sim_neural_connection.h"
 #include "dab_pl_sim_neuron.h"
 
@@ -85,6 +86,8 @@ lengthRanges(float pMin, float pMax)
 const std::vector<GeneRange> sLengthMotorRanges = lengthRanges(0.5f, 1.5f);
 const std::vector<GeneRange> sLengthSensorRanges = lengthRanges(-0.5f, 0.5f); // a difference in length
 
+const std::vector<GeneRange> sTouchSensorRanges = { { "minTouch", 0.0f, 1.0f, sProbability, 0.1f }, { "maxTouch", 0.0f, 1.0f, sProbability, 0.1f } };
+
 /// Also for angles.
 std::vector<float>
 directionValues(const Vectorf<3>& pMin, const Vectorf<3>& pMax)
@@ -139,6 +142,10 @@ Genotype::existingNetwork(const Creature& pCreature)
         {
             const float length = pCreature.restLength(sensor->spring());
             genotype.sensors().add({ sensor->name(), sLengthSensorRanges }, { lengthSensor->minLength() / length, lengthSensor->maxLength() / length });
+        }
+        else if (const TouchSensor* touchSensor = dynamic_cast<const TouchSensor*>(sensor))
+        {
+            genotype.sensors().add({ sensor->name(), sTouchSensorRanges }, { touchSensor->minTouch(), touchSensor->maxTouch() });
         }
     }
 

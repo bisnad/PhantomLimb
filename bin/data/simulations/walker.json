@@ -621,12 +621,204 @@
      "Neuron2": "creature0_liftNeuron1",
      "Scale": 1.0
     }
+   },
+   {
+    "Connection": {
+     "Delay": 0,
+     "Neuron1": "creature0_segment1_touchNeuron",
+     "Neuron2": "creature0_clockNeuron0",
+     "Scale": 0.0
+    }
+   },
+   {
+    "Connection": {
+     "Delay": 0,
+     "Neuron1": "creature0_segment1_touchNeuron",
+     "Neuron2": "creature0_liftNeuron0",
+     "Scale": 0.0
+    }
+   },
+   {
+    "Connection": {
+     "Delay": 0,
+     "Neuron1": "creature0_segment1_touchNeuron",
+     "Neuron2": "creature0_clockNeuron1",
+     "Scale": 0.0
+    }
+   },
+   {
+    "Connection": {
+     "Delay": 0,
+     "Neuron1": "creature0_segment1_touchNeuron",
+     "Neuron2": "creature0_liftNeuron1",
+     "Scale": 0.0
+    }
+   },
+   {
+    "Connection": {
+     "Delay": 0,
+     "Neuron1": "creature0_segment2_touchNeuron",
+     "Neuron2": "creature0_clockNeuron0",
+     "Scale": 0.0
+    }
+   },
+   {
+    "Connection": {
+     "Delay": 0,
+     "Neuron1": "creature0_segment2_touchNeuron",
+     "Neuron2": "creature0_liftNeuron0",
+     "Scale": 0.0
+    }
+   },
+   {
+    "Connection": {
+     "Delay": 0,
+     "Neuron1": "creature0_segment2_touchNeuron",
+     "Neuron2": "creature0_clockNeuron1",
+     "Scale": 0.0
+    }
+   },
+   {
+    "Connection": {
+     "Delay": 0,
+     "Neuron1": "creature0_segment2_touchNeuron",
+     "Neuron2": "creature0_liftNeuron1",
+     "Scale": 0.0
+    }
+   },
+   {
+    "Connection": {
+     "Delay": 0,
+     "Neuron1": "creature0_segment3_touchNeuron",
+     "Neuron2": "creature0_clockNeuron0",
+     "Scale": 0.0
+    }
+   },
+   {
+    "Connection": {
+     "Delay": 0,
+     "Neuron1": "creature0_segment3_touchNeuron",
+     "Neuron2": "creature0_liftNeuron0",
+     "Scale": 0.0
+    }
+   },
+   {
+    "Connection": {
+     "Delay": 0,
+     "Neuron1": "creature0_segment3_touchNeuron",
+     "Neuron2": "creature0_clockNeuron1",
+     "Scale": 0.0
+    }
+   },
+   {
+    "Connection": {
+     "Delay": 0,
+     "Neuron1": "creature0_segment3_touchNeuron",
+     "Neuron2": "creature0_liftNeuron1",
+     "Scale": 0.0
+    }
+   },
+   {
+    "Connection": {
+     "Delay": 0,
+     "Neuron1": "creature0_segment4_touchNeuron",
+     "Neuron2": "creature0_clockNeuron0",
+     "Scale": 0.0
+    }
+   },
+   {
+    "Connection": {
+     "Delay": 0,
+     "Neuron1": "creature0_segment4_touchNeuron",
+     "Neuron2": "creature0_liftNeuron0",
+     "Scale": 0.0
+    }
+   },
+   {
+    "Connection": {
+     "Delay": 0,
+     "Neuron1": "creature0_segment4_touchNeuron",
+     "Neuron2": "creature0_clockNeuron1",
+     "Scale": 0.0
+    }
+   },
+   {
+    "Connection": {
+     "Delay": 0,
+     "Neuron1": "creature0_segment4_touchNeuron",
+     "Neuron2": "creature0_liftNeuron1",
+     "Scale": 0.0
+    }
+   },
+   {
+    "Connection": {
+     "Delay": 0,
+     "Neuron1": "creature0_segment5_touchNeuron",
+     "Neuron2": "creature0_clockNeuron0",
+     "Scale": 0.0
+    }
+   },
+   {
+    "Connection": {
+     "Delay": 0,
+     "Neuron1": "creature0_segment5_touchNeuron",
+     "Neuron2": "creature0_liftNeuron0",
+     "Scale": 0.0
+    }
+   },
+   {
+    "Connection": {
+     "Delay": 0,
+     "Neuron1": "creature0_segment5_touchNeuron",
+     "Neuron2": "creature0_clockNeuron1",
+     "Scale": 0.0
+    }
+   },
+   {
+    "Connection": {
+     "Delay": 0,
+     "Neuron1": "creature0_segment5_touchNeuron",
+     "Neuron2": "creature0_liftNeuron1",
+     "Scale": 0.0
+    }
+   },
+   {
+    "Connection": {
+     "Delay": 0,
+     "Neuron1": "creature0_segment6_touchNeuron",
+     "Neuron2": "creature0_clockNeuron0",
+     "Scale": 0.0
+    }
+   },
+   {
+    "Connection": {
+     "Delay": 0,
+     "Neuron1": "creature0_segment6_touchNeuron",
+     "Neuron2": "creature0_liftNeuron0",
+     "Scale": 0.0
+    }
+   },
+   {
+    "Connection": {
+     "Delay": 0,
+     "Neuron1": "creature0_segment6_touchNeuron",
+     "Neuron2": "creature0_clockNeuron1",
+     "Scale": 0.0
+    }
+   },
+   {
+    "Connection": {
+     "Delay": 0,
+     "Neuron1": "creature0_segment6_touchNeuron",
+     "Neuron2": "creature0_liftNeuron1",
+     "Scale": 0.0
+    }
    }
   ],
   "Neurons": [
    {
     "Neuron": {
-     "Activity": 0.9500001668930054,
+     "Activity": 0.0,
      "Decay": 0.0,
      "FireDecay": 1.0,
      "FireThreshold": 1.0,
@@ -652,7 +844,7 @@
    },
    {
     "Neuron": {
-     "Activity": 0.4500000476837158,
+     "Activity": 0.5,
      "Decay": 0.0,
      "FireDecay": 1.0,
      "FireThreshold": 1.0,
@@ -675,11 +867,162 @@
      "Name": "creature0_liftNeuron1",
      "RefractoryPeriod": 0
     }
+   },
+   {
+    "Neuron": {
+     "Activity": 0.0,
+     "Decay": 0.0,
+     "FireDecay": 0.0,
+     "FireThreshold": 1.0,
+     "Gain": 0.0,
+     "MaxActivity": 1.0,
+     "MinActivity": 0.0,
+     "Name": "creature0_segment1_touchNeuron",
+     "RefractoryPeriod": 0
+    }
+   },
+   {
+    "Neuron": {
+     "Activity": 0.0,
+     "Decay": 0.0,
+     "FireDecay": 0.0,
+     "FireThreshold": 1.0,
+     "Gain": 0.0,
+     "MaxActivity": 1.0,
+     "MinActivity": 0.0,
+     "Name": "creature0_segment2_touchNeuron",
+     "RefractoryPeriod": 0
+    }
+   },
+   {
+    "Neuron": {
+     "Activity": 0.0,
+     "Decay": 0.0,
+     "FireDecay": 0.0,
+     "FireThreshold": 1.0,
+     "Gain": 0.0,
+     "MaxActivity": 1.0,
+     "MinActivity": 0.0,
+     "Name": "creature0_segment3_touchNeuron",
+     "RefractoryPeriod": 0
+    }
+   },
+   {
+    "Neuron": {
+     "Activity": 0.0,
+     "Decay": 0.0,
+     "FireDecay": 0.0,
+     "FireThreshold": 1.0,
+     "Gain": 0.0,
+     "MaxActivity": 1.0,
+     "MinActivity": 0.0,
+     "Name": "creature0_segment4_touchNeuron",
+     "RefractoryPeriod": 0
+    }
+   },
+   {
+    "Neuron": {
+     "Activity": 0.0,
+     "Decay": 0.0,
+     "FireDecay": 0.0,
+     "FireThreshold": 1.0,
+     "Gain": 0.0,
+     "MaxActivity": 1.0,
+     "MinActivity": 0.0,
+     "Name": "creature0_segment5_touchNeuron",
+     "RefractoryPeriod": 0
+    }
+   },
+   {
+    "Neuron": {
+     "Activity": 0.0,
+     "Decay": 0.0,
+     "FireDecay": 0.0,
+     "FireThreshold": 1.0,
+     "Gain": 0.0,
+     "MaxActivity": 1.0,
+     "MinActivity": 0.0,
+     "Name": "creature0_segment6_touchNeuron",
+     "RefractoryPeriod": 0
+    }
    }
   ]
  },
  "PointAttractions": [],
- "SensorNeurons": [],
+ "SensorNeurons": [
+  {
+   "SensorNeuron": {
+    "BodySegment": "creature0_segment1",
+    "EffectScale": 1.0,
+    "MaxTouch": 1.0,
+    "MinTouch": 0.0,
+    "Name": "creature0_segment1_touchSensor",
+    "Neuron": "creature0_segment1_touchNeuron",
+    "Spring": 1,
+    "Type": "TouchSensor"
+   }
+  },
+  {
+   "SensorNeuron": {
+    "BodySegment": "creature0_segment2",
+    "EffectScale": 1.0,
+    "MaxTouch": 1.0,
+    "MinTouch": 0.0,
+    "Name": "creature0_segment2_touchSensor",
+    "Neuron": "creature0_segment2_touchNeuron",
+    "Spring": 1,
+    "Type": "TouchSensor"
+   }
+  },
+  {
+   "SensorNeuron": {
+    "BodySegment": "creature0_segment3",
+    "EffectScale": 1.0,
+    "MaxTouch": 1.0,
+    "MinTouch": 0.0,
+    "Name": "creature0_segment3_touchSensor",
+    "Neuron": "creature0_segment3_touchNeuron",
+    "Spring": 1,
+    "Type": "TouchSensor"
+   }
+  },
+  {
+   "SensorNeuron": {
+    "BodySegment": "creature0_segment4",
+    "EffectScale": 1.0,
+    "MaxTouch": 1.0,
+    "MinTouch": 0.0,
+    "Name": "creature0_segment4_touchSensor",
+    "Neuron": "creature0_segment4_touchNeuron",
+    "Spring": 1,
+    "Type": "TouchSensor"
+   }
+  },
+  {
+   "SensorNeuron": {
+    "BodySegment": "creature0_segment5",
+    "EffectScale": 1.0,
+    "MaxTouch": 1.0,
+    "MinTouch": 0.0,
+    "Name": "creature0_segment5_touchSensor",
+    "Neuron": "creature0_segment5_touchNeuron",
+    "Spring": 1,
+    "Type": "TouchSensor"
+   }
+  },
+  {
+   "SensorNeuron": {
+    "BodySegment": "creature0_segment6",
+    "EffectScale": 1.0,
+    "MaxTouch": 1.0,
+    "MinTouch": 0.0,
+    "Name": "creature0_segment6_touchSensor",
+    "Neuron": "creature0_segment6_touchNeuron",
+    "Spring": 1,
+    "Type": "TouchSensor"
+   }
+  }
+ ],
  "SimulationSettings": {
   "SpringStepCount": 50,
   "SpringStepSize": 0.05000000074505806
@@ -693,14 +1036,14 @@
      "Index": 0,
      "Mass": 0.10000000149011612,
      "Position": [
-      -0.029406320303678513,
-      0.03562207892537117,
-      0.002860157983377576
+      -0.05999999865889549,
+      0.03777235001325607,
+      0.0
      ],
      "Velocity": [
-      -0.00015522167086601257,
-      0.0002056784724118188,
-      0.00015008969057817012
+      0.0,
+      0.0,
+      0.0
      ]
     }
    },
@@ -709,14 +1052,14 @@
      "Index": 1,
      "Mass": 0.10000000149011612,
      "Position": [
-      0.0004748737846966833,
-      0.03600164130330086,
-      0.0021944076288491488
+      -0.029999999329447746,
+      0.03777235001325607,
+      0.0
      ],
      "Velocity": [
-      -6.4526220739935525e-06,
-      -3.8919810322113335e-05,
-      -2.5970037313527428e-05
+      0.0,
+      0.0,
+      0.0
      ]
     }
    },
@@ -725,14 +1068,14 @@
      "Index": 2,
      "Mass": 0.10000000149011612,
      "Position": [
-      0.030539080500602722,
-      0.03639521822333336,
-      0.00160704692825675
+      0.0,
+      0.03777235001325607,
+      0.0
      ],
      "Velocity": [
-      -0.0003679572546388954,
-      -6.23839077888988e-05,
-      -0.00014132574142422527
+      0.0,
+      0.0,
+      0.0
      ]
     }
    },
@@ -741,14 +1084,14 @@
      "Index": 3,
      "Mass": 0.10000000149011612,
      "Position": [
-      0.06060469150543213,
-      0.03663768246769905,
-      0.000912166724447161
+      0.029999999329447746,
+      0.03777235001325607,
+      0.0
      ],
      "Velocity": [
-      -0.00020870545995421708,
-      -7.966068369569257e-05,
-      -9.361971751786768e-05
+      0.0,
+      0.0,
+      0.0
      ]
     }
    },
@@ -757,14 +1100,14 @@
      "Index": 4,
      "Mass": 0.10000000149011612,
      "Position": [
-      0.090806744992733,
-      0.036747124046087265,
-      0.00017759556067176163
+      0.05999999865889549,
+      0.03777235001325607,
+      0.0
      ],
      "Velocity": [
-      -0.00010373604891356081,
-      -0.00037253863411024213,
-      1.710820106382016e-05
+      0.0,
+      0.0,
+      0.0
      ]
     }
    },
@@ -773,14 +1116,14 @@
      "Index": 5,
      "Mass": 0.10000000149011612,
      "Position": [
-      -0.0046836985275149345,
-      0.02863530069589615,
-      0.03087620623409748
+      -0.029999999329447746,
+      0.028906743973493576,
+      0.028660094365477562
      ],
      "Velocity": [
-      0.0003845030441880226,
-      6.424993625842035e-05,
-      9.601917554391548e-05
+      0.0,
+      0.0,
+      0.0
      ]
     }
    },
@@ -789,14 +1132,14 @@
      "Index": 6,
      "Mass": 0.10000000149011612,
      "Position": [
-      -0.005532488226890564,
-      6.184551602927968e-05,
-      0.04041816666722298
+      -0.029999999329447746,
+      -3.725290298461914e-09,
+      0.03668506443500519
      ],
      "Velocity": [
-      0.0003775587829295546,
-      7.289418135769665e-08,
-      0.00021768502483610064
+      0.0,
+      0.0,
+      0.0
      ]
     }
    },
@@ -805,14 +1148,14 @@
      "Index": 7,
      "Mass": 0.10000000149011612,
      "Position": [
-      0.0022295271046459675,
-      0.028204359114170074,
-      -0.026810279116034508
+      -0.029999999329447746,
+      0.028906743973493576,
+      -0.028660094365477562
      ],
      "Velocity": [
-      6.23256346443668e-05,
-      -1.8760811144602485e-05,
-      -2.5994289899244905e-05
+      0.0,
+      0.0,
+      0.0
      ]
     }
    },
@@ -821,9 +1164,9 @@
      "Index": 8,
      "Mass": 0.10000000149011612,
      "Position": [
-      0.0038871674332767725,
-      0.0,
-      -0.036027003079652786
+      -0.029999999329447746,
+      -3.725290298461914e-09,
+      -0.03668506443500519
      ],
      "Velocity": [
       0.0,
@@ -837,14 +1180,14 @@
      "Index": 9,
      "Mass": 0.10000000149011612,
      "Position": [
-      0.03345821052789688,
-      0.028088858351111412,
-      0.03039216808974743
+      0.0,
+      0.028906743973493576,
+      0.028660094365477562
      ],
      "Velocity": [
-      -0.00029536645160987973,
-      6.49718422209844e-05,
-      -0.0001119940570788458
+      0.0,
+      0.0,
+      0.0
      ]
     }
    },
@@ -853,9 +1196,9 @@
      "Index": 10,
      "Mass": 0.10000000149011612,
      "Position": [
-      0.03566587716341019,
-      0.0,
-      0.03899765387177467
+      4.656612873077393e-10,
+      -3.725290298461914e-09,
+      0.03668506443500519
      ],
      "Velocity": [
       0.0,
@@ -869,14 +1212,14 @@
      "Index": 11,
      "Mass": 0.10000000149011612,
      "Position": [
-      0.02411012165248394,
-      0.02977619506418705,
-      -0.0268077552318573
+      0.0,
+      0.028906743973493576,
+      -0.028660094365477562
      ],
      "Velocity": [
-      -0.000562192581128329,
-      -0.00033882324350997806,
-      -3.5416986065683886e-05
+      0.0,
+      0.0,
+      0.0
      ]
     }
    },
@@ -885,14 +1228,14 @@
      "Index": 12,
      "Mass": 0.10000000149011612,
      "Position": [
-      0.022793743759393692,
-      0.0015749747399240732,
-      -0.03693239763379097
+      4.656612873077393e-10,
+      -3.725290298461914e-09,
+      -0.03668506443500519
      ],
      "Velocity": [
-      -0.00014882293180562556,
-      -0.0005080809933133423,
-      0.00014583110169041902
+      0.0,
+      0.0,
+      0.0
      ]
     }
    },
@@ -901,14 +1244,14 @@
      "Index": 13,
      "Mass": 0.10000000149011612,
      "Position": [
-      0.05527154356241226,
-      0.029678519815206528,
-      0.029577458277344704
+      0.029999999329447746,
+      0.028906743973493576,
+      0.028660094365477562
      ],
      "Velocity": [
-      -0.00014012210885994136,
-      9.135230357060209e-05,
-      -0.00013941530778538436
+      0.0,
+      0.0,
+      0.0
      ]
     }
    },
@@ -917,14 +1260,14 @@
      "Index": 14,
      "Mass": 0.10000000149011612,
      "Position": [
-      0.05434481427073479,
-      0.00137328018900007,
-      0.03945465758442879
+      0.029999999329447746,
+      -3.725290298461914e-09,
+      0.03668506443500519
      ],
      "Velocity": [
-      0.000454489461844787,
-      0.0001650782214710489,
-      7.233392534544691e-05
+      0.0,
+      0.0,
+      0.0
      ]
     }
    },
@@ -933,14 +1276,14 @@
      "Index": 15,
      "Mass": 0.10000000149011612,
      "Position": [
-      0.06222525238990784,
-      0.028477070853114128,
-      -0.027938861399888992
+      0.029999999329447746,
+      0.028906743973493576,
+      -0.028660094365477562
      ],
      "Velocity": [
-      -3.905600169673562e-05,
-      -0.00015919229190330952,
-      -1.1126005119876936e-05
+      0.0,
+      0.0,
+      0.0
      ]
     }
    },
@@ -949,14 +1292,14 @@
      "Index": 16,
      "Mass": 0.10000000149011612,
      "Position": [
-      0.06373761594295502,
-      0.0,
-      -0.03680814057588577
+      0.029999999329447746,
+      -3.725290298461914e-09,
+      -0.03668506443500519
      ],
      "Velocity": [
-      0.0001579708477947861,
       0.0,
-      7.704308518441394e-05
+      0.0,
+      0.0
      ]
     }
    }
@@ -994,9 +1337,9 @@
      "MassPoint1": 0,
      "MassPoint2": 1,
      "Normal": [
-      -0.012284152209758759,
-      0.999751091003418,
-      0.01862974464893341
+      -0.0,
+      1.0,
+      0.0
      ],
      "RestDirection": [
       1.0,
@@ -1005,7 +1348,7 @@
      ],
      "RestLength": 0.029999999329447746,
      "RestTwist": 0.0,
-     "RollSpeed": -0.0017389582935720682,
+     "RollSpeed": 0.0,
      "Stiffness": 0.8999999761581421,
      "TwistStiffness": 2.0,
      "Type": "Angled"
@@ -1019,9 +1362,9 @@
      "MassPoint1": 1,
      "MassPoint2": 2,
      "Normal": [
-      -0.012989211827516556,
-      0.9999023079872131,
-      0.00515549723058939
+      0.0,
+      1.0,
+      0.0
      ],
      "RestDirection": [
       1.0,
@@ -1030,7 +1373,7 @@
      ],
      "RestLength": 0.029999999329447746,
      "RestTwist": 0.0,
-     "RollSpeed": -0.005368552636355162,
+     "RollSpeed": 0.0,
      "Stiffness": 0.8999999761581421,
      "TwistStiffness": 2.0,
      "Type": "Angled"
@@ -1044,9 +1387,9 @@
      "MassPoint1": 2,
      "MassPoint2": 3,
      "Normal": [
-      -0.007851836271584034,
-      0.9999271631240845,
-      0.009176152758300304
+      0.0,
+      1.0,
+      0.0
      ],
      "RestDirection": [
       1.0,
@@ -1055,7 +1398,7 @@
      ],
      "RestLength": 0.029999999329447746,
      "RestTwist": 0.0,
-     "RollSpeed": -0.008181178942322731,
+     "RollSpeed": 0.0,
      "Stiffness": 0.8999999761581421,
      "TwistStiffness": 2.0,
      "Type": "Angled"
@@ -1069,9 +1412,9 @@
      "MassPoint1": 3,
      "MassPoint2": 4,
      "Normal": [
-      -0.0034368783235549927,
-      0.999964714050293,
-      0.007673769723623991
+      0.0,
+      1.0,
+      0.0
      ],
      "RestDirection": [
       1.0,
@@ -1080,7 +1423,7 @@
      ],
      "RestLength": 0.029999999329447746,
      "RestTwist": 0.0,
-     "RollSpeed": -0.013632675632834435,
+     "RollSpeed": 0.0,
      "Stiffness": 0.8999999761581421,
      "TwistStiffness": 2.0,
      "Type": "Angled"
@@ -1094,18 +1437,18 @@
      "MassPoint1": 1,
      "MassPoint2": 5,
      "Normal": [
-      0.21618101000785828,
-      0.935590922832489,
-      0.2791689336299896
+      0.29552021622657776,
+      0.9126678109169006,
+      0.2823212444782257
      ],
      "RestDirection": [
-      -0.21837039291858673,
-      -0.19911432266235352,
+      0.0,
+      -0.29552021622657776,
       0.9553365111351013
      ],
      "RestLength": 0.029999999329447746,
      "RestTwist": 0.0,
-     "RollSpeed": -0.011202024295926094,
+     "RollSpeed": 0.0,
      "Stiffness": 0.8999999761581421,
      "TwistStiffness": 2.0,
      "Type": "Angled"
@@ -1119,18 +1462,18 @@
      "MassPoint1": 5,
      "MassPoint2": 6,
      "Normal": [
-      0.11404948681592941,
-      0.3116334080696106,
-      0.9433331489562988
+      0.29552021622657776,
+      0.2555515170097351,
+      0.9205222725868225
      ],
      "RestDirection": [
       0.5403023958206177,
-      -0.8038878440856934,
+      -0.8038879036903381,
       -0.24867168068885803
      ],
      "RestLength": 0.029999999329447746,
      "RestTwist": 0.0,
-     "RollSpeed": -0.02014780417084694,
+     "RollSpeed": 0.0,
      "Stiffness": 0.8999999761581421,
      "TwistStiffness": 2.0,
      "Type": "Angled"
@@ -1144,18 +1487,18 @@
      "MassPoint1": 1,
      "MassPoint2": 7,
      "Normal": [
-      0.26724451780319214,
-      0.9345201253890991,
-      -0.23505842685699463
+      0.29552021622657776,
+      0.9126678109169006,
+      -0.2823212444782257
      ],
      "RestDirection": [
-      0.0487656407058239,
-      -0.2914687991142273,
+      0.0,
+      -0.29552021622657776,
       -0.9553365111351013
      ],
      "RestLength": 0.029999999329447746,
      "RestTwist": 0.0,
-     "RollSpeed": 0.0103799719363451,
+     "RollSpeed": 0.0,
      "Stiffness": 0.8999999761581421,
      "TwistStiffness": 2.0,
      "Type": "Angled"
@@ -1169,18 +1512,18 @@
      "MassPoint1": 7,
      "MassPoint2": 8,
      "Normal": [
-      0.3258618712425232,
-      0.31091418862342834,
-      -0.8928305506706238
+      0.29552021622657776,
+      0.2555515170097351,
+      -0.9205222725868225
      ],
      "RestDirection": [
-      0.5423576235771179,
-      -0.802682638168335,
-      0.24809041619300842
+      0.5403023958206177,
+      -0.8038879036903381,
+      0.24867168068885803
      ],
      "RestLength": 0.029999999329447746,
      "RestTwist": 0.0,
-     "RollSpeed": 0.011661272495985031,
+     "RollSpeed": 0.0,
      "Stiffness": 0.8999999761581421,
      "TwistStiffness": 2.0,
      "Type": "Angled"
@@ -1194,18 +1537,18 @@
      "MassPoint1": 2,
      "MassPoint2": 9,
      "Normal": [
-      0.27127689123153687,
-      0.9317483305931091,
-      0.24135886132717133
+      0.29552021622657776,
+      0.9126678109169006,
+      0.2823212444782257
      ],
      "RestDirection": [
-      0.0487656407058239,
-      -0.2914687991142273,
+      0.0,
+      -0.29552021622657776,
       0.9553365111351013
      ],
      "RestLength": 0.029999999329447746,
      "RestTwist": 0.0,
-     "RollSpeed": 0.004671798553317785,
+     "RollSpeed": 0.0,
      "Stiffness": 0.8999999761581421,
      "TwistStiffness": 2.0,
      "Type": "Angled"
@@ -1219,18 +1562,18 @@
      "MassPoint1": 9,
      "MassPoint2": 10,
      "Normal": [
-      0.3554967939853668,
-      0.2992240786552429,
-      0.885486900806427
+      0.29552021622657776,
+      0.2555515468120575,
+      0.9205222725868225
      ],
      "RestDirection": [
-      0.5423576235771179,
-      -0.802682638168335,
-      -0.24809041619300842
+      0.5403023958206177,
+      -0.8038879036903381,
+      -0.24867168068885803
      ],
      "RestLength": 0.029999999329447746,
      "RestTwist": 0.0,
-     "RollSpeed": 0.003481924533843994,
+     "RollSpeed": 0.0,
      "Stiffness": 0.8999999761581421,
      "TwistStiffness": 2.0,
      "Type": "Angled"
@@ -1244,18 +1587,18 @@
      "MassPoint1": 2,
      "MassPoint2": 11,
      "Normal": [
-      0.20380572974681854,
-      0.9422916769981384,
-      -0.265611857175827
+      0.29552021622657776,
+      0.9126678109169006,
+      -0.2823212444782257
      ],
      "RestDirection": [
-      -0.21837039291858673,
-      -0.19911432266235352,
+      0.0,
+      -0.29552021622657776,
       -0.9553365111351013
      ],
      "RestLength": 0.029999999329447746,
      "RestTwist": 0.0,
-     "RollSpeed": -0.012344393879175186,
+     "RollSpeed": 0.0,
      "Stiffness": 0.8999999761581421,
      "TwistStiffness": 2.0,
      "Type": "Angled"
@@ -1269,18 +1612,18 @@
      "MassPoint1": 11,
      "MassPoint2": 12,
      "Normal": [
-      0.06961017847061157,
-      0.33419859409332275,
-      -0.9399285316467285
+      0.29552021622657776,
+      0.2555515468120575,
+      -0.9205222725868225
      ],
      "RestDirection": [
       0.5403023958206177,
-      -0.8038878440856934,
+      -0.8038879036903381,
       0.24867168068885803
      ],
      "RestLength": 0.029999999329447746,
      "RestTwist": 0.0,
-     "RollSpeed": -0.01892281509935856,
+     "RollSpeed": 0.0,
      "Stiffness": 0.8999999761581421,
      "TwistStiffness": 2.0,
      "Type": "Angled"
@@ -1294,18 +1637,18 @@
      "MassPoint1": 3,
      "MassPoint2": 13,
      "Normal": [
-      0.21558372676372528,
-      0.9389697909355164,
-      0.26806575059890747
+      0.29552021622657776,
+      0.9126678109169006,
+      0.2823212444782257
      ],
      "RestDirection": [
-      -0.21837039291858673,
-      -0.19911432266235352,
+      0.0,
+      -0.29552021622657776,
       0.9553365111351013
      ],
      "RestLength": 0.029999999329447746,
      "RestTwist": 0.0,
-     "RollSpeed": 0.014878641813993454,
+     "RollSpeed": 0.0,
      "Stiffness": 0.8999999761581421,
      "TwistStiffness": 2.0,
      "Type": "Angled"
@@ -1319,18 +1662,18 @@
      "MassPoint1": 13,
      "MassPoint2": 14,
      "Normal": [
-      0.10385473817586899,
-      0.3246552050113678,
-      0.9401134252548218
+      0.29552021622657776,
+      0.2555515170097351,
+      0.9205222725868225
      ],
      "RestDirection": [
       0.5403023958206177,
-      -0.8038878440856934,
+      -0.8038879036903381,
       -0.24867168068885803
      ],
      "RestLength": 0.029999999329447746,
      "RestTwist": 0.0,
-     "RollSpeed": 0.010734831914305687,
+     "RollSpeed": 0.0,
      "Stiffness": 0.8999999761581421,
      "TwistStiffness": 2.0,
      "Type": "Angled"
@@ -1344,18 +1687,18 @@
      "MassPoint1": 3,
      "MassPoint2": 15,
      "Normal": [
-      0.2695847153663635,
-      0.9304819107055664,
-      -0.24804744124412537
+      0.29552021622657776,
+      0.9126678109169006,
+      -0.2823212444782257
      ],
      "RestDirection": [
-      0.0487656407058239,
-      -0.2914687991142273,
+      0.0,
+      -0.29552021622657776,
       -0.9553365111351013
      ],
      "RestLength": 0.029999999329447746,
      "RestTwist": 0.0,
-     "RollSpeed": -0.0014329830883070827,
+     "RollSpeed": 0.0,
      "Stiffness": 0.8999999761581421,
      "TwistStiffness": 2.0,
      "Type": "Angled"
@@ -1369,18 +1712,18 @@
      "MassPoint1": 15,
      "MassPoint2": 16,
      "Normal": [
-      0.3218129873275757,
-      0.2970834970474243,
-      -0.8989871740341187
+      0.29552021622657776,
+      0.2555515170097351,
+      -0.9205222725868225
      ],
      "RestDirection": [
-      0.5423576235771179,
-      -0.802682638168335,
-      0.24809041619300842
+      0.5403023958206177,
+      -0.8038879036903381,
+      0.24867168068885803
      ],
      "RestLength": 0.029999999329447746,
      "RestTwist": 0.0,
-     "RollSpeed": 0.004069714806973934,
+     "RollSpeed": 0.0,
      "Stiffness": 0.8999999761581421,
      "TwistStiffness": 2.0,
      "Type": "Angled"

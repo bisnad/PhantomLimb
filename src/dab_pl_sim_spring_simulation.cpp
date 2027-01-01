@@ -469,7 +469,10 @@ SpringSimulation::solve(const Solver& pSolver, const ForceFunction& pAddForces, 
             mMovingPoints[pI]->position()[d] = std::isnan(position) ? startPositions(d, pI) : position;
             mMovingPoints[pI]->velocity()[d] = std::isnan(velocity) ? startVelocities(d, pI) : velocity;
         }
-        if (mGround.active()) mGround.collide(startPositions.col(pI), mMovingPoints[pI]->position(), mMovingPoints[pI]->velocity(), pSolver.timeStep());
+        if (mGround.active() && mGround.collide(startPositions.col(pI), mMovingPoints[pI]->position(), mMovingPoints[pI]->velocity(), pSolver.timeStep()))
+        {
+            mMovingPoints[pI]->setTouching();
+        }
     }
 
     for (int rI = 0; rI < rollCount; ++rI)

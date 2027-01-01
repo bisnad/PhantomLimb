@@ -72,7 +72,7 @@ struct SpringData
 /// A motor or sensor.
 struct ActuatorData
 {
-    enum class Type { Direction, Angle, Length };
+    enum class Type { Direction, Angle, Length, Touch }; ///< touch: only for sensors
 
     std::string mName;
     std::string mNeuron;
@@ -85,6 +85,8 @@ struct ActuatorData
     Vectorf<3> mMaxAngles = Vectorf<3>::Zero();
     float mMinLength = 0.0f;
     float mMaxLength = 0.0f;
+    float mMinTouch = 0.0f;
+    float mMaxTouch = 1.0f;
     float mMinActivity = 0.0f; ///< only for motors
     float mMaxActivity = 1.0f; ///< only for motors
     float mEffectScale = 1.0f;

@@ -89,6 +89,14 @@ creature files don't.
   for a small creature with six legs and a gravity of 0.001.
 - Use angled springs. Directed springs can turn a creature without touching the ground.
 
+### Touch sensors
+
+A touch sensor measures how long the end of a spring has touched the ground during the last frame, from 0 (not at all)
+to 1 (all the time). It also feels the collision boundaries of its segment, but not how strong the pressure is. If its
+minimum is larger than its maximum, it is active while nothing is touched.
+
+A body without a network gets one at the end of each segment if the ground is on when its evolution starts.
+
 ### The walker
 
 Press `z` four times to get a creature with six legs that stands on the ground. It also switches on the ground and a
@@ -96,8 +104,9 @@ physical medium with little resistance, and the camera follows it. The next crea
 `simulations/walker.json` contains the same.
 
 It walks with a simple gait from the beginning, about 5 times the length of its trunk in 8 seconds. Like an insect, it
-stands on three legs while the other three move forward. Its network has only four neurons and no sensors: one clock
-for each group of legs, and one neuron that lifts them. Key `v` starts an evolution with variations of this gait. See
+stands on three legs while the other three move forward. The gait comes from only four neurons: one clock for
+each group of legs, and one neuron that lifts them. The feet have touch sensors, which have no effect on the gait until
+evolution finds a use for them. Key `v` starts an evolution with variations of this gait. See
 `WalkerBuilder` in the source code.
 
 ## Two kinds of evolution

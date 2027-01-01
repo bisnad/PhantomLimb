@@ -100,6 +100,12 @@ writeActuator(const ActuatorData& pActuator, bool pMotor)
         data["MinAngles"] = toJson(pActuator.mMinAngles);
         data["MaxAngles"] = toJson(pActuator.mMaxAngles);
     }
+    else if (pActuator.mType == ActuatorData::Type::Touch)
+    {
+        data["Type"] = "Touch" + type;
+        data["MinTouch"] = pActuator.mMinTouch;
+        data["MaxTouch"] = pActuator.mMaxTouch;
+    }
     else
     {
         data["Type"] = "Length" + type;
@@ -389,6 +395,12 @@ readActuators(const JsonReader& pData, const std::string& pListKey, const std::s
             actuator.mType = ActuatorData::Type::Length;
             actuator.mMinLength = data.get<float>("MinLength");
             actuator.mMaxLength = data.get<float>("MaxLength");
+        }
+        else if (!pMotors && type == "TouchSensor")
+        {
+            actuator.mType = ActuatorData::Type::Touch;
+            actuator.mMinTouch = data.get<float>("MinTouch");
+            actuator.mMaxTouch = data.get<float>("MaxTouch");
         }
         else data.child("Type").fail("is unknown");
 

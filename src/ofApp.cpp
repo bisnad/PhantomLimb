@@ -487,7 +487,9 @@ void ofApp::toggleEvolution()
 		const std::string segmentName = BodySimulation::get().bodySegments().front()->name();
 		const Creature creature(segmentName);
 		const bool hasNetwork = !creature.motors().empty();
-		if (!hasNetwork) NetworkBuilder::build(creature);
+		NetworkBuilderSettings networkSettings;
+		networkSettings.mTouchSensors = SpringSimulation3D::get().ground().active();
+		if (!hasNetwork) NetworkBuilder::build(creature, networkSettings);
 
 		// a creature that can move already starts with small variations
 		evolution.start(segmentName, hasNetwork ? Population::Start::Variations : Population::Start::Random);

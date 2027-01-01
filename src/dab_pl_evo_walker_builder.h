@@ -35,11 +35,14 @@ public:
     /// on the side of the positive Z axis. The feet stand at pGroundHeight.
     static void buildBody(const std::string& pPrefix, float pGroundHeight, const WalkerSettings& pSettings = WalkerSettings());
 
-    /// A simple neural network for this body, as a starting point for the evolution. It has no sensors.
+    /// A simple neural network for this body, as a starting point for the evolution.
     ///
     /// As in insects, three legs support the body while the other three move forward. Each of these two groups has a
     /// clock neuron. Its activity increases slowly, which moves the legs backward, until it fires and starts again. The
     /// signal goes to a lift neuron, which bends the knees while the legs return.
+    ///
+    /// Each foot has a touch sensor. Its neuron is connected to these four neurons, but the connections have no effect
+    /// at first (their scale is zero). Evolution can find out how to use them.
     static void buildGait(const std::string& pPrefix, const WalkerSettings& pSettings = WalkerSettings());
 };
 

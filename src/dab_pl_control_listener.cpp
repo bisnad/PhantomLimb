@@ -14,6 +14,7 @@
 #include "dab_pl_sim_dir_spring.h"
 #include "dab_pl_sim_length_motor.h"
 #include "dab_pl_sim_length_sensor.h"
+#include "dab_pl_sim_touch_sensor.h"
 #include "dab_pl_sim_neural_connection.h"
 #include "dab_pl_sim_neural_simulation.h"
 #include "dab_pl_sim_neuron.h"
@@ -929,6 +930,19 @@ ControlListener::addSensorCommands()
     };
     add("/CreateAngleSensor", "s s s i f3 f3", createAngle);
 
+    const auto createTouch = [](const OscArguments& a)
+    {
+        requireNew(BodySimulation::get().sensorNeurons(), a.text(0), "sensor");
+        return createActuator<TouchSensor>(a);
+    };
+    add("/CreateTouchSensor", "s s s i", [createTouch](const OscArguments& a) { createTouch(a); });
+    add("/CreateTouchSensor", "s s s i f f", [createTouch](const OscArguments& a)
+    {
+        TouchSensor* sensor = createTouch(a);
+        sensor->setMinTouch(a.number(4));
+        sensor->setMaxTouch(a.number(5));
+    });
+
     const auto removeSensors = [sensors](const OscArguments& a) { remove(sensors(a)); };
     add("/RemoveSensor", "t", removeSensors);
     add("/RemoveSensor", "t f", [removeSensors](const OscArguments& a) { requireImmediate(a.number(1)); removeSensors(a); });
@@ -936,6 +950,16 @@ ControlListener::addSensorCommands()
     add("/SetSensorDir", "t f3 f3", [sensors](const OscArguments& a) { setDirections<DirSensor>(sensors(a), a.vector<3>(1), a.vector<3>(2)); });
     add("/SetSensorAngle", "t f3 f3", [sensors](const OscArguments& a) { setAngles<AngleSensor>(sensors(a), a.vector<3>(1), a.vector<3>(2)); });
     add("/SetSensorLength", "t f f", [sensors](const OscArguments& a) { setLengths<LengthSensor>(sensors(a), a.number(1), a.number(2)); });
+    add("/SetSensorTouch", "t f f", [sensors](const OscArguments& a)
+    {
+        for (SensorNeuron* sensor : sensors(a))
+        {
+            TouchSensor* touchSensor = dynamic_cast<TouchSensor*>(sensor);
+            if (touchSensor == nullptr) continue;
+            touchSensor->setMinTouch(a.number(1));
+            touchSensor->setMaxTouch(a.number(2));
+        }
+    });
 }
 
 void

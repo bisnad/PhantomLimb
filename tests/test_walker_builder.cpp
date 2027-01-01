@@ -159,6 +159,7 @@ TEST_CASE("the example file contains everything that is needed")
     std::string file = "bin/data/simulations/walker.json"; // the tests can run in different folders
     for (int i = 0; i < 6 && !std::ifstream(file); ++i) file = "../" + file;
     SerializeTools::get().restoreSimulation(file);
+    CHECK(world.body.sensorNeurons().size() == 6);
     CHECK(world.walk().x() > 0.4f);
     world.body.removeBoundaries();
     world.body.removeSkeletons();

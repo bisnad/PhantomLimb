@@ -66,6 +66,7 @@
     <ClCompile Include="tests\test_spring_simulation.cpp" />
     <ClCompile Include="tests\test_angle_spring.cpp" />
     <ClCompile Include="tests\test_ground.cpp" />
+    <ClCompile Include="tests\test_touch_sensor.cpp" />
     <ClCompile Include="tests\test_walker_builder.cpp" />
     <ClCompile Include="tests\test_medium.cpp" />
     <ClCompile Include="tests\test_spring_twist.cpp" />
@@ -169,6 +170,7 @@
     <ClCompile Include="src\dab_pl_sim_angle_sensor.cpp" />
     <ClCompile Include="src\dab_pl_sim_dir_sensor.cpp" />
     <ClCompile Include="src\dab_pl_sim_length_sensor.cpp" />
+    <ClCompile Include="src\dab_pl_sim_touch_sensor.cpp" />
     <ClCompile Include="src\dab_pl_sim_body_simulation.cpp" />
     <ClCompile Include="src\dab_pl_sim_body_segment.cpp" />
     <ClCompile Include="src\dab_pl_sim_body_node.cpp" />
@@ -235,6 +237,7 @@
     <ClInclude Include="src\dab_pl_sim_angle_sensor.h" />
     <ClInclude Include="src\dab_pl_sim_dir_sensor.h" />
     <ClInclude Include="src\dab_pl_sim_length_sensor.h" />
+    <ClInclude Include="src\dab_pl_sim_touch_sensor.h" />
     <ClInclude Include="src\dab_pl_sim_body_simulation.h" />
     <ClInclude Include="src\dab_pl_sim_name_list.h" />
     <ClInclude Include="src\dab_pl_sim_body_segment.h" />

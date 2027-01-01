@@ -10,6 +10,7 @@
 #include "dab_pl_sim_dir_sensor.h"
 #include "dab_pl_sim_dir_spring.h"
 #include "dab_pl_sim_length_motor.h"
+#include "dab_pl_sim_touch_sensor.h"
 #include "dab_pl_sim_neural_simulation.h"
 #include "dab_pl_sim_neuron.h"
 
@@ -74,6 +75,15 @@ NetworkBuilder::build(const Creature& pCreature, const NetworkBuilderSettings& p
 
     const size_t hiddenCount = pSettings.mHiddenNeurons >= 0 ? pSettings.mHiddenNeurons : sensorNeurons.size();
     for (size_t hI = 0; hI < hiddenCount; ++hI) addNeuron(hiddenNeurons, pCreature.namePrefix() + "hiddenNeuron" + std::to_string(hI));
+
+    for (BodySegment* segment : pCreature.segments())
+    {
+        const std::string& name = segment->name();
+        if (pSettings.mTouchSensors && !segment->springs().empty())
+        {
+            new TouchSensor(name + "_touchSensor", addNeuron(sensorNeurons, name + "_touchSensorNeuron"), name, static_cast<unsigned int>(segment->springs().size()) - 1);
+        }
+    }
 
     std::vector<Neuron*> inputNeurons = sensorNeurons;
     for (const std::string& name : pSettings.mInputNeurons)

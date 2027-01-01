@@ -16,6 +16,7 @@
 #include "dab_pl_sim_dir_spring.h"
 #include "dab_pl_sim_length_motor.h"
 #include "dab_pl_sim_length_sensor.h"
+#include "dab_pl_sim_touch_sensor.h"
 #include "dab_pl_sim_neural_connection.h"
 #include "dab_pl_sim_neural_simulation.h"
 #include "dab_pl_sim_neuron.h"
@@ -631,6 +632,20 @@ TEST_SUITE("ControlListener")
         run("/CreateNeuron n 0. 0. 1. 0. 0. 1. 1. 0");
         run("/CreateDirSensor dir n worm0 1 [ 1. 0. 0. ] [ 0. 1. 0. ] 0.");
         run("/CreateLengthSensor length n worm0 0 0.5 2.");
+        run("/CreateTouchSensor touch n worm0 1");
+        const TouchSensor* touch = dynamic_cast<TouchSensor*>(body.sensorNeuron("touch"));
+        REQUIRE(touch != nullptr);
+        CHECK(touch->spring() == worm0->spring(1));
+        CHECK(touch->maxTouch() == 1.0f);
+        run("/SetSensorTouch touch 1. 0.25");
+        CHECK(touch->minTouch() == 1.0f);
+        CHECK(touch->maxTouch() == 0.25f);
+        CHECK(error("/CreateTouchSensor touch n worm0 1") != "");
+        CHECK(error("/CreateTouchSensor touch2 n worm0 9") != "");
+        run("/RemoveSensor touch");
+        run("/CreateTouchSensor touch n worm0 1 0.5 0.75");
+        CHECK(dynamic_cast<TouchSensor*>(body.sensorNeuron("touch"))->minTouch() == 0.5f);
+        run("/RemoveSensor touch");
         run("/CreateLengthMotor length n worm0 0 0.5 2.");
         const LengthSensor* length = dynamic_cast<LengthSensor*>(body.sensorNeuron("length"));
         const DirSensor* dir = dynamic_cast<DirSensor*>(body.sensorNeuron("dir"));
