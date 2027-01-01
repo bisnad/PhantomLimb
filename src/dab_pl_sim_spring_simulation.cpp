@@ -276,7 +276,7 @@ SpringSimulation::updatePropulsion()
 }
 
 void
-SpringSimulation::solve(const LeapFrogSolver& pSolver)
+SpringSimulation::solve(const Solver& pSolver)
 {
     for (MassPoint* point : mMassPoints)
     {

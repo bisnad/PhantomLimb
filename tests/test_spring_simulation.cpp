@@ -4,11 +4,96 @@
 #include "doctest.h"
 #include "spring_test_tools.h"
 
+#include <algorithm>
 #include <cmath>
 #include <limits>
 
 using namespace dab::pl;
 using namespace spring_test;
+
+namespace
+{
+
+/// A solver that is defined outside of the library: constant speed along the acceleration.
+class CustomSolver : public Solver
+{
+public:
+    void solve(const Vectorf<3>& pInputPosition, const Vectorf<3>&, const Vectorf<3>& pInputAcceleration, Vectorf<3>& pOutputPosition, Vectorf<3>& pOutputVelocity) const override
+    {
+        pOutputVelocity = pInputAcceleration.normalized();
+        pOutputPosition = pInputPosition + pOutputVelocity * mTimeStep;
+    }
+};
+
+/// Largest length reached by an undamped spring that starts at length 1.1, with a rest length of 1.
+float
+maxOscillation(const Solver& pSolver)
+{
+    SpringSimulation3D sim;
+    Spring3D spring(new MassPoint3D(0.0f, Vec3(0, 0, 0)), new MassPoint3D(1.0f, Vec3(1.1f, 0, 0)), 1.0f, 1.0f, 0.0f);
+    sim.addSpring(&spring);
+
+    float maxLength = 0.0f;
+    for (int i = 0; i < 1000; ++i)
+    {
+        sim.updateLength();
+        sim.solve(pSolver);
+        sim.update();
+        maxLength = std::max(maxLength, spring.length());
+    }
+
+    return maxLength;
+}
+
+} // namespace
+
+TEST_SUITE("Solver")
+{
+
+TEST_CASE("the simulation works with any solver")
+{
+    EulerSolver euler;
+    LeapFrogSolver leapFrog;
+    CustomSolver custom;
+    Solver* solver = nullptr;
+    Vec3 expectedPosition, expectedVelocity;
+
+    // start at (1, 0, 0) with velocity (0, 2, 0), force (0, 0, 8), mass 2, time step 0.5
+    SUBCASE("Euler") { solver = &euler; expectedPosition = Vec3(1, 1, 0); expectedVelocity = Vec3(0, 2, 2); }
+    SUBCASE("leapfrog") { solver = &leapFrog; expectedPosition = Vec3(1, 1, 1); expectedVelocity = Vec3(0, 2, 2); }
+    SUBCASE("custom") { solver = &custom; expectedPosition = Vec3(1, 0, 0.5f); expectedVelocity = Vec3(0, 0, 1); }
+
+    SpringSimulation3D sim;
+    MassPoint3D point(2.0f, Vec3(1, 0, 0));
+    MassPoint3D fixedPoint(0.0f, Vec3(5, 0, 0));
+    sim.addMassPoint(&point);
+    sim.addMassPoint(&fixedPoint);
+    point.setVelocity(Vec3(0, 2, 0));
+    point.addForce(Vec3(0, 0, 8));
+    fixedPoint.addForce(Vec3(0, 0, 8));
+
+    solver->setTimeStep(0.5f);
+    CHECK(solver->timeStep() == 0.5f);
+    sim.solve(*solver);
+    sim.update();
+
+    CHECK((point.position() - expectedPosition).norm() < 1e-6f);
+    CHECK((point.velocity() - expectedVelocity).norm() < 1e-6f);
+    CHECK(fixedPoint.position() == Vec3(5, 0, 0));
+}
+
+TEST_CASE("an undamped spring keeps its energy with leapfrog, but gains energy with Euler")
+{
+    EulerSolver euler;
+    LeapFrogSolver leapFrog;
+    euler.setTimeStep(0.05f);
+    leapFrog.setTimeStep(0.05f);
+
+    CHECK(maxOscillation(leapFrog) < 1.11f);
+    CHECK(maxOscillation(euler) > 1.2f);
+}
+
+}
 
 TEST_SUITE("LeapFrogSolver")
 {

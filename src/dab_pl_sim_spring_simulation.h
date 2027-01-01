@@ -13,6 +13,8 @@
 #include "dab_pl_sim_spring.h"
 #include "dab_pl_sim_dir_spring.h"
 #include "dab_pl_sim_angled_spring.h"
+#include "dab_pl_sim_solver.h"
+#include "dab_pl_sim_euler_solver.h"
 #include "dab_pl_sim_leapfrog_solver.h"
 
 #include <vector>
@@ -73,8 +75,8 @@ public:
     void updateDamping();
     void updatePropulsion();
 
-    /// Calculates the next positions and velocities. They take effect with update().
-    void solve(const LeapFrogSolver& pSolver);
+    /// Calculates the next positions and velocities with any solver. They take effect with update().
+    void solve(const Solver& pSolver);
     void update();
 
 protected:
