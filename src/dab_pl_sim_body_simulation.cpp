@@ -49,8 +49,7 @@ BodySimulation::updateSprings()
     simulation.solve(*mSolver, [&simulation]
     {
         simulation.updateGravity();
-        simulation.updateDamping();
-        simulation.updatePropulsion();
+        simulation.updateMedium();
         simulation.updateLength();
     });
 

@@ -292,6 +292,24 @@ ControlListener::addSimulationCommands()
     add("/SetViscosityScale", "f", [](const OscArguments& a) { SpringSimulation::get().setViscosityScale(a.number(0)); });
     add("/SetPropulsionScale", "f", [](const OscArguments& a) { SpringSimulation::get().setPropulsionScale(a.number(0)); });
 
+    add("/SetMedium", "s", [](const OscArguments& a)
+    {
+        const std::string& name = a.text(0);
+        if (name != "Original" && name != "Physical") throw OscException("unknown medium '" + name + "', expected Original or Physical");
+        SpringSimulation::get().setMedium(name == "Physical" ? Medium::Physical : Medium::Original);
+    });
+    // negative values would push the creatures instead of slowing them down
+    add("/SetMediumDrag", "f", [](const OscArguments& a)
+    {
+        if (!(a.number(0) >= 0.0f)) throw OscException("the drag can't be negative");
+        SpringSimulation::get().setDrag(a.number(0));
+    });
+    add("/SetMediumDragRatio", "f", [](const OscArguments& a)
+    {
+        if (!(a.number(0) >= 0.0f)) throw OscException("the drag ratio can't be negative");
+        SpringSimulation::get().setDragRatio(a.number(0));
+    });
+
     add("/ClearSimulation", "", [](const OscArguments&)
     {
         BodySimulation& simulation = BodySimulation::get();

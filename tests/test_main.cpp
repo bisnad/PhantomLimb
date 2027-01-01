@@ -28,6 +28,9 @@ struct SettingsReset : public doctest::IReporter
         springs.setDamping(0.1f);
         springs.setViscosityScale(0.02f);
         springs.setPropulsionScale(0.02f);
+        springs.setMedium(Medium::Original);
+        springs.setDrag(3.0f);
+        springs.setDragRatio(2.0f);
 
         BodySimulation& body = BodySimulation::get();
         body.setSolver(LeapFrogSolver::get());

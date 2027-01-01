@@ -99,6 +99,9 @@ struct ControlWorld
         springs.setDamping(damping);
         springs.setViscosityScale(viscosityScale);
         springs.setPropulsionScale(propulsionScale);
+        springs.setMedium(Medium::Original);
+        springs.setDrag(3.0f);
+        springs.setDragRatio(2.0f);
         body.setSpringSimStepSize(stepSize);
         body.setSpringSimStepCount(stepCount);
         CHECK(springs.massPoints().empty());
@@ -185,6 +188,18 @@ TEST_SUITE("ControlListener")
         CHECK(springs.gravity() == Vec3(1.0f, -2.0f, 0.0f));
         CHECK(springs.viscosityScale() == 2.0f);
         CHECK(springs.propulsionScale() == 0.25f);
+
+        CHECK(springs.medium() == Medium::Original);
+        run("/SetMedium Physical");
+        CHECK(springs.medium() == Medium::Physical);
+        run("/SetMediumDrag 4.");
+        run("/SetMediumDragRatio 2.5");
+        CHECK(springs.drag() == 4.0f);
+        CHECK(springs.dragRatio() == 2.5f);
+        CHECK(error("/SetMediumDrag -1.") != "");
+        CHECK(error("/SetMediumDragRatio -1.") != "");
+        CHECK(error("/SetMedium Water").find("Original or Physical") != std::string::npos);
+        CHECK(springs.medium() == Medium::Physical);
         CHECK(error("/SetSpringSimStepCount 1000000000") != "");
     }
 

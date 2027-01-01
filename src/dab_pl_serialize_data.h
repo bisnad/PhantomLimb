@@ -167,6 +167,9 @@ struct SimulationData
     float mDamping = 0.0f;
     float mViscosityScale = 0.0f;
     float mPropulsionScale = 0.0f;
+    bool mPhysicalMedium = false; ///< missing in files of the original software, like the next two values
+    float mDrag = 3.0f;
+    float mDragRatio = 2.0f;
     SegmentData mSegmentDefaults; ///< only the values for new springs
     std::vector<Boundary> mBoundaries;
     std::vector<AttractionData> mAttractions;

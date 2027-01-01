@@ -23,7 +23,10 @@ Errors are shown in the window of the app, and in its console.
 |---|---|
 | /SetSpringSimStepSize | f |
 | /SetSpringSimStepCount | i |
-| /SetDamping, /SetViscosityScale, /SetPropulsionScale | f |
+| /SetMedium | s medium: `Original` (default) or `Physical`, see [evolution.md](evolution.md#medium) |
+| /SetDamping, /SetViscosityScale, /SetPropulsionScale | f (only for the original medium) |
+| /SetMediumDrag | f resistance along the body (only for the physical medium, default: 3) |
+| /SetMediumDragRatio | f how much larger the resistance across the body is (only for the physical medium, default: 2) |
 | /SetGravity | f3 |
 | /ClearSimulation | |
 | /RemoveCreature | s (regular expression without `_reg_`) |

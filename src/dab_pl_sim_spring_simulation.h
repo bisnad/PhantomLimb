@@ -27,6 +27,23 @@ namespace dab
 namespace pl
 {
 
+/// What surrounds the springs.
+enum class Medium
+{
+    /// The formulas of the original software. They are not physical: springs are pushed towards their first point,
+    /// whatever the direction of a stroke is. This makes swimming easy. Used by all original creatures.
+    Original,
+
+    /// A thick fluid at rest, in which nothing glides on. It resists any movement of a spring, and more so across the
+    /// spring than along it (resistive force theory). That is the only thing creatures can swim with. It never adds
+    /// energy, and it doesn't matter how the body is divided into springs. The forces within a creature are
+    /// physical, too, if it only has AngleSprings: then, it can't move or turn without the medium.
+    ///
+    /// Not included: whirls, the pressure of a fast flow, and the influence of one part of the body on the flow at
+    /// another one.
+    Physical
+};
+
 /// Calculates the forces in a network of springs and moves its mass points.
 /// The simulation does not own the springs.
 ///
@@ -73,8 +90,15 @@ public:
     void addMassPoint(MassPoint* pMassPoint);
     void removeMassPoint(MassPoint* pMassPoint);
 
+    Medium medium() const { return mMedium; }
+    void setMedium(Medium pMedium) { mMedium = pMedium; }
+
+    /// A force in the original medium, and an acceleration in the physical one. There, use a smaller gravity for
+    /// bodies that are partly carried by the fluid.
     const Vectorf<3>& gravity() const { return mGravity; }
     void setGravity(const Vectorf<3>& pGravity) { mGravity = pGravity; }
+
+    // only for the original medium
     float damping() const { return mDamping; }
     void setDamping(float pDamping) { mDamping = pDamping; }
     float viscosityScale() const { return mViscosityScale; }
@@ -82,13 +106,25 @@ public:
     float propulsionScale() const { return mPropulsionScale; }
     void setPropulsionScale(float pPropulsionScale) { mPropulsionScale = pPropulsionScale; }
 
+    // only for the physical medium
+
+    /// Resistance against movements along a spring, for a length and speed of 1.
+    float drag() const { return mDrag; }
+    void setDrag(float pDrag) { mDrag = pDrag; }
+    /// How much larger the resistance across a spring is. 2 is the theoretical value for thin, smooth bodies. With 1,
+    /// waves don't lead anywhere. Larger values make it easier, as if the body had fins.
+    float dragRatio() const { return mDragRatio; }
+    void setDragRatio(float pDragRatio) { mDragRatio = pDragRatio; }
+
     // these functions add forces to the mass points
     void updateLength();
     void updateDir();
     void updateAngle();
     void updateGravity();
+    void updateMedium(); ///< calls those of the next functions that belong to the medium
     void updateDamping();
     void updatePropulsion();
+    void updateDrag();
 
     /// Moves all mass points forward by one time step of the solver.
     ///
@@ -127,6 +163,9 @@ protected:
     float mDamping;
     float mViscosityScale;
     float mPropulsionScale;
+    Medium mMedium = Medium::Original;
+    float mDrag = 3.0f; ///< for springs of the usual length, similar to the original damping
+    float mDragRatio = 2.0f;
 };
 
 using SpringSimulation3D = SpringSimulation;

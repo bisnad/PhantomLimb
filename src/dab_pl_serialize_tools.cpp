@@ -416,6 +416,9 @@ SerializeTools::serializeSimulation() const
     data.mDamping = springSimulation.damping();
     data.mViscosityScale = springSimulation.viscosityScale();
     data.mPropulsionScale = springSimulation.propulsionScale();
+    data.mPhysicalMedium = springSimulation.medium() == Medium::Physical;
+    data.mDrag = springSimulation.drag();
+    data.mDragRatio = springSimulation.dragRatio();
 
     data.mSegmentDefaults.mSpringType = BodySegment::sSpringType;
     data.mSegmentDefaults.mSpringLength = BodySegment::sSpringLength;
@@ -790,6 +793,9 @@ SerializeTools::deserializeSimulation(const std::string& pText)
     if (data.mDampingKnown) springSimulation.setDamping(data.mDamping);
     springSimulation.setViscosityScale(data.mViscosityScale);
     springSimulation.setPropulsionScale(data.mPropulsionScale);
+    springSimulation.setMedium(data.mPhysicalMedium ? Medium::Physical : Medium::Original);
+    springSimulation.setDrag(data.mDrag);
+    springSimulation.setDragRatio(data.mDragRatio);
 
     BodySegment::configureSpringType(data.mSegmentDefaults.mSpringType);
     BodySegment::configureSpringLength(data.mSegmentDefaults.mSpringLength);

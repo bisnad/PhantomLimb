@@ -64,6 +64,7 @@
     <ClCompile Include="tests\test_spring.cpp" />
     <ClCompile Include="tests\test_spring_simulation.cpp" />
     <ClCompile Include="tests\test_angle_spring.cpp" />
+    <ClCompile Include="tests\test_medium.cpp" />
     <ClCompile Include="tests\test_spring_twist.cpp" />
     <ClCompile Include="tests\test_angle_motors.cpp" />
     <ClCompile Include="tests\test_angled_creature.cpp" />

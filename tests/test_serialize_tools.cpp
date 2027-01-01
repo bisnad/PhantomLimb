@@ -98,6 +98,9 @@ struct Empty
         springs.setDamping(0.1f);
         springs.setViscosityScale(0.02f);
         springs.setPropulsionScale(0.02f);
+        springs.setMedium(Medium::Original);
+        springs.setDrag(3.0f);
+        springs.setDragRatio(2.0f);
     }
 
     std::vector<Vec3> positions() const
@@ -246,6 +249,9 @@ TEST_CASE("the settings of the simulation are restored")
     world.springs.setDamping(0.3f);
     world.springs.setViscosityScale(0.4f);
     world.springs.setPropulsionScale(0.5f);
+    world.springs.setMedium(Medium::Physical);
+    world.springs.setDrag(4.0f);
+    world.springs.setDragRatio(5.0f);
     world.springs.setSpace(SimulationSpace::Planar);
     const std::string text = world.tools.serializeSimulation();
 
@@ -257,6 +263,16 @@ TEST_CASE("the settings of the simulation are restored")
     CHECK(world.springs.damping() == 0.3f);
     CHECK(world.springs.viscosityScale() == 0.4f);
     CHECK(world.springs.propulsionScale() == 0.5f);
+    CHECK(world.springs.medium() == Medium::Physical);
+    CHECK(world.springs.drag() == 4.0f);
+    CHECK(world.springs.dragRatio() == 5.0f);
+    CHECK_THROWS_AS(world.tools.deserializeSimulation(replaced(text, "\"Physical\"", "\"Air\"")), SerializeException);
+
+    // files from before the physical medium
+    world.clear();
+    world.springs.setMedium(Medium::Physical);
+    world.tools.deserializeSimulation(replaced(text, "\"Medium\"", "\"Unknown\""));
+    CHECK(world.springs.medium() == Medium::Original);
     CHECK(world.springs.space() == SimulationSpace::Planar);
 
     // old files of the original software don't contain the damping

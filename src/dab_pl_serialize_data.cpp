@@ -111,6 +111,8 @@ writeActuator(const ActuatorData& pActuator, bool pMotor)
 }
 
 const char* const sAngled = "Angled";
+const char* const sOriginal = "Original";
+const char* const sPhysical = "Physical";
 
 /// Only written for angled springs, which don't exist in files of the original software.
 void
@@ -685,6 +687,9 @@ SerializeFormat::write(const SimulationData& pData)
     if (pData.mDampingKnown) settings["Damping"] = pData.mDamping;
     settings["ViscosityScale"] = pData.mViscosityScale;
     settings["PropulsionScale"] = pData.mPropulsionScale;
+    settings["Medium"] = pData.mPhysicalMedium ? sPhysical : sOriginal;
+    settings["MediumDrag"] = pData.mDrag;
+    settings["MediumDragRatio"] = pData.mDragRatio;
     if (pData.mSpace != SimulationData::Space::Unknown) settings["Planar"] = pData.mSpace == SimulationData::Space::Planar;
 
     data["BodySegmentSystem"].update(writeSegmentValues(pData.mSegmentDefaults));
@@ -741,6 +746,11 @@ SerializeFormat::readSimulation(const std::string& pText)
     if (simulation.mDampingKnown) simulation.mDamping = settings.get<float>("Damping");
     simulation.mViscosityScale = settings.get<float>("ViscosityScale");
     simulation.mPropulsionScale = settings.get<float>("PropulsionScale");
+    const std::string medium = settings.get<std::string>("Medium", sOriginal);
+    if (medium != sOriginal && medium != sPhysical) settings.child("Medium").fail("is unknown");
+    simulation.mPhysicalMedium = medium == sPhysical;
+    simulation.mDrag = settings.get<float>("MediumDrag", simulation.mDrag);
+    simulation.mDragRatio = settings.get<float>("MediumDragRatio", simulation.mDragRatio);
     if (settings.has("Planar")) simulation.mSpace = settings.get<bool>("Planar") ? SimulationData::Space::Planar : SimulationData::Space::Spatial;
 
     readSegmentValues(reader.child("BodySegmentSystem"), simulation.mSegmentDefaults);

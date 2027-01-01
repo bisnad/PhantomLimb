@@ -64,8 +64,7 @@ public:
         solve([this]
         {
             sim.updateGravity();
-            sim.updateDamping();
-            sim.updatePropulsion();
+            sim.updateMedium();
             sim.updateLength();
         });
         solve([this]

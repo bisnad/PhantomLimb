@@ -123,7 +123,10 @@ SpringSimulation::updateLength()
         MassPoint* point2 = spring->massPoint2();
 
         Vectorf<3> force = spring->direction() * spring->stiffness() * (spring->length() - spring->restLength());
-        force += (point2->velocity() - point1->velocity()) * spring->damping();
+        const Vectorf<3> velocityDiff = point2->velocity() - point1->velocity();
+        if (mMedium == Medium::Original) force += velocityDiff * spring->damping();
+        // otherwise, this would also slow down a spring that turns, as if it was rubbing against the empty space
+        else force += spring->direction() * spring->direction().dot(velocityDiff) * spring->damping();
 
         point1->addForce(force);
         point2->addForce(-force);
@@ -252,7 +255,52 @@ void
 SpringSimulation::updateGravity()
 {
     // not scaled by mass, as in the original software
-    for (MassPoint* point : mMassPoints) point->addForce(mGravity);
+    for (MassPoint* point : mMassPoints) point->addForce(mMedium == Medium::Original ? mGravity : Vectorf<3>(mGravity * point->mass()));
+}
+
+void
+SpringSimulation::updateMedium()
+{
+    if (mMedium == Medium::Physical)
+    {
+        updateDrag();
+        return;
+    }
+
+    updateDamping();
+    updatePropulsion();
+}
+
+void
+SpringSimulation::updateDrag()
+{
+    // Each small piece of a spring feels a force against its own velocity, which changes evenly from one end to the
+    // other. Added up along the spring, and divided between both ends so that the torque is correct, too, this results
+    // in the factors 1/3 and 1/6.
+    for (Spring* spring : mSprings)
+    {
+        MassPoint* point1 = spring->massPoint1();
+        MassPoint* point2 = spring->massPoint2();
+        const Vectorf<3>& dir = spring->direction();
+
+        const auto drag = [&](const Vectorf<3>& pVelocity) -> Vectorf<3>
+        {
+            const Vectorf<3> along = dir * dir.dot(pVelocity);
+            return (along + (pVelocity - along) * mDragRatio) * (-mDrag * spring->length());
+        };
+        const Vectorf<3> drag1 = drag(point1->velocity());
+        const Vectorf<3> drag2 = drag(point2->velocity());
+
+        point1->addForce(drag1 / 3.0f + drag2 / 6.0f);
+        point2->addForce(drag1 / 6.0f + drag2 / 3.0f);
+    }
+
+    // the same as for a spring that turns around its centre, like the inertia
+    for (AngleSpring* spring : mAngleSprings)
+    {
+        const float length = spring->length();
+        spring->addRollTorque(-mDrag * mDragRatio * length * length * length / 12.0f * spring->rollSpeed());
+    }
 }
 
 void

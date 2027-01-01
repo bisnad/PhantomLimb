@@ -12,6 +12,7 @@ simulation, and the best ones become the parents of the next generation.
 | u | directed or angled springs for these bodies |
 | m | what the creature should achieve (only before the start) |
 | v | start and stop. When you stop, the creature keeps the best network. |
+| o | original or physical medium (see below) |
 | x | as fast as possible, or in real time |
 | i | skip this individual: it gets the worst fitness |
 | p | save this individual ("Handpicked") |
@@ -53,6 +54,24 @@ fitness.add(std::make_unique<CustomFitness>("height", [](const Creature& creatur
 The functions for tracked persons need a skeleton that moves in the same way for each individual. Put a recording into
 `EvolutionManager::get().skeletonRecorder()`. To let a creature react to the person, its network needs connections to
 the skeleton: see `NetworkBuilderSettings::mInputNeurons`.
+
+## Medium
+
+Creatures swim in one of two media. Key `o`, `/SetMedium` or `SpringSimulation::setMedium()` changes it. Simulation
+files contain the medium, creature files don't.
+
+- **Original** (default): the formulas of the original software. They always push a spring towards its first point, so
+  nearly any movement makes a creature swim. They are not physical.
+- **Physical**: a thick fluid, in which nothing glides on. It only resists movements, across the body twice as much as
+  along it. To get ahead, a creature needs a wave that runs along its body. Moving to and fro leads nowhere. Creatures
+  are much slower and need more generations.
+
+Creatures have to evolve in the medium they are used in. For the physical medium, use angled springs: directed springs
+can turn a creature without touching the medium.
+
+With `/SetMediumDragRatio`, swimming gets easier (more than 2, as if the body had fins) or nearly impossible (1).
+
+Example: `simulations/physical_worm.json` (drop it on the window), which evolved for 30 generations.
 
 ## Two kinds of evolution
 

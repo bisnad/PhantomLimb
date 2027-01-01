@@ -552,7 +552,7 @@ void ofApp::draw()
 	ofSetColor(160);
 	ofDrawBitmapString("s: surface   l: long lines   c: cross lines   t: texture   +/-: line width   space: pause", 20, 30);
 	ofDrawBitmapString("g: glow   f: focus " + std::string(focus.mEnabled ? "on" : "off") + "   up/down: focal plane at " + ofToString(focus.mDistance, 2) + "   left/right: blur " + ofToString(focus.mMaxBlur, 0), 20, 50);
-	ofDrawBitmapString("b: boundary   r: filled region   a: attraction", 20, 70);
+	ofDrawBitmapString("b: boundary   r: filled region   a: attraction   o: medium (" + std::string(SpringSimulation3D::get().medium() == Medium::Physical ? "physical" : "original") + ")", 20, 70);
 	ofDrawBitmapString("w: save   e: load   n: next creature   k: skeleton   j: show/hide skeleton   or drop a file on the window", 20, 90);
 	ofDrawBitmapString(mNetworkMessage, 20, 110);
 	ofDrawBitmapString(mMessage, 20, 140);
@@ -615,6 +615,12 @@ void ofApp::keyPressed(int key)
 	{
 		mBodySpringType = mBodySpringType == SpringType::Angled ? SpringType::Directed : SpringType::Angled;
 		openBody();
+	}
+	else if (key == 'o')
+	{
+		SpringSimulation3D& simulation = SpringSimulation3D::get();
+		if (EvolutionManager::get().active()) mMessage = "the medium can't be changed during an evolution";
+		else simulation.setMedium(simulation.medium() == Medium::Physical ? Medium::Original : Medium::Physical);
 	}
 	else if (key == 'x') mFastEvolution = !mFastEvolution;
 	else if (key == 'i') EvolutionManager::get().skipIndividual();
