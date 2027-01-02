@@ -1,4 +1,7 @@
 {
+  "Name": "hair",
+  "Type": "hair",
+
   "SimulationFile": "simulations/ultrastiffNoSwim.json",
   "Simulation": {
     "SpringStepSize": 0.05,

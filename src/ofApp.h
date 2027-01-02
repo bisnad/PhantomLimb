@@ -36,7 +36,11 @@ class ofApp : public ofBaseApp
 		void openNextBody(); ///< a body without a network, for the evolution, or the walker
 		void openWalker(); ///< six legs on the ground, with a simple gait
 		void followWalker(); ///< moves the camera along
-		void openNextScene(); ///< simulations for the stage
+		std::vector<std::string> sceneFiles() const; ///< in data/scenes, including those that were added while the app runs
+		void openScene(const std::string& fileName); ///< a simulation for the stage. Keeps the current one if the file is not valid, and throws an exception
+		void openNextScene();
+		void selectScene(const std::string& name);
+		void selectSceneState(const std::string& sceneName, const std::string& stateName); ///< of the current scene if its name is empty
 		void closeScene(); ///< brings back the previous settings and look
 		void showStage(); ///< camera
 		void moveOutlines(); ///< instead of tracked persons
@@ -78,9 +82,8 @@ class ofApp : public ofBaseApp
 		int mBodyIndex = -1;
 
 		// scenes
-		std::vector<std::unique_ptr<dab::pl::Scene>> mScenes;
-		int mSceneIndex = -1;
-		bool mSceneOpen = false;
+		std::unique_ptr<dab::pl::Scene> mScene; ///< nullptr if none is open
+		std::string mSceneFile; ///< the last one that was opened with a key or a command
 		std::string mPreviousSimulation; ///< the settings and boundaries before the scene was opened
 		std::string mPreviousVisualization;
 		bool mOutlinesMove = true;
@@ -103,5 +106,6 @@ class ofApp : public ofBaseApp
 		int mFitnessIndex = 0;
 		bool mFastEvolution = true; ///< as fast as possible, instead of real time
 		std::string mMessage;
-		std::string mNetworkMessage;
+		std::string mNetworkInfo; ///< the ports
+		std::string mNetworkMessage; ///< the ports, or the last error
 };

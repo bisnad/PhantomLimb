@@ -34,10 +34,15 @@ const int sTrackBoundaryCount = 10;
 } // namespace
 
 void
-Scene::build(const std::string& pDataFolder)
+Scene::load(const std::string& pDataFolder, const std::string& pFileName)
 {
-    mSettings.load(pDataFolder, fileName(), specialKeys());
+    mSettings.load(pDataFolder, pFileName, specialKeys());
+    mFileName = pFileName;
+}
 
+void
+Scene::build()
+{
     BodySimulation& simulation = BodySimulation::get();
     const int missingSkeletons = sSkeletonCount - static_cast<int>(simulation.skeletons().size());
     if (missingSkeletons > 0) simulation.addSkeletons(missingSkeletons);
@@ -49,9 +54,21 @@ Scene::build(const std::string& pDataFolder)
 std::string
 Scene::fileName() const
 {
-    std::string result = name();
+    if (!mFileName.empty()) return mFileName;
+
+    std::string result = type();
     std::replace(result.begin(), result.end(), ' ', '_');
     return result + ".json";
+}
+
+int
+Scene::findState(const std::string& pName) const
+{
+    for (int state = 0; state < stateCount(); ++state)
+    {
+        if (SceneSettings::sameName(stateName(state), pName)) return state;
+    }
+    return -1;
 }
 
 int
@@ -100,6 +117,51 @@ Scene::all()
     scenes.push_back(std::make_unique<MonsterScene>());
 
     return scenes;
+}
+
+std::unique_ptr<Scene>
+Scene::create(const std::string& pDataFolder, const std::string& pFileName)
+{
+    const std::string type = SceneSettings::loadHeader(pDataFolder, pFileName).mType;
+    std::string types;
+    for (std::unique_ptr<Scene>& scene : all())
+    {
+        if (SceneSettings::sameName(scene->type(), type))
+        {
+            scene->load(pDataFolder, pFileName);
+            return std::move(scene);
+        }
+        types += (types.empty() ? "" : ", ") + scene->type();
+    }
+
+    throw SerializeException("scenes/" + pFileName + ": Type is unknown: " + type + ". These exist: " + types);
+}
+
+std::string
+Scene::findFile(const std::string& pDataFolder, const std::vector<std::string>& pFileNames, const std::string& pName)
+{
+    std::vector<std::string> found;
+    std::string sameFile; // is called like this
+    std::string names;
+    for (const std::string& file : pFileNames)
+    {
+        if (SceneSettings::sameName(file.substr(0, file.rfind('.')), pName)) sameFile = file;
+        try
+        {
+            const std::string name = SceneSettings::loadHeader(pDataFolder, file).mName;
+            if (SceneSettings::sameName(name, pName)) found.push_back(file);
+            names += (names.empty() ? "" : ", ") + name;
+        }
+        catch (const SerializeException&)
+        {
+            // the mistake is reported when this file is opened
+        }
+    }
+
+    if (found.size() == 1) return found[0];
+    if (!sameFile.empty() && (found.empty() || std::find(found.begin(), found.end(), sameFile) != found.end())) return sameFile;
+    if (found.empty()) throw SerializeException("there is no scene '" + pName + "'. These exist: " + names);
+    throw SerializeException("several files contain a scene '" + pName + "': " + found[0] + ", " + found[1]);
 }
 
 Vectorf<3>

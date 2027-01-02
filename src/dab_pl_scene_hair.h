@@ -16,7 +16,7 @@ namespace pl
 class HairScene : public Scene
 {
 public:
-    std::string name() const override { return "hair"; }
+    std::string type() const override { return "hair"; }
 
 protected:
     std::vector<SceneSettings::SpecialKey> specialKeys() const override;

@@ -15,7 +15,7 @@ namespace pl
 class FlockPolesScene : public FlockScene
 {
 public:
-    std::string name() const override { return "flock of poles"; }
+    std::string type() const override { return "flock of poles"; }
 };
 
 } // namespace pl

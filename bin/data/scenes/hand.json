@@ -1,4 +1,7 @@
 {
+  "Name": "hand",
+  "Type": "hand",
+
   "SimulationFile": "simulations/softSim2.json",
   "Simulation": {
     "SpringStepSize": 0.06,

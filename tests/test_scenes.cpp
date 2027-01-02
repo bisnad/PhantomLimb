@@ -31,7 +31,9 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdio>
 #include <fstream>
+#include <memory>
 #include <vector>
 
 using namespace dab;
@@ -996,6 +998,7 @@ const std::vector<SceneSettings::SpecialKey> sSpecialKeys = { { "Speed", SceneSe
 std::string settingsText(const std::string& pOld = "", const std::string& pNew = "")
 {
     std::string text = R"({
+        "Name": "My Scene", "Type": "strings",
         "SimulationFile": "simulations/softSim2.json",
         "Simulation": { "Damping": 0.2, "SpringStepCount": 4 },
         "Boundaries": [
@@ -1104,6 +1107,99 @@ TEST_CASE("settings files of scenes contain values of body segments and of a sin
     CHECK(spring(1)->dirStiffness() == 0.9f);
 }
 
+/// Scene files that only exist during a test, in a data folder of their own.
+struct SceneFiles
+{
+    explicit SceneFiles(const std::string& pFolder) : mFolder(pFolder) {}
+    ~SceneFiles() { for (const std::string& name : mNames) std::remove((mFolder + "/scenes/" + name).c_str()); }
+
+    void add(const std::string& pName, const std::string& pText)
+    {
+        std::ofstream(mFolder + "/scenes/" + pName) << pText;
+        mNames.push_back(pName);
+    }
+
+    std::string find(const std::string& pName) const
+    {
+        try { return Scene::findFile(mFolder, mNames, pName); }
+        catch (const SerializeException& exception) { return exception.what(); }
+    }
+
+    std::string mFolder;
+    std::vector<std::string> mNames;
+};
+
+TEST_CASE("names of scenes and states can be written in different ways")
+{
+    CHECK(SceneSettings::sameName("pole dance", "Pole_Dance"));
+    CHECK(SceneSettings::sameName("", ""));
+    CHECK(!SceneSettings::sameName("hair", "hairs"));
+    CHECK(!SceneSettings::sameName("pole dance", "poledance"));
+}
+
+TEST_CASE("the file of each scene contains its type, and is found by name")
+{
+    SceneWorld world;
+    std::vector<std::string> files;
+    for (const auto& scene : Scene::all()) files.push_back(scene->fileName());
+    for (const auto& scene : Scene::all())
+    {
+        CAPTURE(scene->type());
+        const std::string file = Scene::findFile(world.folder, files, scene->type());
+        CHECK(file == scene->fileName());
+        const std::unique_ptr<Scene> created = Scene::create(world.folder, file);
+        CHECK(created->type() == scene->type());
+        CHECK(created->name() == scene->type());
+        REQUIRE(created->stateCount() > 0);
+        for (int i = 0; i < created->stateCount(); ++i) CHECK(created->findState(created->stateName(i)) == i);
+        CHECK(created->findState("nothing") == -1);
+    }
+    CHECK(world.body.bodySegments().empty()); // nothing is built yet
+    CHECK(Scene::create(world.folder, "strings.json")->findState("Lifted_Up") == 2);
+}
+
+TEST_CASE("a scene can have several files with different names")
+{
+    SceneWorld world;
+    const std::string strings = SerializeTools::load(world.folder + "/scenes/strings.json");
+    const auto named = [&](const std::string& pName)
+    {
+        std::string text = strings;
+        const std::string old = "\"Name\": \"strings\"";
+        REQUIRE(text.find(old) != std::string::npos);
+        return text.replace(text.find(old), old.size(), "\"Name\": \"" + pName + "\"");
+    };
+    SceneFiles files(world.folder);
+    files.add("test_scene_a.json", named("Opening"));
+    files.add("test_scene_b.json", named("finale"));
+    files.add("test_scene_broken.json", "{ \"Name\": ");
+    CHECK(files.find("opening") == "test_scene_a.json");
+    CHECK(files.find("finale") == "test_scene_b.json");
+    CHECK(files.find("test scene b") == "test_scene_b.json"); // the file is called like this
+    CHECK(files.find("nothing") == "there is no scene 'nothing'. These exist: Opening, finale");
+    CHECK(files.find("../strings") == "there is no scene '../strings'. These exist: Opening, finale");
+
+    // the mistake is explained
+    CHECK(files.find("test_scene_broken") == "test_scene_broken.json");
+    CHECK_THROWS_AS(Scene::create(world.folder, "test_scene_broken.json"), SerializeException);
+
+    // a copy whose name wasn't changed
+    files.add("test_scene_c.json", named("finale"));
+    CHECK(files.find("finale") == "several files contain a scene 'finale': test_scene_b.json, test_scene_c.json");
+    files.add("finale.json", named("finale"));
+    CHECK(files.find("finale") == "finale.json");
+
+    const std::unique_ptr<Scene> scene = Scene::create(world.folder, "test_scene_a.json");
+    CHECK(scene->name() == "Opening");
+    CHECK(scene->type() == "strings");
+    scene->build();
+    CHECK(world.body.bodySegments().size() == 3u * 24);
+
+    files.add("test_scene_d.json", "{ \"Name\": \"x\", \"Type\": \"stings\" }");
+    try { Scene::create(world.folder, "test_scene_d.json"); FAIL("unknown type"); }
+    catch (const SerializeException& exception) { CHECK(std::string(exception.what()).find("scenes/test_scene_d.json: Type is unknown: stings. These exist: strings, hair") == 0); }
+}
+
 TEST_CASE("mistakes in settings files of scenes are explained")
 {
     SceneWorld world;
@@ -1127,6 +1223,10 @@ TEST_CASE("mistakes in settings files of scenes are explained")
     CHECK(message(", \"Loud\": true", "") == "Special.Loud is missing");
     CHECK(message("[ 1, 2 ]", "[ 1, 2, 3 ]") == "Special.Speed must have 2 values");
     CHECK(message("\"CreatureSettings\": \"settings1\"", "\"CreatureSettings\": \"settings9\"") == "States[2].CreatureSettings is not in the list at the beginning of the file: settings9");
+    CHECK(message("\"Name\": \"My Scene\",", "") == "Name is missing");
+    CHECK(message("My Scene", "") == "Name must not be empty");
+    CHECK(message(", \"Type\": \"strings\"", "") == "Type is missing");
+    CHECK(message("closed2", "Closed") == "States[2].Name is the same as that of another state: Closed");
     CHECK(message("softSim2", "hardSim2").find("hardSim2.json") != std::string::npos);
     CHECK(message("\"States\"", "\"States\" 5").find("not a valid JSON text") == 0);
     CHECK(settings.states().size() == 3); // the previous ones

@@ -18,7 +18,7 @@ namespace pl
 class PoleDanceScene : public Scene
 {
 public:
-    std::string name() const override { return "pole dance"; }
+    std::string type() const override { return "pole dance"; }
     bool usesOutlines() const override { return false; }
     bool usesSkeletons() const override { return true; }
 

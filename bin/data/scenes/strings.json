@@ -1,4 +1,7 @@
 {
+  "Name": "strings",
+  "Type": "strings",
+
   "SimulationFile": "simulations/ultrastiffNoSwim.json",
 
   "OutlinesAreObstacles": true,

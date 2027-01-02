@@ -97,6 +97,20 @@ public:
     void load(const std::string& pDataFolder, const std::string& pName, const std::vector<SpecialKey>& pSpecialKeys = {});
     void deserialize(const std::string& pText, const std::string& pDataFolder, const std::vector<SpecialKey>& pSpecialKeys = {});
 
+    /// The beginning of a settings file.
+    struct Header
+    {
+        std::string mName; ///< selects the scene
+        std::string mType; ///< the class with its behavior, see Scene::type()
+    };
+
+    /// Throws a SerializeException if the file is missing, or has no name or type. Ignores all other mistakes.
+    static Header loadHeader(const std::string& pDataFolder, const std::string& pName);
+
+    /// Upper and lower case make no difference, and "_" is the same as a space. So names don't need quotation marks in Max.
+    static bool sameName(const std::string& pName1, const std::string& pName2);
+
+    const std::string& name() const { return mHeader.mName; } ///< empty before loading
     const std::vector<Creatures>& creatures() const { return mCreatures; }
     const std::vector<State>& states() const { return mStates; } ///< at least one after loading
 
@@ -133,6 +147,7 @@ public:
     static bool matches(const std::string& pPattern, const std::string& pName);
 
 protected:
+    Header mHeader;
     SimulationData mSimulationFile;
     std::vector<Creatures> mCreatures;
     std::map<std::string, std::string> mCreatureSettings;

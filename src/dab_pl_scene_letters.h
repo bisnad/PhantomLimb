@@ -16,7 +16,7 @@ namespace pl
 class LettersScene : public Scene
 {
 public:
-    std::string name() const override { return "letters"; }
+    std::string type() const override { return "letters"; }
     bool usesOutlines() const override { return false; }
 
     static std::string boxName(int pLetter) { return "boundary" + std::to_string(3 + pLetter); }

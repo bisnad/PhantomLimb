@@ -33,6 +33,9 @@ public:
     using GatherSettings = std::function<RenderSettings()>;
     using ApplySettings = std::function<void(const RenderSettings&)>;
 
+    using SelectScene = std::function<void(const std::string& pScene)>;
+    using SelectSceneState = std::function<void(const std::string& pScene, const std::string& pState)>; ///< pScene is empty for the current scene
+
     /// Both must exist longer than the listener.
     ControlListener(SimulationSender& pSender, SkeletonTracker& pSkeletonTracker);
 
@@ -41,6 +44,9 @@ public:
 
     /// Without these functions, commands that change how everything is drawn are not available.
     void setRenderFunctions(const GatherSettings& pGather, const ApplySettings& pApply);
+
+    /// Without these functions, commands for scenes are not available. They can throw a std::runtime_error.
+    void setSceneFunctions(const SelectScene& pSelectScene, const SelectSceneState& pSelectState);
 
     /// Files are saved in the subfolder "saved" of this folder, no matter which path is in the message.
     /// Otherwise, every computer in the network could overwrite any file. Files to load can be anywhere. If
@@ -79,6 +85,7 @@ protected:
     void addBoundaryCommands();
     void addSkeletonCommands();
     void addFileCommands();
+    void addSceneCommands();
     void addSenderCommands();
     void addRenderCommands();
     void addStyleCommands();
@@ -93,6 +100,8 @@ protected:
     SkeletonTracker& mSkeletonTracker;
     GatherSettings mGatherSettings;
     ApplySettings mApplySettings;
+    SelectScene mSelectScene;
+    SelectSceneState mSelectSceneState;
     std::string mDataFolder;
     std::multimap<std::string, Command> mCommands;
     std::map<std::string, std::string> mUnsupportedCommands; ///< with the reason

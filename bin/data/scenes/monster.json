@@ -1,4 +1,7 @@
 {
+  "Name": "monster",
+  "Type": "monster",
+
   "SimulationFile": "simulations/softSim2.json",
   "Simulation": {
     "SpringStepSize": 0.04,

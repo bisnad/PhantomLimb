@@ -162,6 +162,28 @@ struct ControlWorld
 
 TEST_SUITE("ControlListener")
 {
+    TEST_CASE_FIXTURE(ControlWorld, "scenes and their states are selected by name")
+    {
+        CHECK(error("/SelectScene strings") == "/SelectScene: there are no scenes");
+        CHECK(error("/SelectSceneState floating") == "/SelectSceneState: there are no scenes");
+
+        std::string selected;
+        listener.setSceneFunctions(
+            [&](const std::string& pScene) { if (pScene == "nothing") throw std::runtime_error("not found"); selected = pScene; },
+            [&](const std::string& pScene, const std::string& pState) { selected = pScene + "|" + pState; });
+        run("/SelectScene strings");
+        CHECK(selected == "strings");
+        run("/SelectSceneState floating");
+        CHECK(selected == "|floating");
+        run("/SelectSceneState strings floating");
+        CHECK(selected == "strings|floating");
+        listener.execute(OscMessage("/SelectSceneState", { "pole dance", "swinging" }));
+        CHECK(selected == "pole dance|swinging");
+        CHECK(error("/SelectScene nothing") == "/SelectScene: not found");
+        CHECK(error("/SelectScene") == "/SelectScene: wrong values, expected (s)");
+        CHECK(error("/SelectSceneState 2") == "/SelectSceneState: wrong values, expected (s) or (s s)");
+    }
+
     TEST_CASE_FIXTURE(ControlWorld, "errors explain what is wrong")
     {
         CHECK(error("/Nothing") == "/Nothing: unknown command");

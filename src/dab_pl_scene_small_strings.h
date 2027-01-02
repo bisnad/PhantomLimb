@@ -17,7 +17,7 @@ namespace pl
 class SmallStringsScene : public Scene
 {
 public:
-    std::string name() const override { return "small strings"; }
+    std::string type() const override { return "small strings"; }
     bool usesSkeletons() const override { return true; }
     void applyState(int pFromState, int pToState, float pMix) const override;
 

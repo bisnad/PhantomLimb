@@ -165,6 +165,24 @@ because otherwise every computer in the network could overwrite any file. Files 
 is not found, one with the same name in the folders `saved`, `creatures`, `simulations` or `visualizations` of
 `bin/data` is used. So the paths in the original Max patches still work.
 
+## Scenes
+
+| Command | Values |
+|---|---|
+| /SelectScene | s scene. Opens it in its first state. If it is open already, it starts again with the current content of its file |
+| /SelectSceneState | s state. Changes the current scene to this state, within the `FadeTime` of the state |
+| /SelectSceneState | s scene, s state. Opens the scene if it is not open yet, and then changes it to this state |
+
+Examples: `/SelectScene strings`, `/SelectSceneState floating`, `/SelectSceneState pole_dance swinging`
+
+- The names are those in the files in `bin/data/scenes` (`Name` at the beginning of the file, and in each state). If no file
+  contains the name of a scene, one that is called like this is used. New files are found while the app is running.
+- Upper and lower case make no difference, and `_` is the same as a space. In Max, a name with spaces must be in quotation
+  marks, or written with `_`: `lifted_up`. Otherwise, it arrives as two names.
+- If the scene or the state doesn't exist, or if there is a mistake in the file, the current scene continues.
+
+See [scenes.md](scenes.md) for the scenes and their states.
+
 ## What the app sends
 
 The senders `BodySender` and `CollisionSender` send to port 57120.

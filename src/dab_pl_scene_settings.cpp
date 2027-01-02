@@ -11,6 +11,7 @@
 #include "dab_pl_sim_spring_simulation.h"
 
 #include <algorithm>
+#include <cctype>
 #include <cmath>
 
 using namespace dab;
@@ -200,6 +201,16 @@ readSpecials(const JsonReader& pParent, std::map<std::string, Special>& pSpecial
     }
 }
 
+SceneSettings::Header
+readHeader(const JsonReader& pData)
+{
+    SceneSettings::Header header;
+    header.mName = pData.get<std::string>("Name");
+    if (header.mName.empty()) pData.child("Name").fail("must not be empty");
+    header.mType = pData.get<std::string>("Type");
+    return header;
+}
+
 /// pGet returns a value of a state, and pSet is called with the value during the fade. Does nothing if all states are equal.
 template<typename Get, typename Set>
 void
@@ -226,6 +237,29 @@ change(const std::vector<State>& pStates, int pFrom, int pTo, float pMix, const 
 
 } // namespace
 
+SceneSettings::Header
+SceneSettings::loadHeader(const std::string& pDataFolder, const std::string& pName)
+{
+    const std::string name = "scenes/" + pName;
+    const std::string text = SerializeTools::load(pDataFolder + "/" + name);
+    try
+    {
+        const nlohmann::json json = JsonReader::parse(text);
+        return readHeader(JsonReader(json, ""));
+    }
+    catch (const SerializeException& exception)
+    {
+        throw SerializeException(name + ": " + exception.what());
+    }
+}
+
+bool
+SceneSettings::sameName(const std::string& pName1, const std::string& pName2)
+{
+    const auto simple = [](char c) { return c == '_' ? ' ' : static_cast<char>(std::tolower(static_cast<unsigned char>(c))); };
+    return pName1.size() == pName2.size() && std::equal(pName1.begin(), pName1.end(), pName2.begin(), [&](char a, char b) { return simple(a) == simple(b); });
+}
+
 void
 SceneSettings::load(const std::string& pDataFolder, const std::string& pName, const std::vector<SpecialKey>& pSpecialKeys)
 {
@@ -246,9 +280,10 @@ SceneSettings::deserialize(const std::string& pText, const std::string& pDataFol
 {
     const nlohmann::json json = JsonReader::parse(pText);
     const JsonReader data(json, "");
-    data.checkKeys({ "SimulationFile", "Simulation", "OutlinesAreObstacles", "Boundaries", "Creatures", "CreatureSettings", "Segments", "Special", "States" });
+    data.checkKeys({ "Name", "Type", "SimulationFile", "Simulation", "OutlinesAreObstacles", "Boundaries", "Creatures", "CreatureSettings", "Segments", "Special", "States" });
 
     SceneSettings result;
+    result.mHeader = readHeader(data);
     result.mSimulationFile = SerializeFormat::readSimulation(SerializeTools::load(pDataFolder + "/" + data.get<std::string>("SimulationFile")));
     const SimulationData& file = result.mSimulationFile;
 
@@ -279,6 +314,10 @@ SceneSettings::deserialize(const std::string& pText, const std::string& pDataFol
         stateData.checkKeys({ "Name", "FadeTime", "LineWidth", "CreatureSettings", "Simulation", "Boundaries", "Segments", "Special" });
         State state = start;
         state.mName = stateData.get<std::string>("Name");
+        for (const State& other : result.mStates)
+        {
+            if (sameName(other.mName, state.mName)) stateData.child("Name").fail("is the same as that of another state: " + state.mName);
+        }
         state.mFadeTime = readNumber(stateData, "FadeTime", 0.0f, 0.0f);
         state.mLineWidth = readNumber(stateData, "LineWidth", state.mLineWidth, 0.0f);
         state.mCreatureSettings = stateData.get<std::string>("CreatureSettings", state.mCreatureSettings);

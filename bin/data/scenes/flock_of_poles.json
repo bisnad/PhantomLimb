@@ -1,4 +1,7 @@
 {
+  "Name": "flock of poles",
+  "Type": "flock of poles",
+
   "SimulationFile": "simulations/softSim2.json",
   "Simulation": {
     "SpringStepSize": 0.0862,

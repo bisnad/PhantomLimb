@@ -1,4 +1,7 @@
 {
+  "Name": "pole dance",
+  "Type": "pole dance",
+
   "SimulationFile": "simulations/ultrastiffNoSwim.json",
 
   "OutlinesAreObstacles": true,

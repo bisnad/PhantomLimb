@@ -1,4 +1,7 @@
 {
+  "Name": "rain",
+  "Type": "rain",
+
   "SimulationFile": "simulations/ultrastiffSwimSim.json",
   "Simulation": {
     "SpringStepSize": 0.052,

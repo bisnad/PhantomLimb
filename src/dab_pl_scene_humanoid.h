@@ -16,7 +16,7 @@ namespace pl
 class HumanoidScene : public Scene
 {
 public:
-    std::string name() const override { return "humanoid"; }
+    std::string type() const override { return "humanoid"; }
     bool usesOutlines() const override { return false; }
     bool usesSkeletons() const override { return true; }
     void applyState(int pFromState, int pToState, float pMix) const override;

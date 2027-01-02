@@ -16,7 +16,7 @@ namespace pl
 class MonsterScene : public Scene
 {
 public:
-    std::string name() const override { return "monster"; }
+    std::string type() const override { return "monster"; }
     bool usesOutlines() const override { return false; }
 
 protected:

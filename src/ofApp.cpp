@@ -6,6 +6,7 @@
 #include "dab_pl_evo_network_builder.h"
 #include "dab_pl_evo_walker_builder.h"
 #include "dab_pl_math_tools.h"
+#include "dab_pl_osc_message.h"
 #include "dab_pl_serialize_tools.h"
 #include "dab_pl_sim_body_segment.h"
 #include "dab_pl_sim_body_simulation.h"
@@ -58,6 +59,8 @@ void ofApp::startNetwork()
 	mComManager.controlListener().setDataFolder(ofToDataPath("", true));
 	mComManager.controlListener().setRenderFunctions([this] { return gatherSettings(); }, [this](const RenderSettings& settings) { applySettings(settings); });
 
+	mComManager.controlListener().setSceneFunctions([this](const std::string& scene) { selectScene(scene); }, [this](const std::string& scene, const std::string& state) { selectSceneState(scene, state); });
+
 	try
 	{
 		mComManager.controlListener().setSkeletonFormat(0, "Kinect");
@@ -72,7 +75,7 @@ void ofApp::startNetwork()
 	{
 		mComManager.listenToCommands();
 		mComManager.listenToSkeletons();
-		mNetworkMessage = "OSC: commands at port " + ofToString(ComManager::sControlPort) + ", skeletons at port " + ofToString(ComManager::sSkeletonPort);
+		mNetworkMessage = mNetworkInfo = "OSC: commands at port " + ofToString(ComManager::sControlPort) + ", skeletons at port " + ofToString(ComManager::sSkeletonPort);
 		for (const std::string name : { "BodySender", "CollisionSender" }) mComManager.sender().addSender(name, "127.0.0.1", ComManager::sSendPort);
 	}
 	catch (const OscException& exception)
@@ -197,11 +200,11 @@ void ofApp::moveSkeleton()
 	SkeletonTrackData data;
 	data.mValid = true;
 	// in scenes that also use the outline, the person walks slowly to and fro
-	const float walk = mSceneOpen && mScenes[mSceneIndex]->usesOutlines() ? 0.12f * sin(mSkeletonTime * 0.3f) : 0.0f;
+	const float walk = mScene != nullptr && mScene->usesOutlines() ? 0.12f * sin(mSkeletonTime * 0.3f) : 0.0f;
 	// on the stage, the person is larger, in the middle of the front half, and y points downwards
 	const auto set = [&](SkeletonJoint joint, float x, float y, float z)
 	{
-		data.position(joint) = mSceneOpen ? Vectorf<3>(0.5f + walk + 1.5f * x, 1.0f - 1.5f * y, 1.5f * z) : Vectorf<3>(x, y, z);
+		data.position(joint) = mScene != nullptr ? Vectorf<3>(0.5f + walk + 1.5f * x, 1.0f - 1.5f * y, 1.5f * z) : Vectorf<3>(x, y, z);
 	};
 	set(SkeletonJoint::Torso, sway, 0.0f, 0.0f);
 	set(SkeletonJoint::Neck, sway * 1.3f, 0.13f, 0.0f);
@@ -251,11 +254,81 @@ void ofApp::removeCreatures()
 }
 
 //--------------------------------------------------------------
+std::vector<std::string> ofApp::sceneFiles() const
+{
+	ofDirectory folder("scenes");
+	folder.allowExt("json");
+	folder.listDir();
+	folder.sort();
+
+	std::vector<std::string> files;
+	for (const ofFile& file : folder.getFiles()) files.push_back(file.getFileName());
+	return files;
+}
+
+//--------------------------------------------------------------
 void ofApp::openNextScene()
 {
-	if (mScenes.empty()) mScenes = Scene::all();
-	mSceneIndex = (mSceneIndex + 1) % static_cast<int>(mScenes.size());
-	Scene& scene = *mScenes[mSceneIndex];
+	const std::vector<std::string> files = sceneFiles();
+	if (files.empty())
+	{
+		mMessage = "there are no files in " + ofToDataPath("scenes");
+		return;
+	}
+
+	// a file that can't be opened is not tried again next time
+	const auto next = std::upper_bound(files.begin(), files.end(), mSceneFile);
+	mSceneFile = next == files.end() ? files.front() : *next;
+	try
+	{
+		openScene(mSceneFile);
+	}
+	catch (const std::runtime_error& exception)
+	{
+		mMessage = exception.what();
+		ofLogError("ofApp") << mMessage;
+	}
+}
+
+//--------------------------------------------------------------
+void ofApp::selectScene(const std::string& name)
+{
+	openScene(Scene::findFile(ofToDataPath("", true), sceneFiles(), name));
+	if (!mNetworkInfo.empty()) mNetworkMessage = mNetworkInfo; // the last error doesn't matter any more
+}
+
+//--------------------------------------------------------------
+void ofApp::selectSceneState(const std::string& sceneName, const std::string& stateName)
+{
+	if (sceneName.empty() && mScene == nullptr) throw OscException("no scene is open");
+
+	// a scene that is open already continues
+	std::string file;
+	if (!sceneName.empty()) file = Scene::findFile(ofToDataPath("", true), sceneFiles(), sceneName);
+	const bool open = !file.empty() && (mScene == nullptr || mScene->fileName() != file);
+
+	// finds the state before anything changes
+	std::unique_ptr<Scene> newScene;
+	if (open) newScene = Scene::create(ofToDataPath("", true), file);
+	const Scene& scene = open ? *newScene : *mScene;
+	const int state = scene.findState(stateName);
+	if (state < 0)
+	{
+		std::string names;
+		for (int i = 0; i < scene.stateCount(); ++i) names += (i == 0 ? "" : ", ") + scene.stateName(i);
+		throw OscException("the scene '" + scene.name() + "' has no state '" + stateName + "'. These exist: " + names);
+	}
+
+	if (open) openScene(file);
+	changeSceneState(state);
+	if (!mNetworkInfo.empty()) mNetworkMessage = mNetworkInfo;
+}
+
+//--------------------------------------------------------------
+void ofApp::openScene(const std::string& fileName)
+{
+	std::unique_ptr<Scene> newScene = Scene::create(ofToDataPath("", true), fileName);
+	mSceneFile = fileName;
 
 	removeCreatures();
 	SerializeTools& tools = SerializeTools::get();
@@ -263,10 +336,11 @@ void ofApp::openNextScene()
 	{
 		mPreviousSimulation = tools.serializeSimulation();
 		mPreviousVisualization = tools.serializeVisualization(gatherSettings());
-		mSceneOpen = true;
+		mScene = std::move(newScene);
+		Scene& scene = *mScene;
 		BodySimulation::get().removeBoundaries();
 		BodyVisualization::get().defaultSegmentStyle().mWidthScale = 6.0f; // the segments of the original creatures are thin
-		scene.build(ofToDataPath("", true));
+		scene.build();
 
 		// the look of all original scenes
 		BodyVisualization::get().update(); // creates the visual segments
@@ -291,7 +365,7 @@ void ofApp::openNextScene()
 		mPreviousSceneState = mSceneState = 0;
 		mSceneFade = 1.0f;
 		showStage();
-		mSkeletonMoves = scene.usesSkeletons() && mOutlinesMove;
+		mSkeletonMoves = scene.usesSkeletons() && mOutlinesMove && !mComManager.skeletonsReceived();
 		if (mSkeletonMoves) mSkeletonTime = 0.0f;
 		mMessage = "scene: " + scene.name() + (scene.usesSkeletons()
 			? ". A demo dancer moves until you press y, or until a tracker sends a skeleton. j shows the skeleton."
@@ -300,17 +374,17 @@ void ofApp::openNextScene()
 	}
 	catch (const std::runtime_error& exception)
 	{
-		removeCreatures();
-		mMessage = "scene " + scene.name() + ": " + exception.what();
-		ofLogError("ofApp") << mMessage;
+		const std::string problem = exception.what();
+		removeCreatures(); // a part of the scene can exist already
+		throw std::runtime_error("scene file " + fileName + ": " + problem);
 	}
 }
 
 //--------------------------------------------------------------
 void ofApp::closeScene()
 {
-	if (!mSceneOpen) return;
-	mSceneOpen = false;
+	if (mScene == nullptr) return;
+	mScene.reset();
 	mMessage.clear();
 
 	BodySimulation::get().removeBoundaries();
@@ -351,8 +425,8 @@ void ofApp::showStage()
 //--------------------------------------------------------------
 void ofApp::changeSceneState(int pState)
 {
-	if (!mSceneOpen) return;
-	const Scene& scene = *mScenes[mSceneIndex];
+	if (mScene == nullptr) return;
+	const Scene& scene = *mScene;
 	if (pState >= scene.stateCount() || pState == mSceneState) return;
 
 	if (mSceneFade < 1.0f) // finish the last fade
@@ -369,8 +443,8 @@ void ofApp::changeSceneState(int pState)
 //--------------------------------------------------------------
 void ofApp::fadeScene()
 {
-	if (!mSceneOpen || mSceneFade >= 1.0f) return;
-	const Scene& scene = *mScenes[mSceneIndex];
+	if (mScene == nullptr || mSceneFade >= 1.0f) return;
+	const Scene& scene = *mScene;
 	mSceneFade = std::min(1.0f, mSceneFade + 1.0f / (33.0f * std::max(0.01f, scene.fadeTime(mSceneState))));
 	scene.applyState(mPreviousSceneState, mSceneState, mSceneFade);
 
@@ -389,11 +463,11 @@ void ofApp::fadeScene()
 //--------------------------------------------------------------
 void ofApp::moveOutlines()
 {
-	if (!mSceneOpen || !mOutlinesMove || !mScenes[mSceneIndex]->usesOutlines()) return;
+	if (mScene == nullptr || !mOutlinesMove || !mScene->usesOutlines()) return;
 	mOutlineTime += 1.0f / 33.0f;
 
 	// one person in each half of the stage, who walks from side to side. If there is a dancer, this is the one in the front
-	const Skeleton* dancer = mScenes[mSceneIndex]->usesSkeletons() ? BodySimulation::get().skeleton(0) : nullptr;
+	const Skeleton* dancer = mScene->usesSkeletons() ? BodySimulation::get().skeleton(0) : nullptr;
 	for (int half = 0; half < (dancer != nullptr ? 1 : 2); ++half)
 	{
 		Boundary* boundary = BodySimulation::get().boundary(Scene::trackBoundaryName(5 * half));
@@ -958,8 +1032,8 @@ void ofApp::keyPressed(int key)
 	else if (key == 'y')
 	{
 		mOutlinesMove = !mOutlinesMove;
-		if (mSceneOpen) mSkeletonMoves = mOutlinesMove && mScenes[mSceneIndex]->usesSkeletons();
-		for (int i = 0; i < 10 && mSceneOpen && !mOutlinesMove; ++i)
+		if (mScene != nullptr) mSkeletonMoves = mOutlinesMove && mScene->usesSkeletons();
+		for (int i = 0; i < 10 && mScene != nullptr && !mOutlinesMove; ++i)
 		{
 			Boundary* boundary = BodySimulation::get().boundary(Scene::trackBoundaryName(i));
 			if (boundary != nullptr) boundary->setActive(false);

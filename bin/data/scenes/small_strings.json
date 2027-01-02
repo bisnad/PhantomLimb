@@ -1,4 +1,7 @@
 {
+  "Name": "small strings",
+  "Type": "small strings",
+
   "SimulationFile": "simulations/softSim2.json",
   "Simulation": { "Damping": 0.1, "ViscosityScale": 0.0, "PropulsionScale": 0.0 },
 

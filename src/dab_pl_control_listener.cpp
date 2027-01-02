@@ -214,6 +214,7 @@ ControlListener::ControlListener(SimulationSender& pSender, SkeletonTracker& pSk
     addBoundaryCommands();
     addSkeletonCommands();
     addFileCommands();
+    addSceneCommands();
     addSenderCommands();
     addRenderCommands();
     addStyleCommands();
@@ -225,6 +226,13 @@ ControlListener::setRenderFunctions(const GatherSettings& pGather, const ApplySe
 {
     mGatherSettings = pGather;
     mApplySettings = pApply;
+}
+
+void
+ControlListener::setSceneFunctions(const SelectScene& pSelectScene, const SelectSceneState& pSelectState)
+{
+    mSelectScene = pSelectScene;
+    mSelectSceneState = pSelectState;
 }
 
 void
@@ -1226,6 +1234,24 @@ ControlListener::addFileCommands()
             pSettings.mLight = light;
         });
     });
+}
+
+void
+ControlListener::addSceneCommands()
+{
+    const auto selectState = [this](const std::string& pScene, const std::string& pState)
+    {
+        if (!mSelectSceneState) throw OscException("there are no scenes");
+        mSelectSceneState(pScene, pState);
+    };
+
+    add("/SelectScene", "s", [this](const OscArguments& a)
+    {
+        if (!mSelectScene) throw OscException("there are no scenes");
+        mSelectScene(a.text(0));
+    });
+    add("/SelectSceneState", "s", [selectState](const OscArguments& a) { selectState("", a.text(0)); });
+    add("/SelectSceneState", "s s", [selectState](const OscArguments& a) { selectState(a.text(0), a.text(1)); });
 }
 
 void

@@ -1,4 +1,7 @@
 {
+  "Name": "humanoid",
+  "Type": "humanoid",
+
   "SimulationFile": "simulations/ultrastiffNoSwim.json",
   "Simulation": {
     "SpringStepSize": 0.05,

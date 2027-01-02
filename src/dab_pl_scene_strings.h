@@ -20,7 +20,7 @@ namespace pl
 class StringsScene : public Scene
 {
 public:
-    std::string name() const override { return "strings"; }
+    std::string type() const override { return "strings"; }
 
 protected:
     std::vector<SceneSettings::SpecialKey> specialKeys() const override;

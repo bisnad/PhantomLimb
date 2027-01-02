@@ -16,7 +16,7 @@ namespace pl
 class RainScene : public Scene
 {
 public:
-    std::string name() const override { return "rain"; }
+    std::string type() const override { return "rain"; }
 
 protected:
     void buildScene() override;

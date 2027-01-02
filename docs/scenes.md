@@ -1,7 +1,18 @@
 # Scenes
 
 Scenes are simulations for the stage. In the original software, each of them was a separate program (folder `scenes`). Key `d`
-in the app opens the next one. The next creature (`n`) gets the previous settings and look back.
+in the app opens the next one, in the alphabetical order of the files. The next creature (`n`) gets the previous settings and look
+back.
+
+During a performance, scenes and their states are selected with OSC messages at port 7400:
+
+```
+/SelectScene strings
+/SelectSceneState floating
+/SelectSceneState pole_dance swinging
+```
+
+See [osc_commands.md](osc_commands.md#scenes) for details.
 
 | Scene | Original | Content |
 | --- | --- | --- |
@@ -271,11 +282,13 @@ of the control patch (`Scene24_Monster_control_new`, October 2017):
 
 ## Settings files
 
-The values of each scene are in `bin/data/scenes`, in a file with the name of the scene, such as `pole_dance.json`. The app reads
-it each time the scene is opened, so it doesn't have to be built or started again after a change.
+The values of each scene are in `bin/data/scenes`, such as `pole_dance.json`. The app reads a file each time the scene is opened, so it
+doesn't have to be built or started again after a change. `/SelectScene` with the name of the current scene loads it again.
 
 | Part | Content |
 | --- | --- |
+| `Name` | selects the scene, for example with `/SelectScene`. Any text |
+| `Type` | which scene this is, from the table at the top. It decides about the behavior that is not in the file |
 | `SimulationFile` | settings of the simulation, such as `simulations/softSim2.json` |
 | `Simulation` | values that replace those of this file: `SpringStepSize`, `SpringStepCount`, `Gravity`, `Damping`, `ViscosityScale`, `PropulsionScale` |
 | `OutlinesAreObstacles` | `true`: creatures stay outside of the outlines of persons. `false`: inside |
@@ -286,6 +299,7 @@ it each time the scene is opened, so it doesn't have to be built or started agai
 | `Special` | values that only this scene knows, see below |
 | `States` | `Name`, `FadeTime` in seconds, `LineWidth`, and everything in `Simulation`, `Boundaries`, `Segments`, `Special` and `CreatureSettings` that is different in this state |
 
+- A scene can have several files: copy one of them, and change its `Name`, but not its `Type`.
 - An `Area` is `[ x1, y1, x2, y2 ]`, with the smaller values first. y points downwards.
 - All states begin with the values in the upper part of the file, not with those of the state before.
 - Numbers change gradually during a fade. As in the original software, something is switched on at the end of a fade, and switched
@@ -323,7 +337,7 @@ Derive a class from `Scene`, and add it to `Scene::all()`. Its files are in two 
 - `bin/data/simulations`: step size, damping, viscosity, gravity and so on. The files for the scenes contain no creatures. Their
   lists of neurons and segments are empty, but belong to the original format.
 
-All other values are in the settings file, which must have the same name as the scene. `buildScene()` adds the creatures with
+All other values are in a settings file with the `Type` of the class. `buildScene()` adds the creatures with
 `restoreCreatures()`. The simplest example is `MonsterScene`.
 
 ## Differences from the original software

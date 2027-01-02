@@ -35,7 +35,10 @@ class Scene
 public:
     virtual ~Scene() = default;
 
-    virtual std::string name() const = 0;
+    /// Which scene this is. The same scene can have several settings files with different names.
+    virtual std::string type() const = 0;
+
+    std::string name() const { return mSettings.name().empty() ? type() : mSettings.name(); } ///< in the settings file
 
     virtual bool usesOutlines() const { return true; } ///< creatures react to the outlines of persons
     virtual bool usesSkeletons() const { return false; } ///< creatures are attached to persons
@@ -52,18 +55,25 @@ public:
     std::string stateName(int pState) const { return mSettings.states()[pState].mName; }
     float fadeTime(int pState) const { return mSettings.states()[pState].mFadeTime; } ///< seconds until this state is reached
 
+    /// Negative if there is no state with this name, see SceneSettings::sameName().
+    int findState(const std::string& pName) const;
+
     /// Changes the scene gradually from one state (pMix = 0) to another (pMix = 1).
     virtual void applyState(int pFromState, int pToState, float pMix) const;
 
-    /// The file with the settings of this scene, in the folder "scenes". It is loaded each time the scene is built.
+    /// The file with the settings, in the folder "scenes". If load() wasn't used, this is the type with "_" instead of spaces.
     std::string fileName() const;
 
     int creatureCount() const;
 
+    /// Loads the settings, but changes nothing in the simulation. Throws a SerializeException if they are not valid.
+    /// pDataFolder contains the folders "creatures", "simulations" and "scenes".
+    void load(const std::string& pDataFolder, const std::string& pFileName);
+
     /// Adds everything to the simulation, and replaces the settings of the simulation. Remove the existing creatures
     /// first. Throws a SerializeException if a file is missing or not valid. In this case, a part of the scene can exist already.
-    /// pDataFolder contains the folders "creatures", "simulations" and "scenes".
-    void build(const std::string& pDataFolder);
+    void build();
+    void build(const std::string& pDataFolder) { load(pDataFolder, fileName()); build(); }
 
     static float width() { return 2.0f; }
     static float height() { return 1.6f; }
@@ -74,8 +84,16 @@ public:
     /// Empty outlines for persons that are switched off. pObstacles: creatures stay outside. Otherwise, they stay inside.
     static std::vector<Boundary> trackBoundaries(bool pObstacles);
 
-    /// All scenes that were adapted so far.
+    /// One scene of each type.
     static std::vector<std::unique_ptr<Scene>> all();
+
+    /// A scene of the type in the settings file, with these settings. Throws a SerializeException if they are not valid.
+    static std::unique_ptr<Scene> create(const std::string& pDataFolder, const std::string& pFileName);
+
+    /// Selects one of the files in the folder "scenes": the one that contains this name, or else the one that is called like
+    /// this. Files with mistakes are left out, unless they are called like this. Throws a SerializeException if there is none,
+    /// or if it is not clear which one is meant.
+    static std::string findFile(const std::string& pDataFolder, const std::vector<std::string>& pFileNames, const std::string& pName);
 
 protected:
     /// Values in the settings file that only this scene knows.
@@ -95,6 +113,7 @@ protected:
     static void straighten(const BodySegment& pSegment, float pMaxRestLength = 1e6f);
 
     SceneSettings mSettings;
+    std::string mFileName; ///< empty before load()
 };
 
 } // namespace pl
