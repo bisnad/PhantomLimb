@@ -12,6 +12,7 @@
 #include "dab_pl_scene_humanoid.h"
 #include "dab_pl_scene_jelly.h"
 #include "dab_pl_scene_letters.h"
+#include "dab_pl_scene_monster.h"
 #include "dab_pl_scene_pole_dance.h"
 #include "dab_pl_scene_rain.h"
 #include "dab_pl_scene_small_strings.h"
@@ -932,6 +933,59 @@ TEST_CASE("letters stay in their boxes, move, and become small")
     run(99);
     CHECK(points(7)[0].y() > 1.2f);
     CHECK(run(200).first > 0.15f);
+}
+
+TEST_CASE("the monster is compact, becomes wild, and calms down again")
+{
+    SceneWorld world;
+    const MonsterScene scene;
+    scene.build(world.folder);
+    REQUIRE(scene.stateCount() == 5);
+    REQUIRE(world.body.bodySegments().size() == 29);
+
+    /// The average length of the springs. Checks that the creature is on the stage.
+    const auto run = [&](int pFrom, int pTo, float pSeconds)
+    {
+        const std::vector<MassPoint*>& points = SpringSimulation::get().massPoints();
+        const int steps = static_cast<int>(33 * pSeconds);
+        float length = 0.0f, farthest = 0.0f;
+        int count = 0;
+        for (int step = 1; step <= steps; ++step)
+        {
+            if (pFrom != pTo) scene.applyState(pFrom, pTo, static_cast<float>(step) / steps);
+            world.run(1);
+            for (const MassPoint* point : points)
+            {
+                const Vec3& position = point->position();
+                REQUIRE(position.allFinite());
+                farthest = std::max({ farthest, -position.x(), position.x() - Scene::width(), -position.y(), position.y() - Scene::height() });
+            }
+            for (const BodySegment* segment : world.body.bodySegments())
+            {
+                for (const DirSpring* spring : segment->springs()) { length += spring->length(); ++count; }
+            }
+        }
+        CHECK(farthest < 0.1f);
+        return length / count;
+    };
+
+    CHECK(run(0, 0, 10.0f) < 0.15f);
+    const Vec3 before = world.first(0).position();
+    CHECK(run(0, 0, 2.0f) < 0.15f);
+    CHECK((world.first(0).position() - before).norm() > 0.001f); // it moves
+
+    CHECK(scene.widthScale(0) < scene.widthScale(1));
+    CHECK(scene.widthScale(1) < scene.widthScale(2));
+
+    run(2, 3, scene.fadeTime(3));
+    CHECK(run(3, 3, 15.0f) > 0.2f); // stretched over the stage
+    run(3, 0, scene.fadeTime(0));
+    run(0, 0, 10.0f);
+    CHECK(run(0, 0, 5.0f) < 0.15f);
+
+    run(0, 4, scene.fadeTime(4));
+    run(4, 4, 5.0f);
+    CHECK(run(4, 4, 5.0f) < 0.1f);
 }
 
 TEST_CASE("poles keep their length while they change their movement")

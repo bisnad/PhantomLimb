@@ -139,6 +139,9 @@
     <ClCompile Include="src\dab_pl_scene_letters.cpp">
       <Filter>src</Filter>
     </ClCompile>
+    <ClCompile Include="src\dab_pl_scene_monster.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
     <ClCompile Include="src\dab_pl_scene_pole_dance.cpp">
       <Filter>src</Filter>
     </ClCompile>
@@ -1527,6 +1530,9 @@
       <Filter>src</Filter>
     </ClInclude>
     <ClInclude Include="src\dab_pl_scene_letters.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="src\dab_pl_scene_monster.h">
       <Filter>src</Filter>
     </ClInclude>
     <ClInclude Include="src\dab_pl_scene_pole_dance.h">

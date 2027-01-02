@@ -16,6 +16,7 @@ in the app opens the next one. The next creature (`n`) gets the previous setting
 | flock of forks | Scene4_Flock2 | 15 evolved forks that do the same in the other direction |
 | rain | Scene5_Rain | 40 triangles that fall slowly through the whole stage, and can bounce off persons |
 | letters | Scene10_Letters | Eight stars in small boxes that look like letters |
+| monster | Scene24_Monster | A large creature with many arms that becomes thicker and wild |
 
 ## The stage
 
@@ -246,6 +247,26 @@ that change all the time. They don't react to persons. The states follow the las
   0.6 for large letters, and 0.01 to 0.1 for small ones.
 - An older version also had a stage where all letters moved down into one box of 26 x 59 cm, as a cage for the dancers. The last
   version doesn't have it any more.
+
+## Monster
+
+A large creature with 28 arms in the whole stage. It doesn't react to persons. The first three states follow the last version
+of the control patch (`Scene24_Monster_control_new`, October 2017):
+
+| State | Fade | Creature |
+| --- | --- | --- |
+| 1 monster | 1 s (new) | compact, moves its arms |
+| 2 thicker | 10 s | lines are 2.6 times wider ("Thickness Increase") |
+| 3 very thick | 10 s | lines are 4.4 times wider. In the patch ("Size Increase"), this followed automatically |
+| 4 wild | 5 s (new) | the springs stretch until the creature fills the stage |
+| 5 small | 5 s (new) | shorter arms, thin lines (preset 4 of the patch) |
+
+- The evolved creature of the original scene (`Generation5_Phenotype7_Handpicked.json`, with soft springs) is lost. Of the three
+  similar ones that are left, `monsters/Generation2_Phenotype5_Handpicked.json` moves the most while it is compact.
+- The original used a step size of 0.0555, and had buttons for values from 0.054 to 0.058. With the available creatures, the
+  simulation gets unstable above 0.045, and the springs stretch until the walls stop them. Therefore, the step size is 0.04, and
+  the state "wild" uses 0.05 on purpose. `/SetSpringSimStepSize 0.0555` makes it much wilder.
+- After "wild", it takes about 10 s until the creature is compact again.
 
 ## Adding a scene
 

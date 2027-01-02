@@ -9,6 +9,7 @@
 #include "dab_pl_scene_humanoid.h"
 #include "dab_pl_scene_jelly.h"
 #include "dab_pl_scene_letters.h"
+#include "dab_pl_scene_monster.h"
 #include "dab_pl_scene_pole_dance.h"
 #include "dab_pl_scene_rain.h"
 #include "dab_pl_scene_small_strings.h"
@@ -60,6 +61,7 @@ Scene::all()
     scenes.push_back(std::make_unique<FlockForksScene>());
     scenes.push_back(std::make_unique<RainScene>());
     scenes.push_back(std::make_unique<LettersScene>());
+    scenes.push_back(std::make_unique<MonsterScene>());
 
     return scenes;
 }
