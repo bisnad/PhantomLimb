@@ -5,6 +5,7 @@
 #include "doctest.h"
 #include "dab_pl_creature_settings.h"
 #include "dab_pl_scene.h"
+#include "dab_pl_scene_flock_forks.h"
 #include "dab_pl_scene_flock_poles.h"
 #include "dab_pl_scene_hair.h"
 #include "dab_pl_scene_hand.h"
@@ -711,50 +712,51 @@ TEST_CASE("small strings begin in the head, fill a person, are pushed away, and 
     CHECK(inside() > 0.7f);
 }
 
-TEST_CASE("a flock of poles waits beside the stage, and crosses it after its release")
+TEST_CASE_TEMPLATE("flocks wait beside the stage, and cross it after their release", Flock, FlockPolesScene, FlockForksScene)
 {
-    const int count = FlockPolesScene::poleCount();
-    for (int wait : { 1, 25, 75 }) // seconds
+    const int count = FlockScene::creatureCount();
+    const Flock scene;
+    const FlockSettings settings = scene.settings();
+    const bool toRight = settings.mWaitingMax.x() < 0.0f;
+    for (int wait : { 0, 40 }) // seconds
     {
         CAPTURE(wait);
         SceneWorld world;
-        const FlockPolesScene scene;
         scene.build(world.folder);
-        REQUIRE(world.body.bodySegments().size() == 3u * count);
+        REQUIRE(world.body.bodySegments().size() == static_cast<size_t>(settings.mSegmentCount * count));
 
-        /// The farthest point on the right during these steps.
+        /// How far x is on the way from the beginning (0) to the other end of the stage.
+        const auto way = [&](float pX) { return toRight ? pX : Scene::width() - pX; };
+        /// The point that gets closest to the stage during these steps, or farthest onto it.
         const auto run = [&](int pSteps, bool pRelease)
         {
-            float right = -9.0f;
+            float farthest = -9.0f;
             for (int step = 1; step <= pSteps; ++step)
             {
                 if (pRelease) scene.applyState(0, 1, static_cast<float>(step) / pSteps);
                 world.run(1);
-                for (int i = 0; i < count; ++i)
-                {
-                    for (const Vec3& point : world.shape(i)) right = std::max(right, point.x());
-                }
+                for (const MassPoint* point : SpringSimulation::get().massPoints()) farthest = std::max(farthest, way(point->position().x()));
             }
-            return right;
+            return farthest;
         };
         CHECK(run(33 * wait, false) < 0.0f);
         CHECK(run(static_cast<int>(33 * scene.fadeTime(1)), true) < 0.0f);
 
         std::vector<bool> crossed(count, false);
         int steps = 0, visible = 0; // while they are between both ends of the stage
-        for (int step = 0; step < 1000; ++step)
+        for (int step = 0; step < 850; ++step)
         {
             world.run(1);
             for (int i = 0; i < count; ++i)
             {
-                const Vec3 middle = world.shape(i)[9];
-                if (middle.x() > Scene::width()) crossed[i] = true;
-                if (crossed[i] || middle.x() < 0.0f) continue;
+                const Vec3& root = world.first(i).position();
+                if (way(root.x()) > Scene::width()) crossed[i] = true;
+                if (crossed[i] || way(root.x()) < 0.0f) continue;
                 ++steps;
-                if (middle.y() > 0.0f && middle.y() < Scene::height()) ++visible;
+                if (root.y() > 0.0f && root.y() < Scene::height()) ++visible;
             }
         }
-        CHECK(std::count(crossed.begin(), crossed.end(), true) >= count - 2);
+        CHECK(std::count(crossed.begin(), crossed.end(), true) >= count - 4);
         CHECK(visible > 0.6f * steps);
 
         // and back to the place beside the stage

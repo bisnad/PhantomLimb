@@ -2,6 +2,7 @@
 */
 
 #include "dab_pl_scene.h"
+#include "dab_pl_scene_flock_forks.h"
 #include "dab_pl_scene_flock_poles.h"
 #include "dab_pl_scene_hair.h"
 #include "dab_pl_scene_hand.h"
@@ -54,6 +55,7 @@ Scene::all()
     scenes.push_back(std::make_unique<JellyScene>());
     scenes.push_back(std::make_unique<SmallStringsScene>());
     scenes.push_back(std::make_unique<FlockPolesScene>());
+    scenes.push_back(std::make_unique<FlockForksScene>());
 
     return scenes;
 }

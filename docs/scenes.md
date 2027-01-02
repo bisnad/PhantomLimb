@@ -13,6 +13,7 @@ in the app opens the next one. The next creature (`n`) gets the previous setting
 | jelly | Scene9_Jelly | A jellyfish with 24 tentacles that breaks into small ones, which gather at a dancer |
 | small strings | Scene11_SmallStrings (v3) | 16 tiny strings that begin as a point in the head of a person, come out, are pushed aside, and swim away |
 | flock of poles | Scene4_Flock1 | 15 evolved poles that wait beside the stage, and cross it when they are released |
+| flock of forks | Scene4_Flock2 | 15 evolved forks that do the same in the other direction |
 
 ## The stage
 
@@ -181,21 +182,27 @@ same person. The states follow the stages of the original control patch (`Scene1
 - The patch sent messages to another computer for the sound (`/StringsSpread`, `/StringsWeakRepulsion`,
   `/StringsStrongRepulsion`). They are not sent.
 
-## Flock of poles
+## Flocks of poles and forks
 
-The creatures don't react to persons. There are two states:
+15 creatures of the same kind cross the stage. They don't react to persons. Both scenes have two states:
 
 | State | Fade | Creatures |
 | --- | --- | --- |
-| 1 waiting | none | they swim in a strip on the left of the stage (`boundary3`), where nobody sees them, so the stage is empty |
-| 2 released | 2 s (new) | they cross both halves of the stage from left to right, and leave it. Most of them need 10 to 15 s on the stage |
+| 1 waiting | none | they swim in an area beside the stage (`boundary3`), where nobody sees them, so the stage is empty |
+| 2 released | 3 s (new) | they cross both halves of the stage, and leave it. Most of them need 10 to 15 s on the stage |
 
-- The evolved pole of the original scene (`Generation11_Phenotype28_Handpicked.json`) is lost. Of the 23 available poles,
-  `poles/Generation64_Phenotype16.json` was the best replacement. It is fast, but turns by 3 to 4 degrees per second.
-- That is why the poles turn towards the stage during the 2 seconds before their release. This is new. In tests, at least 13 of 15
-  crossed the stage. Some swim above or below it for a while.
-- The strip is from -1.1 to -0.5 instead of from -0.8 to -0.2. Otherwise, tails could be visible at the edge of the stage.
-- State 1 brings them back to the strip. The original had no way back.
+The poles wait on the left, and swim to the right. The forks wait at the lower right, and swim to the upper left.
+
+- The evolved creatures of the original scenes (`Generation11_Phenotype28_Handpicked.json` and
+  `Generation4_Phenotype3_Handpicked.json`) are lost. Of the 23 poles and 11 forks that are left,
+  `poles/Generation64_Phenotype16.json` and `forks/Generation44_Phenotype5.json` were the best replacements. They are fast, but
+  slowly turn to the left (3 to 4, and about 2 degrees per second).
+- That is why each creature is turned towards the stage when it is released. This is new. The scene measures in the 3 seconds
+  before in which direction it swims. In tests, all forks and at least 13 of 15 poles crossed the stage. Some swim above or
+  below it for a while.
+- The waiting areas are 30 cm farther away from the stage than in the original. Otherwise, parts of the creatures could be visible.
+- It takes 1 to 2 seconds to open these scenes, because the creatures swim for 10 seconds before.
+- State 1 brings them back to the waiting area. The original had no way back.
 
 ## Adding a scene
 
