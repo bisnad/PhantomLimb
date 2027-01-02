@@ -37,6 +37,7 @@
 #include <cstdio>
 #include <fstream>
 #include <memory>
+#include <random>
 #include <vector>
 
 using namespace dab;
@@ -1164,6 +1165,8 @@ TEST_CASE("the file of each scene contains its type, and is found by name")
 TEST_CASE("a scene can have several files with different names")
 {
     SceneWorld world;
+    const std::string tag = "test_scene_" + std::to_string(std::random_device()()) + "_"; // tests can run at the same time
+    const std::string finale = tag + "finale";
     const std::string strings = SerializeTools::load(world.folder + "/scenes/strings.json");
     const auto named = [&](const std::string& pName)
     {
@@ -1173,34 +1176,34 @@ TEST_CASE("a scene can have several files with different names")
         return text.replace(text.find(old), old.size(), "\"Name\": \"" + pName + "\"");
     };
     SceneFiles files(world.folder);
-    files.add("test_scene_a.json", named("Opening"));
-    files.add("test_scene_b.json", named("finale"));
-    files.add("test_scene_broken.json", "{ \"Name\": ");
-    CHECK(files.find("opening") == "test_scene_a.json");
-    CHECK(files.find("finale") == "test_scene_b.json");
-    CHECK(files.find("test scene b") == "test_scene_b.json"); // the file is called like this
-    CHECK(files.find("nothing") == "there is no scene 'nothing'. These exist: Opening, finale");
-    CHECK(files.find("../strings") == "there is no scene '../strings'. These exist: Opening, finale");
+    files.add(tag + "a.json", named("Opening"));
+    files.add(tag + "b.json", named(finale));
+    files.add(tag + "broken.json", "{ \"Name\": ");
+    CHECK(files.find("opening") == tag + "a.json");
+    CHECK(files.find(finale) == tag + "b.json");
+    CHECK(files.find(tag + "b") == tag + "b.json"); // the file is called like this
+    CHECK(files.find("nothing") == "there is no scene 'nothing'. These exist: Opening, " + finale);
+    CHECK(files.find("../strings") == "there is no scene '../strings'. These exist: Opening, " + finale);
 
     // the mistake is explained
-    CHECK(files.find("test_scene_broken") == "test_scene_broken.json");
-    CHECK_THROWS_AS(Scene::create(world.folder, "test_scene_broken.json"), SerializeException);
+    CHECK(files.find(tag + "broken") == tag + "broken.json");
+    CHECK_THROWS_AS(Scene::create(world.folder, tag + "broken.json"), SerializeException);
 
     // a copy whose name wasn't changed
-    files.add("test_scene_c.json", named("finale"));
-    CHECK(files.find("finale") == "several files contain a scene 'finale': test_scene_b.json, test_scene_c.json");
-    files.add("finale.json", named("finale"));
-    CHECK(files.find("finale") == "finale.json");
+    files.add(tag + "c.json", named(finale));
+    CHECK(files.find(finale) == "several files contain a scene '" + finale + "': " + tag + "b.json, " + tag + "c.json");
+    files.add(finale + ".json", named(finale));
+    CHECK(files.find(finale) == finale + ".json");
 
-    const std::unique_ptr<Scene> scene = Scene::create(world.folder, "test_scene_a.json");
+    const std::unique_ptr<Scene> scene = Scene::create(world.folder, tag + "a.json");
     CHECK(scene->name() == "Opening");
     CHECK(scene->type() == "strings");
     scene->build();
     CHECK(world.body.bodySegments().size() == 3u * 24);
 
-    files.add("test_scene_d.json", "{ \"Name\": \"x\", \"Type\": \"stings\" }");
-    try { Scene::create(world.folder, "test_scene_d.json"); FAIL("unknown type"); }
-    catch (const SerializeException& exception) { CHECK(std::string(exception.what()).find("scenes/test_scene_d.json: Type is unknown: stings. These exist: strings, hair") == 0); }
+    files.add(tag + "d.json", "{ \"Name\": \"x\", \"Type\": \"stings\" }");
+    try { Scene::create(world.folder, tag + "d.json"); FAIL("unknown type"); }
+    catch (const SerializeException& exception) { CHECK(std::string(exception.what()).find("scenes/" + tag + "d.json: Type is unknown: stings. These exist: strings, hair") == 0); }
 }
 
 TEST_CASE("mistakes in settings files of scenes are explained")

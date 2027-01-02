@@ -340,7 +340,8 @@ Derive a class from `Scene`, and add it to `Scene::all()`. Its files are in two 
   lists of neurons and segments are empty, but belong to the original format.
 
 All other values are in a settings file with the `Type` of the class. `buildScene()` adds the creatures with
-`restoreCreatures()`. The simplest example is `MonsterScene`.
+`restoreCreatures()`. The simplest example is `MonsterScene`. `SceneManager` opens
+scenes, fades between their states, and brings back the previous settings afterwards.
 
 ## Differences from the original software
 

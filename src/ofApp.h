@@ -2,7 +2,7 @@
 
 #include "ofMain.h"
 #include "dab_pl_com_manager.h"
-#include "dab_pl_scene.h"
+#include "dab_pl_scene_manager.h"
 #include "dab_pl_sim_boundary.h"
 #include "dab_pl_sim_spring_simulation.h"
 #include "dab_pl_vis_body_renderer.h"
@@ -35,17 +35,13 @@ class ofApp : public ofBaseApp
 		void openBody();
 		void openNextBody(); ///< a body without a network, for the evolution
 		std::vector<std::string> sceneFiles() const; ///< in data/scenes, including those that were added while the app runs
-		void openScene(const std::string& fileName); ///< a simulation for the stage. Keeps the current one if the file is not valid, and throws an exception
+		void setupScenes();
 		void openNextScene();
-		void selectScene(const std::string& name);
-		void selectSceneState(const std::string& sceneName, const std::string& stateName); ///< of the current scene if its name is empty
-		void closeScene(); ///< brings back the previous settings and look
-		void showScene(); ///< camera
+		void onSceneChange(dab::pl::SceneManager::Change change); ///< camera, demonstration and message
+		void showScene(const dab::pl::Scene& scene); ///< camera
 		void showStage(); ///< camera for scenes without a view of their own
 		void followCreature(); ///< moves the camera along, if the scene wants this
 		void moveOutlines(); ///< instead of tracked persons
-		void changeSceneState(int pState);
-		void fadeScene(); ///< between two states
 		void toggleEvolution(); ///< evolves the network of the first creature
 		void selectFitness(int index); ///< what creatures evolve for
 		std::string evolutionText() const;
@@ -82,17 +78,8 @@ class ofApp : public ofBaseApp
 		int mBodyIndex = -1;
 
 		// scenes
-		std::unique_ptr<dab::pl::Scene> mScene; ///< nullptr if none is open
-		std::string mSceneFile; ///< the last one that was opened with a key or a command
-		std::string mPreviousSimulation; ///< the settings and boundaries before the scene was opened
-		std::string mPreviousVisualization;
 		bool mOutlinesMove = true;
 		float mOutlineTime = 0.0f;
-		int mPreviousSceneState = 0;
-		int mSceneState = 0;
-		float mSceneFade = 1.0f; ///< 1: the state is reached
-		float mSceneWidth = 1.0f; ///< of the segments in the file with the look
-		float mSceneAlpha = 1.0f; ///< of the segments in the file with the look
 		dab::pl::Vectorf<3> mFollowedPosition = dab::pl::Vectorf<3>::Zero(); ///< of the creature that the camera follows
 		dab::pl::SpringType mBodySpringType = dab::pl::SpringType::Directed;
 		int mFitnessIndex = 0;

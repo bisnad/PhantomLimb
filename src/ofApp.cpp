@@ -43,6 +43,7 @@ void ofApp::setup()
 	BodyVisualization::get().update();
 	applyTexture();
 	applyRegion();
+	setupScenes();
 	startNetwork();
 	selectFitness(0);
 }
@@ -57,8 +58,6 @@ void ofApp::startNetwork()
 	});
 	mComManager.controlListener().setDataFolder(ofToDataPath("", true));
 	mComManager.controlListener().setRenderFunctions([this] { return gatherSettings(); }, [this](const RenderSettings& settings) { applySettings(settings); });
-
-	mComManager.controlListener().setSceneFunctions([this](const std::string& scene) { selectScene(scene); }, [this](const std::string& scene, const std::string& state) { selectSceneState(scene, state); });
 
 	try
 	{
@@ -199,11 +198,12 @@ void ofApp::moveSkeleton()
 	SkeletonTrackData data;
 	data.mValid = true;
 	// in scenes that also use the outline, the person walks slowly to and fro
-	const float walk = mScene != nullptr && mScene->usesOutlines() ? 0.12f * sin(mSkeletonTime * 0.3f) : 0.0f;
+	const Scene* scene = SceneManager::get().scene();
+	const float walk = scene != nullptr && scene->usesOutlines() ? 0.12f * sin(mSkeletonTime * 0.3f) : 0.0f;
 	// on the stage, the person is larger, in the middle of the front half, and y points downwards
 	const auto set = [&](SkeletonJoint joint, float x, float y, float z)
 	{
-		data.position(joint) = mScene != nullptr ? Vectorf<3>(0.5f + walk + 1.5f * x, 1.0f - 1.5f * y, 1.5f * z) : Vectorf<3>(x, y, z);
+		data.position(joint) = scene != nullptr ? Vectorf<3>(0.5f + walk + 1.5f * x, 1.0f - 1.5f * y, 1.5f * z) : Vectorf<3>(x, y, z);
 	};
 	set(SkeletonJoint::Torso, sway, 0.0f, 0.0f);
 	set(SkeletonJoint::Neck, sway * 1.3f, 0.13f, 0.0f);
@@ -231,13 +231,8 @@ void ofApp::moveSkeleton()
 //--------------------------------------------------------------
 void ofApp::removeCreatures()
 {
-	EvolutionManager::get().stop();
+	SceneManager::get().clear();
 	mSkeletonMoves = false;
-	BodySimulation::get().removeSkeletons();
-	BodySimulation::get().removeBodySegments();
-	NeuralSimulation::get().removeNeurons();
-
-	closeScene();
 }
 
 //--------------------------------------------------------------
@@ -254,21 +249,35 @@ std::vector<std::string> ofApp::sceneFiles() const
 }
 
 //--------------------------------------------------------------
+void ofApp::setupScenes()
+{
+	SceneManager& manager = SceneManager::get();
+	manager.setFiles(ofToDataPath("", true), [this] { return sceneFiles(); });
+	manager.setRenderFunctions([this] { return gatherSettings(); }, [this](const RenderSettings& settings) { applySettings(settings); });
+	manager.setChangeFunction([this](SceneManager::Change change) { onSceneChange(change); });
+	manager.setErrorFunction([](const std::string& error) { ofLogError("ofApp") << error; });
+
+	// if a command works, the last error doesn't matter any more
+	const auto clearError = [this] { if (!mNetworkInfo.empty()) mNetworkMessage = mNetworkInfo; };
+	mComManager.controlListener().setSceneFunctions(
+		[clearError](const std::string& scene)
+		{
+			SceneManager::get().select(scene);
+			clearError();
+		},
+		[clearError](const std::string& scene, const std::string& state)
+		{
+			SceneManager::get().selectState(scene, state);
+			clearError();
+		});
+}
+
+//--------------------------------------------------------------
 void ofApp::openNextScene()
 {
-	const std::vector<std::string> files = sceneFiles();
-	if (files.empty())
-	{
-		mMessage = "there are no files in " + ofToDataPath("scenes");
-		return;
-	}
-
-	// a file that can't be opened is not tried again next time
-	const auto next = std::upper_bound(files.begin(), files.end(), mSceneFile);
-	mSceneFile = next == files.end() ? files.front() : *next;
 	try
 	{
-		openScene(mSceneFile);
+		SceneManager::get().openNext();
 	}
 	catch (const std::runtime_error& exception)
 	{
@@ -278,126 +287,40 @@ void ofApp::openNextScene()
 }
 
 //--------------------------------------------------------------
-void ofApp::selectScene(const std::string& name)
+void ofApp::onSceneChange(SceneManager::Change change)
 {
-	openScene(Scene::findFile(ofToDataPath("", true), sceneFiles(), name));
-	if (!mNetworkInfo.empty()) mNetworkMessage = mNetworkInfo; // the last error doesn't matter any more
-}
-
-//--------------------------------------------------------------
-void ofApp::selectSceneState(const std::string& sceneName, const std::string& stateName)
-{
-	if (sceneName.empty() && mScene == nullptr) throw OscException("no scene is open");
-
-	// a scene that is open already continues
-	std::string file;
-	if (!sceneName.empty()) file = Scene::findFile(ofToDataPath("", true), sceneFiles(), sceneName);
-	const bool open = !file.empty() && (mScene == nullptr || mScene->fileName() != file);
-
-	// finds the state before anything changes
-	std::unique_ptr<Scene> newScene;
-	if (open) newScene = Scene::create(ofToDataPath("", true), file);
-	const Scene& scene = open ? *newScene : *mScene;
-	const int state = scene.findState(stateName);
-	if (state < 0)
+	const Scene* scene = SceneManager::get().scene();
+	if (change == SceneManager::Change::Closed)
 	{
-		std::string names;
-		for (int i = 0; i < scene.stateCount(); ++i) names += (i == 0 ? "" : ", ") + scene.stateName(i);
-		throw OscException("the scene '" + scene.name() + "' has no state '" + stateName + "'. These exist: " + names);
+		mSkeletonMoves = false;
+		mMessage.clear();
+		mCamera.setFov(60.0f);
+		mCamera.setTarget(glm::vec3(0.0f, 0.0f, 0.0f));
+		mCamera.setPosition(0.0f, 0.65f, 0.85f);
+		mCamera.lookAt(glm::vec3(0.0f, 0.05f, 0.0f));
 	}
-
-	if (open) openScene(file);
-	changeSceneState(state);
-	if (!mNetworkInfo.empty()) mNetworkMessage = mNetworkInfo;
-}
-
-//--------------------------------------------------------------
-void ofApp::openScene(const std::string& fileName)
-{
-	std::unique_ptr<Scene> newScene = Scene::create(ofToDataPath("", true), fileName);
-	mSceneFile = fileName;
-
-	removeCreatures();
-	SerializeTools& tools = SerializeTools::get();
-	try
+	else if (change == SceneManager::Change::Opened)
 	{
-		mPreviousSimulation = tools.serializeSimulation();
-		mPreviousVisualization = tools.serializeVisualization(gatherSettings());
-		mScene = std::move(newScene);
-		Scene& scene = *mScene;
-		BodySimulation::get().removeBoundaries();
-		BodyVisualization::get().defaultSegmentStyle().mWidthScale = 6.0f; // the segments of the original creatures are thin
-		scene.build();
-
-		// the look of all original scenes
-		BodyVisualization::get().update(); // creates the visual segments
-		RenderSettings settings = tools.restoreVisualization(ofToDataPath("visualizations/visSave.json", true));
-		settings.mLight = gatherSettings().mLight; // not part of these files
-		settings.mShowBoundaries = mShowBoundaries;
-		applySettings(settings);
-
-		// the file contains only the first 16 creatures, and the others look the same
-		const auto& segments = BodyVisualization::get().visualBodySegments();
-		for (size_t i = 1; i < segments.size(); ++i) segments[i]->style() = segments[0]->style();
-		if (!segments.empty()) BodyVisualization::get().defaultSegmentStyle() = segments[0]->style(); // for parts that break off later
-		mSceneAlpha = segments.empty() ? 1.0f : segments[0]->style().mColor[3];
-		mSceneWidth = segments.empty() ? 1.0f : segments[0]->style().mWidthScale;
-		for (const auto& segment : segments)
-		{
-			segment->style().mColor[3] = mSceneAlpha * scene.segmentAlpha(segment->name(), 0);
-			segment->style().mWidthScale = mSceneWidth * scene.widthScale(0);
-		}
-
+		showScene(*scene);
 		mOutlineTime = 0.0f;
-		mPreviousSceneState = mSceneState = 0;
-		mSceneFade = 1.0f;
-		showScene();
-		mSkeletonMoves = scene.usesSkeletons() && mOutlinesMove && !mComManager.skeletonsReceived();
+		mSkeletonMoves = scene->usesSkeletons() && mOutlinesMove && !mComManager.skeletonsReceived();
 		if (mSkeletonMoves) mSkeletonTime = 0.0f;
-		mMessage = "scene: " + scene.name() + (scene.usesSkeletons()
+		mMessage = "scene: " + scene->name() + (scene->usesSkeletons()
 			? ". A demo dancer moves until you press y, or until a tracker sends a skeleton. j shows the skeleton."
-			: scene.usesOutlines() ? ". Outlines of persons move through it until you press y, and can be set with OSC." : ".");
-		if (scene.stateCount() > 1) mMessage += " 1 to " + ofToString(scene.stateCount()) + ": states.";
+			: scene->usesOutlines() ? ". Outlines of persons move through it until you press y, and can be set with OSC." : ".");
+		if (scene->stateCount() > 1) mMessage += " 1 to " + ofToString(scene->stateCount()) + ": states.";
 	}
-	catch (const std::runtime_error& exception)
+	else
 	{
-		const std::string problem = exception.what();
-		removeCreatures(); // a part of the scene can exist already
-		throw std::runtime_error("scene file " + fileName + ": " + problem);
+		const int state = SceneManager::get().state();
+		mMessage = "scene: " + scene->name() + ", state " + ofToString(state + 1) + ": " + scene->stateName(state);
 	}
 }
 
 //--------------------------------------------------------------
-void ofApp::closeScene()
+void ofApp::showScene(const Scene& scene)
 {
-	if (mScene == nullptr) return;
-	mScene.reset();
-	mMessage.clear();
-
-	BodySimulation::get().removeBoundaries();
-	try
-	{
-		SerializeTools::get().deserializeSimulation(mPreviousSimulation);
-		RenderSettings settings = SerializeTools::get().deserializeVisualization(mPreviousVisualization);
-		settings.mLight = gatherSettings().mLight; // not part of these files
-		settings.mShowBoundaries = mShowBoundaries;
-		applySettings(settings);
-	}
-	catch (const std::runtime_error& exception)
-	{
-		ofLogError("ofApp") << "the settings before the scene can't be restored: " << exception.what();
-	}
-
-	mCamera.setFov(60.0f);
-	mCamera.setTarget(glm::vec3(0.0f, 0.0f, 0.0f));
-	mCamera.setPosition(0.0f, 0.65f, 0.85f);
-	mCamera.lookAt(glm::vec3(0.0f, 0.05f, 0.0f));
-}
-
-//--------------------------------------------------------------
-void ofApp::showScene()
-{
-	const SceneSettings::View* view = mScene->view();
+	const SceneSettings::View* view = scene.view();
 	if (view == nullptr)
 	{
 		showStage();
@@ -415,8 +338,9 @@ void ofApp::showScene()
 //--------------------------------------------------------------
 void ofApp::followCreature()
 {
-	if (mScene == nullptr || mScene->view() == nullptr) return;
-	const std::string& name = mScene->view()->mFollow;
+	const Scene* scene = SceneManager::get().scene();
+	if (scene == nullptr || scene->view() == nullptr) return;
+	const std::string& name = scene->view()->mFollow;
 	if (name.empty() || BodySimulation::get().bodySegment(name) == nullptr) return;
 
 	const Vectorf<3> position = Creature(name).center();
@@ -447,51 +371,14 @@ void ofApp::showStage()
 }
 
 //--------------------------------------------------------------
-void ofApp::changeSceneState(int pState)
-{
-	if (mScene == nullptr) return;
-	const Scene& scene = *mScene;
-	if (pState >= scene.stateCount() || pState == mSceneState) return;
-
-	if (mSceneFade < 1.0f) // finish the last fade
-	{
-		mSceneFade = 0.99999f;
-		fadeScene();
-	}
-	mPreviousSceneState = mSceneState;
-	mSceneState = pState;
-	mSceneFade = 0.0f;
-	mMessage = "scene: " + scene.name() + ", state " + ofToString(pState + 1) + ": " + scene.stateName(pState);
-}
-
-//--------------------------------------------------------------
-void ofApp::fadeScene()
-{
-	if (mScene == nullptr || mSceneFade >= 1.0f) return;
-	const Scene& scene = *mScene;
-	mSceneFade = std::min(1.0f, mSceneFade + 1.0f / (33.0f * std::max(0.01f, scene.fadeTime(mSceneState))));
-	scene.applyState(mPreviousSceneState, mSceneState, mSceneFade);
-
-	const float fromWidth = scene.widthScale(mPreviousSceneState);
-	const float toWidth = scene.widthScale(mSceneState);
-	for (const auto& segment : BodyVisualization::get().visualBodySegments())
-	{
-		if (fromWidth != toWidth) segment->style().mWidthScale = mSceneWidth * (fromWidth + (toWidth - fromWidth) * mSceneFade);
-
-		const float from = scene.segmentAlpha(segment->name(), mPreviousSceneState);
-		const float to = scene.segmentAlpha(segment->name(), mSceneState);
-		if (from != to) segment->style().mColor[3] = mSceneAlpha * (from + (to - from) * mSceneFade); // keeps colors from OSC commands otherwise
-	}
-}
-
-//--------------------------------------------------------------
 void ofApp::moveOutlines()
 {
-	if (mScene == nullptr || !mOutlinesMove || !mScene->usesOutlines()) return;
+	const Scene* scene = SceneManager::get().scene();
+	if (scene == nullptr || !mOutlinesMove || !scene->usesOutlines()) return;
 	mOutlineTime += 1.0f / 33.0f;
 
 	// one person in each half of the stage, who walks from side to side. If there is a dancer, this is the one in the front
-	const Skeleton* dancer = mScene->usesSkeletons() ? BodySimulation::get().skeleton(0) : nullptr;
+	const Skeleton* dancer = scene->usesSkeletons() ? BodySimulation::get().skeleton(0) : nullptr;
 	for (int half = 0; half < (dancer != nullptr ? 1 : 2); ++half)
 	{
 		Boundary* boundary = BodySimulation::get().boundary(Scene::trackBoundaryName(5 * half));
@@ -803,7 +690,7 @@ void ofApp::update()
 		{
 			if (mSkeletonMoves) moveSkeleton();
 			moveOutlines();
-			fadeScene();
+			SceneManager::get().update();
 			BodySimulation::get().update();
 			evolution.update();
 		}
@@ -998,13 +885,14 @@ void ofApp::keyPressed(int key)
 	else if (key == 'v') toggleEvolution();
 	else if (key == 'z') openNextBody();
 	else if (key == 'd') openNextScene();
-	else if (key >= '1' && key <= '9') changeSceneState(key - '1');
-	else if (key == '0') changeSceneState(9);
+	else if (key >= '1' && key <= '9') SceneManager::get().selectState(key - '1');
+	else if (key == '0') SceneManager::get().selectState(9);
 	else if (key == 'y')
 	{
 		mOutlinesMove = !mOutlinesMove;
-		if (mScene != nullptr) mSkeletonMoves = mOutlinesMove && mScene->usesSkeletons();
-		for (int i = 0; i < 10 && mScene != nullptr && !mOutlinesMove; ++i)
+		const Scene* scene = SceneManager::get().scene();
+		if (scene != nullptr) mSkeletonMoves = mOutlinesMove && scene->usesSkeletons();
+		for (int i = 0; i < 10 && scene != nullptr && !mOutlinesMove; ++i)
 		{
 			Boundary* boundary = BodySimulation::get().boundary(Scene::trackBoundaryName(i));
 			if (boundary != nullptr) boundary->setActive(false);
