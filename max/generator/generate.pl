@@ -22,8 +22,18 @@ my $gap = 6;
 my $pageWidth = 1260;
 my $pageTop = 92;
 
+# Menus that the patch fills itself when it is opened, and after a file was saved: folder, text in the files, and command that
+# saves such a file. See file_menu.js.
+my %fileMenus = (
+    simulations => ["SimulationSettings", "/SaveSimulation"],
+    visualizations => ["GLPanelSettings", "/SaveVisualization"]);
+
+sub configFiles { my $kind = shift; return map { "$kind/" . basename($_) } sort glob("$folder/../../configs/$kind/*.json"); }
+
 # suggestions for text fields
 my %lists = (
+    simulations => [configFiles("simulations")],
+    visualizations => [configFiles("visualizations")],
     scenes => [qw(flock_of_forks flock_of_poles hair hand humanoid jelly letters monster pole_dance rain small_strings strings walker)],
     creatures => [qw(creatures/angled_worm.json creatures/angled_sixlegs.json creatures/angled_sixlegs_3d.json creatures/humanoid.json creatures/stick.json
         creatures/forks/Generation44_Phenotype5.json creatures/hands/hand_base_soft.json creatures/humanoids/humanoid_base_soft.json creatures/jellies/Jelly.json
@@ -56,7 +66,7 @@ while (<$in>)
         $text =~ /^\s*(\??)(\S+) ([^=(~]+?)(?:=([^(~]*?))?(?: ~([-\d.]+),([-\d.]+))?(?: \((.*)\))?$/ or die "$address: can't read the parameter: $text";
         my $p = { optional => $1 ne "", type => $2, name => $3, default => $4, min => $5, max => $6, hint => $7 };
         if ($p->{type} =~ /^m:(.*)/) { $p->{options} = [split(/,/, $1)]; $p->{type} = "m"; }
-        if ($p->{type} =~ /^p:(.*)/) { $p->{list} = $lists{$1} or die "no list $1"; $p->{type} = "s"; }
+        if ($p->{type} =~ /^p:(.*)/) { $p->{list} = $lists{$1} or die "no list $1"; $p->{listName} = $1; $p->{type} = "s"; }
         if ($p->{type} =~ /^(l|L)$/ && $p->{name} =~ s/^(\S+\*) //) { $p->{kind} = $1; }
         push @parameters, $p;
     }
@@ -301,6 +311,20 @@ sub addCommand
                 my $set = addObject($patcher, "prepend set", 1, 1, $pfx, $py + 155);
                 connectBoxes($patcher, $menu, 1, $set, 0);
                 connectBoxes($patcher, $set, 0, $box, 0);
+                if (my $fileMenu = $fileMenus{$p->{listName}})
+                {
+                    my ($marker, $saveCommand) = @$fileMenu;
+                    my $receive = addObject($patcher, "r $sendName", 0, 1, $pfx + 120, $py + 30);
+                    my $saved = addObject($patcher, "route $saveCommand", 2, 2, $pfx + 120, $py + 55);
+                    my $bang = addObject($patcher, "t b", 1, 1, $pfx + 120, $py + 80);
+                    my $wait = addObject($patcher, "delay 1000", 2, 1, $pfx + 120, $py + 105); # until the app has written it
+                    my $files = addObject($patcher, "js file_menu.js $p->{listName} $marker", 1, 1, $pfx + 120, $py + 130);
+                    connectBoxes($patcher, $receive, 0, $saved, 0);
+                    connectBoxes($patcher, $saved, 0, $bang, 0);
+                    connectBoxes($patcher, $bang, 0, $wait, 0);
+                    connectBoxes($patcher, $wait, 0, $files, 0);
+                    connectBoxes($patcher, $files, 0, $menu, 0);
+                }
             }
             $pfx += 110;
         }

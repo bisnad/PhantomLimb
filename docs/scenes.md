@@ -50,6 +50,10 @@ A scene can be built with [OSC commands](osc_commands.md), and then be saved:
 boundaries, attractions, attachments to skeletons, settings of the simulation, colors, wings, light, glow, and the camera if the
 mouse has moved it. The creatures continue, and the new scene is the current one.
 
+The scene file itself contains no settings, only the names of three files in which they are. `/RestoreSimulation` followed by
+`/SaveScene` therefore doesn't change the scene file, but `configs/simulations/scenes/<scene>/start.json`. This is a copy: the file
+that was restored is not mentioned, and later changes of it have no effect on the scene.
+
 `/SaveSceneState` adds a state with the same content, apart from the camera. This also works with the scenes in the table above.
 To change one of them without changing its file, open it, change it, and save it with `/SaveScene` and another name.
 

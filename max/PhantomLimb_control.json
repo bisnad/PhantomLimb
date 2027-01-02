@@ -890,10 +890,10 @@
       1
      ],
      "Scenes::RestoreSimulation_file" : [
-      "my_simulation.json"
+      "simulations/softSwimSim.json"
      ],
      "Scenes::RestoreVisualization_file" : [
-      "my_look.json"
+      "visualizations/visSave.json"
      ],
      "Scenes::SaveCreature_file" : [
       "my_creature.json"

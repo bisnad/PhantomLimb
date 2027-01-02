@@ -528,6 +528,27 @@ TEST_CASE("states are added to files of any layout")
     CHECK_THROWS_AS(SceneFile::setState("{ \"Name\": \"x\" }", state, -1), SerializeException);
 }
 
+TEST_CASE("settings that were restored from a file are part of the scene when it is saved again")
+{
+    SavingWorld world;
+    SpringSimulation& springs = SpringSimulation::get();
+    springs.setViscosityScale(0.02f);
+    BodySimulation::get().setSpringSimStepCount(50);
+    world.manager.storeDefaults();
+    world.manager.startNew();
+    const std::string name = world.save("restored");
+
+    SerializeTools::get().restoreSimulation(world.folder + "/simulations/softSim2.json"); // only contains settings
+    world.save("restored");
+
+    world.manager.startNew();
+    CHECK(springs.viscosityScale() == doctest::Approx(0.02f));
+    world.manager.select(name);
+    CHECK(springs.viscosityScale() == doctest::Approx(0.2523f));
+    CHECK(BodySimulation::get().springStepCount() == 20);
+    world.manager.forgetDefaults();
+}
+
 TEST_CASE("a new scene begins with the default settings")
 {
     // other tests have no defaults

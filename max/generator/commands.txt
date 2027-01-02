@@ -19,9 +19,9 @@
 
 == Scenes | Files | 1
 /SaveSimulation | - | s file=my_simulation.json | Saves all creatures, neurons, boundaries and settings of the simulation in `configs/saved`
-/RestoreSimulation | - | s file=my_simulation.json | Adds the creatures, neurons and boundaries of the file, and replaces the settings. Press `/ClearSimulation` first if something exists already
+/RestoreSimulation | - | p:simulations file=simulations/softSwimSim.json | Adds the creatures, neurons and boundaries of the file, and replaces the settings. Press `/ClearSimulation` first if something exists already
 /SaveVisualization | - | s file=my_look.json | Saves the appearance: colors, line widths, glow, light and wings
-/RestoreVisualization | - | s file=my_look.json | Restores the appearance from a file, without the light
+/RestoreVisualization | - | p:visualizations file=visualizations/visSave.json | Restores the appearance from a file, without the light
 /SaveCreature | - | s segment=arm (any segment of the creature); s file=my_creature.json | Saves a whole creature with its neurons, motors and sensors
 /RestoreCreature | - | s name=creature0 (beginning of the names of its segments and neurons); f3 position=0.5,0.5,0.5; f3 direction=0,1,0; ?f scale=1 (size, default: 1); p:creatures file=creatures/angled_worm.json | Adds a creature from a file
 /StoreCreatureSettings | - | s settings=soft (name for the values); p:creatures file=creatures/angled_worm.json | Reads the values of a creature file, such as stiffnesses and neurons, and keeps them under a name
