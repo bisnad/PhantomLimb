@@ -65,10 +65,10 @@ SceneManager::selectState(const std::string& pSceneName, const std::string& pSta
     if (pSceneName.empty() && mScene == nullptr) throw std::runtime_error("no scene is open");
 
     std::unique_ptr<Scene> newScene;
-    if (!pSceneName.empty())
+    if (!pSceneName.empty() || mCleared)
     {
-        const std::string file = Scene::findFile(mConfigFolder, files(), pSceneName);
-        if (mScene == nullptr || mScene->fileName() != file) newScene = Scene::create(mConfigFolder, file);
+        const std::string file = pSceneName.empty() ? mScene->fileName() : Scene::findFile(mConfigFolder, files(), pSceneName);
+        if (mScene == nullptr || mCleared || mScene->fileName() != file) newScene = Scene::create(mConfigFolder, file);
     }
 
     // finds the state before anything changes
@@ -89,6 +89,11 @@ void
 SceneManager::selectState(int pState)
 {
     if (mScene == nullptr || pState < 0 || pState >= mScene->stateCount()) return;
+    if (mCleared)
+    {
+        open(Scene::create(mConfigFolder, mScene->fileName()));
+        if (pState >= mScene->stateCount()) return; // the file can have changed
+    }
     const bool saved = mScene->snapshot(pState) != nullptr;
     if (pState == mState && (!saved || fading())) return;
 
@@ -103,6 +108,15 @@ SceneManager::selectState(int pState)
     mState = pState;
     mFade = 0.0f;
     notify(Change::StateSelected);
+}
+
+void
+SceneManager::simulationCleared()
+{
+    if (mScene == nullptr) return;
+    mCleared = true;
+    mSnapshotFade.reset(); // there is nothing left to fade
+    mFade = 1.0f;
 }
 
 void
@@ -238,6 +252,7 @@ SceneManager::save(const std::string& pSceneName)
         mPreviousVisualization = mDefaultVisualization;
     }
     mScene = std::move(scene);
+    mCleared = false;
     mFileName = file;
     mReached.reset();
     mSnapshotFade.reset();
@@ -270,6 +285,7 @@ SceneManager::saveState(const std::string& pSceneName, const std::string& pState
     if (mScene == nullptr || mScene->fileName() != file) return;
 
     mScene->load(mConfigFolder, file);
+    mCleared = false;
     mSnapshotFade.reset();
     mPreviousState = mState = mScene->findState(state.mName);
     mFade = 1.0f;
@@ -311,6 +327,7 @@ SceneManager::close()
 {
     if (mScene == nullptr) return;
     mScene.reset();
+    mCleared = false;
     mSnapshotFade.reset();
     mReached.reset();
     mFade = 1.0f;

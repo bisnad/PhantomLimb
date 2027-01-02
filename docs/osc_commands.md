@@ -40,7 +40,7 @@ Errors are shown in the window of the app, and in its console.
 | /SetGroundHeight | **f** height | Distance of the ground plane from the origin, along its normal |
 | /SetGroundNormal | **f3** normal (not zero) | Direction that points upwards, away from the ground. Can make a slope |
 | /SetGroundFriction | **f** friction (not negative) | How well creatures can push themselves off the ground. 0: ice, 1: rubber |
-| /ClearSimulation |  | Removes all creatures, neurons, motors, sensors and boundaries |
+| /ClearSimulation |  | Removes all creatures, neurons, motors, sensors and boundaries, but keeps the settings. Selecting a state of the scene opens it again |
 | /RemoveCreature | **s** name (regular expression without `_reg_`) | Removes all segments and neurons whose names contain this text |
 
 ## Body segments
@@ -234,7 +234,7 @@ the format of the tracker. See [skeleton_formats.md](skeleton_formats.md).
 | Command | Parameters | What it does |
 |---|---|---|
 | /SaveSimulation | **s** file | Saves all creatures, neurons, boundaries and settings of the simulation in `configs/saved` |
-| /RestoreSimulation | **s** file | Replaces the simulation by the one in the file |
+| /RestoreSimulation | **s** file | Adds the creatures, neurons and boundaries of the file, and replaces the settings. Press `/ClearSimulation` first if something exists already |
 | /SaveVisualization | **s** file | Saves the appearance: colors, line widths, glow, light and wings |
 | /RestoreVisualization | **s** file | Restores the appearance from a file, without the light |
 | /SaveCreature | **s** segment (any segment of the creature), **s** file | Saves a whole creature with its neurons, motors and sensors |

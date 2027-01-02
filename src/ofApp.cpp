@@ -214,6 +214,7 @@ void ofApp::setupScenes()
 			SceneManager::get().selectState(scene, state);
 			clearError();
 		});
+	mComManager.controlListener().setClearedFunction([] { SceneManager::get().simulationCleared(); });
 	mComManager.controlListener().setSceneFileFunctions(
 		[clearError]
 		{
@@ -662,8 +663,18 @@ void ofApp::keyPressed(int key)
 	else if (key == 'v') toggleEvolution();
 	else if (key == 'z') openNextBody();
 	else if (key == 'd') openNextScene();
-	else if (key >= '1' && key <= '9') SceneManager::get().selectState(key - '1');
-	else if (key == '0') SceneManager::get().selectState(9);
+	else if (key >= '0' && key <= '9')
+	{
+		try
+		{
+			SceneManager::get().selectState(key == '0' ? 9 : key - '1');
+		}
+		catch (const std::runtime_error& exception)
+		{
+			mMessage = exception.what();
+			ofLogError("ofApp") << mMessage;
+		}
+	}
 	else if (key == 'y')
 	{
 		mOutlinesMove = !mOutlinesMove;

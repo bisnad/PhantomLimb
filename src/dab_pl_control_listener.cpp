@@ -341,7 +341,7 @@ ControlListener::addSimulationCommands()
         SpringSimulation::get().ground().setFriction(a.number(0));
     });
 
-    add("/ClearSimulation", "", [](const OscArguments&)
+    add("/ClearSimulation", "", [this](const OscArguments&)
     {
         BodySimulation& simulation = BodySimulation::get();
         simulation.removeMotorNeurons();
@@ -349,6 +349,7 @@ ControlListener::addSimulationCommands()
         simulation.removeBodySegments();
         simulation.removeBoundaries();
         NeuralSimulation::get().removeNeurons();
+        if (mCleared) mCleared();
     });
 
     // as in the original software, the name is a regular expression without "_reg_"

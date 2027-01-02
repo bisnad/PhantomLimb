@@ -3620,7 +3620,7 @@
        {
         "box" : {
          "fontsize" : 10,
-         "hint" : "Replaces the simulation by the one in the file",
+         "hint" : "Adds the creatures, neurons and boundaries of the file, and replaces the settings. Press /ClearSimulation first if something exists already",
          "id" : "obj-75",
          "maxclass" : "textbutton",
          "numinlets" : 1,
@@ -13160,7 +13160,7 @@
        {
         "box" : {
          "fontsize" : 10,
-         "hint" : "Removes all creatures, neurons, motors, sensors and boundaries",
+         "hint" : "Removes all creatures, neurons, motors, sensors and boundaries, but keeps the settings. Selecting a state of the scene opens it again",
          "id" : "obj-214",
          "maxclass" : "textbutton",
          "numinlets" : 1,

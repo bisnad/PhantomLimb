@@ -55,6 +55,9 @@ public:
     /// The same for commands that create scenes.
     void setSceneFileFunctions(const NewScene& pNewScene, const SaveScene& pSaveScene, const SaveSceneState& pSaveState);
 
+    /// Is called after /ClearSimulation has removed everything, including the creatures of a scene.
+    void setClearedFunction(const std::function<void()>& pCleared) { mCleared = pCleared; }
+
     /// Files are saved in the subfolder "saved" of this folder, no matter which path is in the message.
     /// Otherwise, every computer in the network could overwrite any file. Files to load can be anywhere. If
     /// they are not found, files with the same name in "saved", "creatures", "simulations" and
@@ -112,6 +115,7 @@ protected:
     NewScene mNewScene;
     SaveScene mSaveScene;
     SaveSceneState mSaveSceneState;
+    std::function<void()> mCleared;
     std::string mConfigFolder;
     std::multimap<std::string, Command> mCommands;
     std::map<std::string, std::string> mUnsupportedCommands; ///< with the reason

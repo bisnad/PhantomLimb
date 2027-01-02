@@ -3,6 +3,7 @@
 */
 
 #include "doctest.h"
+#include "dab_pl_control_listener.h"
 #include "dab_pl_creature_settings.h"
 #include "dab_pl_scene_manager.h"
 #include "dab_pl_serialize_tools.h"
@@ -10,6 +11,8 @@
 #include "dab_pl_sim_body_simulation.h"
 #include "dab_pl_sim_neural_simulation.h"
 #include "dab_pl_sim_spring_simulation.h"
+#include "dab_pl_simulation_sender.h"
+#include "dab_pl_skeleton_tracker.h"
 #include "dab_pl_vis_body_visualization.h"
 
 #include <cstdio>
@@ -173,6 +176,80 @@ TEST_CASE("states are selected by name, in the current or in another scene")
     manager.select("monster");
     CHECK(manager.state() == 0);
     CHECK(!manager.fading());
+}
+
+TEST_CASE("a scene is opened again if its creatures were removed")
+{
+    ManagerWorld world;
+    SceneManager& manager = world.manager;
+    SimulationSender sender;
+    SkeletonTracker tracker;
+    ControlListener listener(sender, tracker);
+    listener.setClearedFunction([&] { manager.simulationCleared(); });
+    listener.setSceneFunctions([&](const std::string& pScene) { manager.select(pScene); },
+        [&](const std::string& pScene, const std::string& pState) { manager.selectState(pScene, pState); });
+    const auto creatures = [] { return BodySimulation::get().bodySegments().size(); };
+
+    listener.execute(OscMessage("/ClearSimulation")); // no scene is open
+    CHECK(manager.scene() == nullptr);
+
+    manager.select("monster");
+    const size_t count = creatures();
+    REQUIRE(count > 0);
+
+    SUBCASE("the same state, with the name of the scene")
+    {
+        listener.execute(OscMessage("/ClearSimulation"));
+        CHECK(creatures() == 0);
+        manager.selectState("monster", "monster");
+        CHECK(manager.state() == 0);
+    }
+    SUBCASE("another state")
+    {
+        listener.execute(OscMessage("/ClearSimulation"));
+        manager.selectState("", "wild");
+        CHECK(manager.state() == 3);
+        CHECK(manager.fading());
+    }
+    SUBCASE("a state by index, after an interrupted fade")
+    {
+        manager.selectState(1);
+        world.run(5);
+        listener.execute(OscMessage("/ClearSimulation"));
+        CHECK(!manager.fading());
+        world.run(5);
+        CHECK(creatures() == 0);
+        manager.selectState(1);
+        CHECK(manager.state() == 1);
+        CHECK(manager.fading());
+    }
+    SUBCASE("the scene")
+    {
+        listener.execute(OscMessage("/ClearSimulation"));
+        manager.select("monster");
+    }
+    SUBCASE("after something else was built")
+    {
+        listener.execute(OscMessage("/ClearSimulation"));
+        OscMessage message("/AddBodySegment");
+        message.mValues.push_back("arm");
+        for (const float value : { 0.5f, 0.5f, 0.5f, 0.0f, 0.05f, 0.0f }) message.mValues.push_back(value);
+        message.mValues.push_back(1);
+        message.mValues.push_back(1.0f);
+        message.mValues.push_back(0.0f);
+        listener.execute(message);
+        REQUIRE(creatures() == 1);
+        manager.selectState("monster", "thicker");
+        CHECK(BodySimulation::get().bodySegment("arm") == nullptr);
+    }
+
+    CHECK(creatures() == count);
+    world.run(3);
+
+    // after that, the scene continues as usual
+    const BodySegment* segment = BodySimulation::get().bodySegments()[0];
+    manager.selectState("", "small");
+    CHECK(BodySimulation::get().bodySegments()[0] == segment);
 }
 
 TEST_CASE("mistakes don't interrupt the current scene")

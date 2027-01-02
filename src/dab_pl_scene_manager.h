@@ -78,6 +78,10 @@ public:
     /// again to undo later changes.
     void selectState(int pState);
 
+    /// The creatures of the scene were removed. The scene stays selected, so that what is built next can be saved as
+    /// one of its states, but it is opened again when a state is selected.
+    void simulationCleared();
+
     /// Continues the fade. Call this before each simulation step.
     void update();
 
@@ -126,6 +130,7 @@ protected:
     std::string mDefaultVisualization;
     int mPreviousState = 0;
     int mState = 0;
+    bool mCleared = false; ///< see simulationCleared()
     float mFade = 1.0f; ///< 1: the state is reached
 
     // Saved states contain everything, the others only some differences. To get from a saved state to another one, the scene
