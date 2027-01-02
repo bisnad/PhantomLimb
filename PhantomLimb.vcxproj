@@ -186,6 +186,8 @@
     <ClCompile Include="src\dab_pl_sim_dir_spring.cpp" />
     <ClCompile Include="src\dab_pl_sim_ground.cpp" />
     <ClCompile Include="src\dab_pl_evo_walker_builder.cpp" />
+    <ClCompile Include="src\dab_pl_scene_hair.cpp" />
+    <ClCompile Include="src\dab_pl_scene_pole_dance.cpp" />
     <ClCompile Include="src\dab_pl_scene_strings.cpp" />
     <ClCompile Include="src\dab_pl_scene.cpp" />
     <ClCompile Include="src\dab_pl_sim_angle_spring.cpp" />
@@ -295,6 +297,8 @@
     <ClInclude Include="src\dab_pl_sim_dir_spring.h" />
     <ClInclude Include="src\dab_pl_sim_ground.h" />
     <ClInclude Include="src\dab_pl_evo_walker_builder.h" />
+    <ClInclude Include="src\dab_pl_scene_hair.h" />
+    <ClInclude Include="src\dab_pl_scene_pole_dance.h" />
     <ClInclude Include="src\dab_pl_scene_strings.h" />
     <ClInclude Include="src\dab_pl_scene.h" />
     <ClInclude Include="src\dab_pl_sim_angle_spring.h" />

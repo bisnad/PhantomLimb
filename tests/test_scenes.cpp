@@ -4,12 +4,17 @@
 
 #include "doctest.h"
 #include "dab_pl_scene.h"
+#include "dab_pl_scene_hair.h"
+#include "dab_pl_scene_pole_dance.h"
 #include "dab_pl_scene_strings.h"
 #include "dab_pl_serialize_exception.h"
 #include "dab_pl_sim_body_segment.h"
 #include "dab_pl_sim_body_simulation.h"
+#include "dab_pl_sim_length_motor.h"
 #include "dab_pl_sim_mass_point.h"
 #include "dab_pl_sim_neural_simulation.h"
+#include "dab_pl_sim_skeleton.h"
+#include "dab_pl_sim_skeleton_attachment.h"
 #include "dab_pl_sim_spring_simulation.h"
 
 #include <algorithm>
@@ -65,6 +70,28 @@ struct SceneWorld
         float result = 0.0f;
         for (size_t i = 0; i < current.size(); ++i) result = std::max(result, (current[i] - pShape[i]).norm());
         return result;
+    }
+
+    /// A dancer on the front half of the stage, with the head at the top. Arms are horizontal.
+    void dance(float pX)
+    {
+        SkeletonTrackData data;
+        data.mValid = true;
+        const auto set = [&](SkeletonJoint joint, float x, float y) { data.position(joint) = Vec3(pX + x, y, 0.0f); };
+        set(SkeletonJoint::Torso, 0.0f, 0.8f);
+        set(SkeletonJoint::Neck, 0.0f, 0.5f);
+        set(SkeletonJoint::Head, 0.0f, 0.35f);
+        for (float side : { -1.0f, 1.0f })
+        {
+            const bool left = side < 0.0f;
+            set(left ? SkeletonJoint::LeftShoulder : SkeletonJoint::RightShoulder, 0.1f * side, 0.55f);
+            set(left ? SkeletonJoint::LeftElbow : SkeletonJoint::RightElbow, 0.25f * side, 0.55f);
+            set(left ? SkeletonJoint::LeftHand : SkeletonJoint::RightHand, 0.4f * side, 0.55f);
+            set(left ? SkeletonJoint::LeftHip : SkeletonJoint::RightHip, 0.08f * side, 0.9f);
+            set(left ? SkeletonJoint::LeftKnee : SkeletonJoint::RightKnee, 0.1f * side, 1.2f);
+            set(left ? SkeletonJoint::LeftFoot : SkeletonJoint::RightFoot, 0.1f * side, 1.5f);
+        }
+        body.updateSkeleton(data);
     }
 
     std::string folder = "bin/data/scenes";
@@ -170,6 +197,109 @@ TEST_CASE("outlines of persons push the strings in their half aside")
     person->setActive(false);
     world.run(300);
     CHECK(world.movement(5, front) < 0.01f);
+}
+
+TEST_CASE("hair stands on the floor, and grows upwards")
+{
+    SceneWorld world;
+    HairScene().build(world.folder);
+    CHECK(world.body.bodySegments().size() == 3u * HairScene::hairCount());
+
+    world.run(1500);
+    for (int i = 0; i < HairScene::hairCount(); ++i)
+    {
+        CAPTURE(i);
+        CHECK(world.first(i).mass() == 0.0f);
+        const std::vector<Vec3> hair = world.shape(i);
+        CHECK(hair.front().y() > 1.5f); // at the floor
+        CHECK(hair.back().y() < 1.2f); // y points downwards
+        CHECK(hair.front().y() < Scene::height() + 0.1f); // pulled down by the anchor
+        for (size_t pI = 1; pI < hair.size(); ++pI)
+        {
+            const Vec3& point = hair[pI];
+            CHECK(point.y() < Scene::height() + 0.01f);
+            CHECK(point.x() > -0.01f);
+            CHECK(point.x() < 1.3f);
+        }
+    }
+
+    // a shorter maximum length lets it shrink, as with the slider of the original software
+    const float top = world.shape(7).back().y();
+    for (MotorNeuron* motor : world.body.bodySegment(Scene::segmentName(7, 1))->motorNeurons())
+    {
+        if (LengthMotor* length = dynamic_cast<LengthMotor*>(motor)) length->setMaxLength(0.0437f);
+    }
+    world.run(1500);
+    CHECK(world.shape(7).back().y() > top + 0.2f);
+}
+
+TEST_CASE("persons push hair aside")
+{
+    SceneWorld world;
+    HairScene().build(world.folder);
+    world.run(1500);
+
+    Boundary* person = world.body.boundary(Scene::trackBoundaryName(0));
+    person->setActive(true);
+    for (int step = 0; step <= 300; ++step)
+    {
+        const float x = -0.15f + 0.002f * step; // up to the middle
+        person->setVertices({ Vectorf<2>(x - 0.1f, 0.5f), Vectorf<2>(x + 0.1f, 0.5f), Vectorf<2>(x + 0.1f, 1.59f), Vectorf<2>(x - 0.1f, 1.59f) });
+        world.run(1);
+    }
+    for (int i = 0; i < HairScene::hairCount(); ++i)
+    {
+        CAPTURE(i);
+        for (const Vec3& point : world.shape(i))
+        {
+            CAPTURE(point.x());
+            CAPTURE(point.y());
+            CHECK(point.allFinite());
+            // hair that grows on the other side is under tension, and sinks in a little between the collisions
+            CHECK(!(std::abs(point.x() - 0.45f) < 0.07f && point.y() > 0.53f && point.y() < 1.56f));
+        }
+    }
+}
+
+TEST_CASE("poles connect the joints of a dancer and continue beyond them")
+{
+    SceneWorld world;
+    PoleDanceScene().build(world.folder);
+    CHECK(world.body.bodySegments().size() == 3u * PoleDanceScene::poleCount());
+    CHECK(world.body.skeletonAttachments().size() == 3u * PoleDanceScene::poleCount());
+
+    for (int step = 0; step < 300; ++step)
+    {
+        world.dance(0.5f + 0.1f * std::sin(0.05f * step));
+        world.run(1);
+    }
+    for (int step = 0; step < 100; ++step) // the dancer stands still
+    {
+        world.dance(0.5f);
+        world.run(1);
+    }
+
+    const Skeleton* dancer = world.body.skeleton(0);
+    for (int i = 0; i < PoleDanceScene::poleCount(); ++i)
+    {
+        CAPTURE(i);
+        const Vec3 start = dancer->jointPosition(dancer->format()->findJoint(PoleDanceScene::startJoint(i)));
+        const Vec3 end = dancer->jointPosition(dancer->format()->findJoint(PoleDanceScene::endJoint(i)));
+        const BodySegment* first = world.body.bodySegment(Scene::segmentName(i, 0));
+        CHECK((first->massPoint(0)->position() - start).norm() < 0.01f);
+        CHECK((first->springs().back()->massPoint2()->position() - end).norm() < 0.01f);
+
+        // the point between the joints is on the line
+        const Vec3 line = (end - start).normalized();
+        const Vec3 offset = first->massPoint(1)->position() - start;
+        CHECK((offset - line * offset.dot(line)).norm() < 0.01f);
+
+        // the middle segment begins at the second joint, and leads away from the first one
+        const Vec3 tip = world.shape(i).back() - end;
+        CHECK(tip.norm() > 0.15f);
+        CHECK(tip.norm() < 0.4f);
+        CHECK(tip.dot(line) > 0.1f);
+    }
 }
 
 }

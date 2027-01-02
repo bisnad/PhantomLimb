@@ -115,6 +115,12 @@
     <ClCompile Include="src\dab_pl_scene.cpp">
       <Filter>src</Filter>
     </ClCompile>
+    <ClCompile Include="src\dab_pl_scene_hair.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="src\dab_pl_scene_pole_dance.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
     <ClCompile Include="src\dab_pl_scene_strings.cpp">
       <Filter>src</Filter>
     </ClCompile>
@@ -1467,6 +1473,12 @@
       <Filter>src</Filter>
     </ClInclude>
     <ClInclude Include="src\dab_pl_scene.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="src\dab_pl_scene_hair.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="src\dab_pl_scene_pole_dance.h">
       <Filter>src</Filter>
     </ClInclude>
     <ClInclude Include="src\dab_pl_scene_strings.h">

@@ -196,7 +196,11 @@ void ofApp::moveSkeleton()
 
 	SkeletonTrackData data;
 	data.mValid = true;
-	const auto set = [&](SkeletonJoint joint, float x, float y, float z) { data.position(joint) = Vectorf<3>(x, y, z); };
+	// on the stage, the person is larger, in the middle of the front half, and y points downwards
+	const auto set = [&](SkeletonJoint joint, float x, float y, float z)
+	{
+		data.position(joint) = mSceneOpen ? Vectorf<3>(0.5f + 1.5f * x, 1.0f - 1.5f * y, 1.5f * z) : Vectorf<3>(x, y, z);
+	};
 	set(SkeletonJoint::Torso, sway, 0.0f, 0.0f);
 	set(SkeletonJoint::Neck, sway * 1.3f, 0.13f, 0.0f);
 	set(SkeletonJoint::Head, sway * 1.8f, 0.2f, 0.0f);
@@ -275,7 +279,10 @@ void ofApp::openNextScene()
 
 		mOutlineTime = 0.0f;
 		showStage();
-		mMessage = "scene: " + scene.name() + ". Outlines of persons move through it until you press y. They can also be set with OSC commands.";
+		mSkeletonMoves = scene.usesSkeletons() && mOutlinesMove;
+		mMessage = "scene: " + scene.name() + (scene.usesSkeletons()
+			? ". A demo dancer moves until you press y, or until a tracker sends a skeleton. j shows the skeleton."
+			: ". Outlines of persons move through it until you press y. They can also be set with OSC commands.");
 	}
 	catch (const std::runtime_error& exception)
 	{
@@ -330,7 +337,7 @@ void ofApp::showStage()
 //--------------------------------------------------------------
 void ofApp::moveOutlines()
 {
-	if (!mSceneOpen || !mOutlinesMove) return;
+	if (!mSceneOpen || !mOutlinesMove || !mScenes[mSceneIndex]->usesOutlines()) return;
 	mOutlineTime += 1.0f / 33.0f;
 
 	// one person in each half of the stage, who walks from side to side
@@ -344,7 +351,7 @@ void ofApp::moveOutlines()
 		for (int i = 0; i < 24; ++i)
 		{
 			const float angle = TWO_PI * i / 24;
-			vertices.push_back(Vectorf<2>(x + 0.1f * std::cos(angle), 0.6f + 0.55f * std::sin(angle)));
+			vertices.push_back(Vectorf<2>(x + 0.1f * std::cos(angle), 1.05f + 0.55f * std::sin(angle)));
 		}
 		boundary->setVertices(vertices);
 		boundary->setActive(true);
@@ -894,6 +901,7 @@ void ofApp::keyPressed(int key)
 	else if (key == 'y')
 	{
 		mOutlinesMove = !mOutlinesMove;
+		if (mSceneOpen) mSkeletonMoves = mOutlinesMove && mScenes[mSceneIndex]->usesSkeletons();
 		for (int i = 0; i < 10 && mSceneOpen && !mOutlinesMove; ++i)
 		{
 			Boundary* boundary = BodySimulation::get().boundary(Scene::trackBoundaryName(i));

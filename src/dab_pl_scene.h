@@ -15,6 +15,8 @@ namespace dab
 namespace pl
 {
 
+class BodySegment;
+
 /// A simulation for the stage, which was a separate program in the original software.
 ///
 /// All scenes use the same stage: a front half with x from 0 to 1, and a back half from 1 to 2. Both are 1.6 high.
@@ -33,6 +35,9 @@ public:
     virtual ~Scene() = default;
 
     virtual std::string name() const = 0;
+
+    virtual bool usesOutlines() const { return true; } ///< creatures react to the outlines of persons
+    virtual bool usesSkeletons() const { return false; } ///< creatures are attached to persons
 
     /// Adds everything to the simulation, and replaces the settings of the simulation. Remove the existing creatures
     /// first. Throws a SerializeException if a file is missing. In this case, a part of the scene can exist already.
@@ -55,6 +60,10 @@ protected:
 
     /// pObstacles: creatures stay outside of the outlines. Otherwise, they stay inside.
     static void addTrackBoundaries(bool pObstacles);
+
+    /// For all length motors of a segment. The rest length of a spring is the maximum multiplied with the activity of the
+    /// motor, which is 0.5 if its neuron gets no input.
+    static void setMaxMotorLength(BodySegment& pSegment, float pMaxLength);
 };
 
 } // namespace pl

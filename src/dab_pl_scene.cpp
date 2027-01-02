@@ -2,8 +2,12 @@
 */
 
 #include "dab_pl_scene.h"
+#include "dab_pl_scene_hair.h"
+#include "dab_pl_scene_pole_dance.h"
 #include "dab_pl_scene_strings.h"
+#include "dab_pl_sim_body_segment.h"
 #include "dab_pl_sim_body_simulation.h"
+#include "dab_pl_sim_length_motor.h"
 
 using namespace dab;
 using namespace dab::pl;
@@ -37,6 +41,8 @@ Scene::all()
 {
     std::vector<std::unique_ptr<Scene>> scenes;
     scenes.push_back(std::make_unique<StringsScene>());
+    scenes.push_back(std::make_unique<HairScene>());
+    scenes.push_back(std::make_unique<PoleDanceScene>());
 
     return scenes;
 }
@@ -49,6 +55,16 @@ Scene::stageBoundary(const std::string& pName, float pMinX, float pMaxX)
     boundary.setCollisionActive(false);
 
     return boundary;
+}
+
+void
+Scene::setMaxMotorLength(BodySegment& pSegment, float pMaxLength)
+{
+    for (MotorNeuron* motor : pSegment.motorNeurons())
+    {
+        LengthMotor* lengthMotor = dynamic_cast<LengthMotor*>(motor);
+        if (lengthMotor != nullptr) lengthMotor->setMaxLength(pMaxLength);
+    }
 }
 
 void
