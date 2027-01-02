@@ -711,6 +711,37 @@ TEST_CASE("a scene gets copies if something differs from the restored files")
     CHECK(world.filesOf().mSimulation == "simulations/scenes/" + name + "/start.json");
 }
 
+TEST_CASE("the neurons of skeletons are only saved if a creature uses them")
+{
+    SavingWorld world;
+    const auto neurons = [&](const std::string& pScene)
+    {
+        std::vector<std::string> names;
+        for (const NeuronData& neuron : SerializeFormat::readCreature(SerializeTools::load(world.folder + "/creatures/scenes/" + pScene + "/start.json")).mNeurons) names.push_back(neuron.mName);
+        std::sort(names.begin(), names.end());
+        return names;
+    };
+    world.simulation.addSkeletons(4);
+    const std::string name = world.save("neurons");
+    CHECK(neurons(name).empty());
+
+    new Neuron("lonely", 0.5f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0);
+    Neuron* follower = new Neuron("follower", 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0);
+    NeuralSimulation::get().neuron("Skeleton1_HeadNeuron")->connect(follower, 0.7f, 1);
+    world.chain("a", Vec3::Zero());
+    new DirMotor("motor", "Skeleton2_LeftHandNeuron", "a", 1);
+    world.save("neurons");
+    CHECK(neurons(name) == std::vector<std::string>{ "Skeleton1_HeadNeuron", "Skeleton2_LeftHandNeuron", "follower", "lonely" });
+
+    world.empty();
+    world.manager.select(name);
+    CHECK(world.simulation.skeletons().size() == 4);
+    CHECK(NeuralSimulation::get().neurons().size() == 4 * 15 + 2);
+    CHECK(NeuralSimulation::get().connection("Skeleton1_HeadNeuron", "follower") != nullptr);
+    REQUIRE(world.simulation.motorNeuron("motor") != nullptr);
+    CHECK(world.simulation.motorNeuron("motor")->neuron() == NeuralSimulation::get().neuron("Skeleton2_LeftHandNeuron"));
+}
+
 TEST_CASE("a scene knows where its creatures came from")
 {
     RestoringWorld world;

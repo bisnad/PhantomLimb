@@ -282,7 +282,22 @@ SerializeTools::gather(const std::vector<const BodySegment*>& pSegments, bool pA
     std::set<const Neuron*> neuronSet;
     if (pAllNeurons)
     {
-        for (const Neuron* neuron : NeuralSimulation::get().neurons()) neuronSet.insert(neuron);
+        // Skeletons create their neurons themselves, so only those are saved that affect a creature or are affected by one
+        std::set<const Neuron*> unusedNeurons;
+        for (const auto& skeleton : bodySimulation.skeletons())
+        {
+            for (int jI = 0; jI < skeleton->format()->jointCount(); ++jI)
+            {
+                const Neuron* neuron = NeuralSimulation::get().neuron(Skeleton::neuronName(skeleton->id(), skeleton->format()->jointName(jI)));
+                if (neuron != nullptr && neuron->inputConnections().empty() && neuron->outputConnections().empty()) unusedNeurons.insert(neuron);
+            }
+        }
+        for (const Neuron* neuron : foundNeurons) unusedNeurons.erase(neuron);
+
+        for (const Neuron* neuron : NeuralSimulation::get().neurons())
+        {
+            if (unusedNeurons.count(neuron) == 0) neuronSet.insert(neuron);
+        }
     }
     while (!foundNeurons.empty())
     {
