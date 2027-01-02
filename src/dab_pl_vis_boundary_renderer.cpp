@@ -4,7 +4,7 @@
 #include "dab_pl_vis_boundary_renderer.h"
 #include "dab_pl_vis_body_visualization.h"
 
-#include <algorithm>
+#include <vector>
 
 using namespace dab;
 using namespace dab::pl;
@@ -12,47 +12,39 @@ using namespace dab::pl;
 bool
 BoundaryRenderer::setup()
 {
-    const bool success = mLineShader.load("shaders/body.vert", "shaders/color.frag", "shaders/body_line.geom");
-    return mRegionShader.load("shaders/body.vert", "shaders/color.frag") && success;
+    bool success = mLineRenderer.setup();
+    success = mRegionShader.load("shaders/body.vert", "shaders/color.frag") && success;
+    return mRegionDepthShader.load("shaders/body.vert", "shaders/body_depth.frag") && success;
 }
 
 void
-BoundaryRenderer::renderLines(const BodyVisualization& pVisualization)
+BoundaryRenderer::renderLines(const BodyVisualization& pVisualization, BodyRenderer::Output pOutput)
 {
-    if (!mLinesVisible || !mLineShader.isLoaded()) return;
+    if (!mLinesVisible) return;
 
-    const ofRectangle viewport = ofGetNativeViewport();
-    mLineShader.begin();
-    mLineShader.setUniform2f("viewportSize", viewport.width, viewport.height);
-    mLineShader.setUniform1f("lineWidth", std::max(mLineWidth, 1.0f));
+    const auto render = [&](const std::vector<Vectorf<3>>& pLines, const ofFloatColor& pColor)
+    {
+        std::vector<glm::vec3> points;
+        for (const Vectorf<3>& point : pLines) points.push_back(glm::vec3(point.x(), point.y(), point.z()));
+        mLineRenderer.render(points, pColor, mLineWidth, pOutput);
+    };
 
     for (const auto& boundary : pVisualization.visualBoundaries())
     {
-        renderLines(boundary->collisionLines(), mCollisionColor);
-        renderLines(boundary->repulsionLines(), mRepulsionColor);
+        render(boundary->collisionLines(), mCollisionColor);
+        render(boundary->repulsionLines(), mRepulsionColor);
     }
-
-    mLineShader.end();
 }
 
 void
-BoundaryRenderer::renderLines(const std::vector<Vectorf<3>>& pLines, const ofFloatColor& pColor)
+BoundaryRenderer::renderRegions(const BodyVisualization& pVisualization, BodyRenderer::Output pOutput)
 {
-    if (pLines.empty()) return;
-
-    const int pointCount = static_cast<int>(pLines.size());
-    mLineShader.setUniform4f("color", pColor);
-    mLines.setVertexData(pLines.data()->data(), 3, pointCount, GL_STREAM_DRAW);
-    mLines.draw(GL_LINES, 0, pointCount);
-}
-
-void
-BoundaryRenderer::renderRegions(const BodyVisualization& pVisualization)
-{
-    if (!mRegionShader.isLoaded()) return;
+    const bool depth = pOutput == BodyRenderer::Output::Depth;
+    const ofShader& shader = depth ? mRegionDepthShader : mRegionShader;
+    if (!shader.isLoaded()) return;
 
     const auto& boundaries = pVisualization.visualBoundaries();
-    mRegionShader.begin();
+    shader.begin();
 
     for (auto boundary = boundaries.rbegin(); boundary != boundaries.rend(); ++boundary)
     {
@@ -66,9 +58,9 @@ BoundaryRenderer::renderRegions(const BodyVisualization& pVisualization)
         path.close();
 
         const std::array<float, 4>& color = (*boundary)->regionColor();
-        mRegionShader.setUniform4f("color", color[0], color[1], color[2], color[3]);
+        if (!depth) shader.setUniform4f("color", color[0], color[1], color[2], color[3]);
         path.getTessellation().draw();
     }
 
-    mRegionShader.end();
+    shader.end();
 }

@@ -17,6 +17,7 @@ VisualizationManager::setup(int pWidth, int pHeight)
     if (!mBodyRenderer.setup()) ofLogError(name) << "shaders or textures are missing in " << ofToDataPath("", true);
     if (!mBoundaryRenderer.setup()) ofLogError(name) << "boundaries can't be drawn";
     if (!mSkeletonRenderer.setup()) ofLogError(name) << "skeletons can't be drawn";
+    if (!mGroundRenderer.setup()) ofLogError(name) << "the ground can't be drawn";
     if (!mPostProcessing.setup(pWidth, pHeight)) ofLogError(name) << "the glow and focus effects are not available";
     mPostProcessing.focus().mDistance = 0.9f;
     mPostProcessing.focus().mFalloff = 0.4f;
@@ -57,15 +58,18 @@ VisualizationManager::draw()
     mCamera.begin();
     mCamera.end();
 
-    mPostProcessing.render(mBodyRenderer, mCamera);
+    const auto drawBehind = [this](BodyRenderer::Output pOutput)
+    {
+        mBoundaryRenderer.renderRegions(BodyVisualization::get(), pOutput);
+        mGroundRenderer.render(pOutput);
+        mBoundaryRenderer.renderLines(BodyVisualization::get(), pOutput);
+    };
+    const auto drawInFront = [this](BodyRenderer::Output pOutput) { mSkeletonRenderer.render(BodySimulation::get(), pOutput); };
+    mPostProcessing.render(mBodyRenderer, mCamera, drawBehind, drawInFront);
     mPostProcessing.draw(0.0f, 0.0f, ofGetWidth(), ofGetHeight());
 
-    // everything else is drawn on top of the creatures
+    // only a help for the keyboard control, so it isn't part of the texture
     mCamera.begin();
-    mGroundRenderer.render();
-    mBoundaryRenderer.renderRegions(BodyVisualization::get());
-    mBoundaryRenderer.renderLines(BodyVisualization::get());
-    mSkeletonRenderer.render(BodySimulation::get());
     drawAttractions();
     mCamera.end();
 }

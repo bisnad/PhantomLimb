@@ -2,7 +2,6 @@
 */
 
 #include "dab_pl_vis_post_processing.h"
-#include "dab_pl_vis_body_renderer.h"
 
 #include <algorithm>
 
@@ -69,6 +68,8 @@ PostProcessing::resize(int pWidth, int pHeight)
         allocate(layer.mBlurred, smallWidth, smallHeight, GL_RGBA16F, GL_LINEAR, 0, false);
     }
 
+    allocate(mBehind, mWidth, mHeight, GL_RGBA8, GL_LINEAR, 4, false);
+    allocate(mInFront, mWidth, mHeight, GL_RGBA8, GL_LINEAR, 4, false);
     allocate(mBlurBuffer, smallWidth, smallHeight, GL_RGBA16F, GL_LINEAR, 0, false);
     allocate(mMixed, mWidth, mHeight, GL_RGBA8, GL_LINEAR, 0, false);
     allocate(mDepth, mWidth, mHeight, GL_R32F, GL_NEAREST, 0, true);
@@ -156,7 +157,7 @@ PostProcessing::blurScale(int pType) const
 }
 
 void
-PostProcessing::render(BodyRenderer& pRenderer, const ofCamera& pCamera)
+PostProcessing::render(BodyRenderer& pRenderer, const ofCamera& pCamera, const DrawFunction& pDrawBehind, const DrawFunction& pDrawInFront)
 {
     if (!mReady || mWidth == 0) return;
 
@@ -172,6 +173,10 @@ PostProcessing::render(BodyRenderer& pRenderer, const ofCamera& pCamera)
         if (blurScale(type) != 0.0f) renderLayer(mLayers[type].mSmall, pRenderer, pCamera, static_cast<LayerType>(type), mGlow.mBlurLineWidthScale);
     }
 
+    renderOther(mBehind, pCamera, mBackground, pDrawBehind);
+    glBlendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ONE, GL_ONE_MINUS_SRC_ALPHA); // so that the opacity is also correct
+    renderOther(mInFront, pCamera, ofFloatColor(0.0f, 0.0f, 0.0f, 0.0f), pDrawInFront);
+
     ofDisableBlendMode();
     for (int type = 0; type < LayerCount; ++type)
     {
@@ -183,7 +188,7 @@ PostProcessing::render(BodyRenderer& pRenderer, const ofCamera& pCamera)
     if (mFocusApplied)
     {
         ofEnableDepthTest();
-        renderDepth(pRenderer, pCamera);
+        renderDepth(pRenderer, pCamera, pDrawBehind, pDrawInFront);
         ofDisableDepthTest();
         applyFocus();
     }
@@ -222,7 +227,22 @@ PostProcessing::renderLayer(ofFbo& pFbo, BodyRenderer& pRenderer, const ofCamera
 }
 
 void
-PostProcessing::renderDepth(BodyRenderer& pRenderer, const ofCamera& pCamera)
+PostProcessing::renderOther(ofFbo& pFbo, const ofCamera& pCamera, const ofFloatColor& pClearColor, const DrawFunction& pDraw)
+{
+    pFbo.begin();
+    ofClear(pClearColor);
+    if (pDraw)
+    {
+        ofGetCurrentRenderer()->bind(pCamera, ofRectangle(0.0f, 0.0f, pFbo.getWidth(), pFbo.getHeight()));
+        pDraw(BodyRenderer::Output::Color);
+        ofGetCurrentRenderer()->unbind(pCamera);
+    }
+    pFbo.end();
+    pFbo.getTexture(); // see renderLayer()
+}
+
+void
+PostProcessing::renderDepth(BodyRenderer& pRenderer, const ofCamera& pCamera, const DrawFunction& pDrawBehind, const DrawFunction& pDrawInFront)
 {
     mDepth.begin();
     const float background[4] = { sBackgroundDepth, 0.0f, 0.0f, 0.0f };
@@ -235,6 +255,8 @@ PostProcessing::renderDepth(BodyRenderer& pRenderer, const ofCamera& pCamera)
     {
         if (sharpScale(type) != 0.0f || blurScale(type) != 0.0f) renderBodies(pRenderer, static_cast<LayerType>(type), mGlow.mLineWidthScale, true);
     }
+    if (pDrawBehind) pDrawBehind(BodyRenderer::Output::Depth);
+    if (pDrawInFront) pDrawInFront(BodyRenderer::Output::Depth);
     ofGetCurrentRenderer()->unbind(pCamera);
     mDepth.end();
 }
@@ -282,7 +304,8 @@ PostProcessing::mix()
         mMixShader.setUniform1f(names[type] + "Scale", sharpScale(type));
         mMixShader.setUniform1f(names[type] + "BlurScale", blurScale(type));
     }
-    mMixShader.setUniform3f("backgroundColor", mBackground.r, mBackground.g, mBackground.b);
+    mMixShader.setUniformTexture("behindImage", mBehind.getTexture(), 2 * LayerCount + 1);
+    mMixShader.setUniformTexture("inFrontImage", mInFront.getTexture(), 2 * LayerCount + 2);
     mMixShader.setUniform1f("finalScale", mGlow.mFinalScale);
     fillScreen();
     mMixShader.end();

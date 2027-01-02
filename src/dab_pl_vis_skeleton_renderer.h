@@ -4,6 +4,7 @@
 #pragma once
 
 #include "ofMain.h"
+#include "dab_pl_vis_line_renderer.h"
 
 namespace dab
 {
@@ -20,7 +21,7 @@ public:
     /// Loads the shader. Needs an OpenGL context, so call it in ofApp::setup().
     bool setup();
 
-    void render(const BodySimulation& pSimulation);
+    void render(const BodySimulation& pSimulation, BodyRenderer::Output pOutput = BodyRenderer::Output::Color);
 
     bool visible() const { return mVisible; } ///< default: true
     void setVisible(bool pVisible) { mVisible = pVisible; }
@@ -31,8 +32,7 @@ public:
 
 protected:
     bool mVisible = true;
-    ofShader mShader;
-    ofVbo mLines;
+    LineRenderer mLineRenderer;
     ofFloatColor mColor = ofFloatColor(1.0f, 1.0f, 1.0f, 0.5f);
     float mLineWidth = 2.0f;
 };

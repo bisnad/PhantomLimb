@@ -4,15 +4,16 @@
 #pragma once
 
 #include "ofMain.h"
+#include "dab_pl_vis_body_renderer.h"
 #include "dab_pl_vis_render_settings.h"
+
+#include <functional>
 
 namespace dab
 {
 
 namespace pl
 {
-
-class BodyRenderer;
 
 /// Draws the creatures with glow and depth of field.
 ///
@@ -46,8 +47,11 @@ public:
     void applySettings(const RenderSettings& pSettings);
     void gatherSettings(RenderSettings& pSettings) const;
 
-    /// Draws the creatures into the texture. Call this after BodyRenderer::update().
-    void render(BodyRenderer& pRenderer, const ofCamera& pCamera);
+    using DrawFunction = std::function<void(BodyRenderer::Output)>;
+
+    /// Draws the creatures into the texture. Call this after BodyRenderer::update(). The functions draw what is behind the
+    /// creatures, such as boundaries, and in front of them, such as skeletons. They are called with the camera.
+    void render(BodyRenderer& pRenderer, const ofCamera& pCamera, const DrawFunction& pDrawBehind = nullptr, const DrawFunction& pDrawInFront = nullptr);
 
     const ofTexture& texture() const;
     void draw(float pX, float pY, float pWidth, float pHeight) const;
@@ -65,7 +69,8 @@ protected:
     static void renderBodies(BodyRenderer& pRenderer, LayerType pType, float pLineWidthScale, bool pDepth);
 
     void renderLayer(ofFbo& pFbo, BodyRenderer& pRenderer, const ofCamera& pCamera, LayerType pType, float pLineWidthScale);
-    void renderDepth(BodyRenderer& pRenderer, const ofCamera& pCamera);
+    void renderOther(ofFbo& pFbo, const ofCamera& pCamera, const ofFloatColor& pClearColor, const DrawFunction& pDraw);
+    void renderDepth(BodyRenderer& pRenderer, const ofCamera& pCamera, const DrawFunction& pDrawBehind, const DrawFunction& pDrawInFront);
     void blur(Layer& pLayer);
     void mix();
     void applyFocus();
@@ -90,6 +95,8 @@ protected:
     bool mReady = false;
 
     Layer mLayers[LayerCount];
+    ofFbo mBehind; ///< the background color and everything that is behind the creatures
+    ofFbo mInFront; ///< transparent, and the color is multiplied with the opacity
     ofFbo mBlurBuffer;
     ofFbo mMixed;
     ofFbo mDepth;

@@ -18,8 +18,8 @@ namespace dab
 namespace pl
 {
 
-/// Draws everything that is visible: the creatures with their effects, and boundaries, skeletons, the ground and attractions on
-/// top of them. What the creatures look like is calculated by BodyVisualization.
+/// Draws everything that is visible. As in the original software, boundaries are behind the creatures and skeletons in front of
+/// them, and all of them are part of PostProcessing::texture(). What the creatures look like is calculated by BodyVisualization.
 class VisualizationManager
 {
 public:

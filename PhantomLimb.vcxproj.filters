@@ -253,6 +253,9 @@
     <ClCompile Include="src\dab_pl_vis_skeleton_renderer.cpp">
       <Filter>src</Filter>
     </ClCompile>
+    <ClCompile Include="src\dab_pl_vis_line_renderer.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
     <ClCompile Include="src\dab_pl_vis_camera.cpp">
       <Filter>src</Filter>
     </ClCompile>
@@ -1674,6 +1677,9 @@
       <Filter>src</Filter>
     </ClInclude>
     <ClInclude Include="src\dab_pl_vis_skeleton_renderer.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="src\dab_pl_vis_line_renderer.h">
       <Filter>src</Filter>
     </ClInclude>
     <ClInclude Include="src\dab_pl_vis_camera.h">

@@ -4,19 +4,17 @@
 #include "dab_pl_vis_skeleton_renderer.h"
 #include "dab_pl_sim_body_simulation.h"
 
-#include <algorithm>
-
 using namespace dab;
 using namespace dab::pl;
 
 bool
 SkeletonRenderer::setup()
 {
-    return mShader.load("shaders/body.vert", "shaders/color.frag", "shaders/body_line.geom");
+    return mLineRenderer.setup();
 }
 
 void
-SkeletonRenderer::render(const BodySimulation& pSimulation)
+SkeletonRenderer::render(const BodySimulation& pSimulation, BodyRenderer::Output pOutput)
 {
     if (!mVisible) return;
 
@@ -34,15 +32,5 @@ SkeletonRenderer::render(const BodySimulation& pSimulation)
             }
         }
     }
-    if (points.empty() || !mShader.isLoaded()) return;
-
-    const int pointCount = static_cast<int>(points.size());
-    const ofRectangle viewport = ofGetNativeViewport();
-    mShader.begin();
-    mShader.setUniform2f("viewportSize", viewport.width, viewport.height);
-    mShader.setUniform1f("lineWidth", std::max(mLineWidth, 1.0f));
-    mShader.setUniform4f("color", mColor);
-    mLines.setVertexData(points.data(), pointCount, GL_STREAM_DRAW);
-    mLines.draw(GL_LINES, 0, pointCount);
-    mShader.end();
+    mLineRenderer.render(points, mColor, mLineWidth, pOutput);
 }

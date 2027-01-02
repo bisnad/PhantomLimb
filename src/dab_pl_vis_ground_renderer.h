@@ -4,6 +4,9 @@
 #pragma once
 
 #include "ofMain.h"
+#include "dab_pl_vis_line_renderer.h"
+
+#include <vector>
 
 namespace dab
 {
@@ -16,13 +19,18 @@ namespace pl
 class GroundRenderer
 {
 public:
-    void render() const;
+    /// Loads the shaders. Needs an OpenGL context, so call it in ofApp::setup().
+    bool setup() { return mLineRenderer.setup(); }
+
+    void render(BodyRenderer::Output pOutput = BodyRenderer::Output::Color);
 
 protected:
-    void renderFloor() const;
-    void renderPlane() const;
+    static void addFloor(std::vector<glm::vec3>& pPoints);
+    static void addPlane(std::vector<glm::vec3>& pPoints);
 
-    ofColor mColor = ofColor(70);
+    LineRenderer mLineRenderer;
+    ofFloatColor mColor = ofFloatColor(0.27f);
+    float mLineWidth = 1.0f; ///< in pixels
 };
 
 } // namespace pl
