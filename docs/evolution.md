@@ -37,21 +37,33 @@ and let it evolve further.
 |---|---|
 | DistanceFitness | moves as far away as possible (used last in the original software) |
 | DirectionFitness | moves in one direction, and not to the side |
-| WalkingFitness | moves far along the ground without hopping (needs the ground or a boundary with friction) |
-| WalkingPathFitness | walks around a lot without hopping, for example in a box. Rocking on the spot or pushing against a wall doesn't count (also needs the ground or a boundary with friction) |
-| PathFitness | moves along a long path, which doesn't have to lead anywhere |
+| ForwardFitness | moves in the direction of its body. Backward movement is subtracted |
+| NewAreaFitness | gets to many new places. Coming back or moving in circles brings nothing more |
+| PathFitness | moves along a long path, which doesn't have to lead anywhere. With an interval such as 66 steps, rocking on the spot doesn't count |
+| GroundContactFitness | touches the ground all the time instead of hopping. Use it as a factor (needs the ground or a boundary with friction) |
 | ActivityFitness | moves its body a lot, also on the spot |
 | SkeletonSensorFitness | has sensors that are as active as those of a tracked person |
 | SkeletonSpreadFitness | spreads its springs like the arms and legs of a tracked person |
 | CustomFitness | does whatever you measure in your own function |
 
-They can be combined with weights. A negative weight makes a value as small as possible:
+Each function measures one thing. Combine those that fit the task. They are added up with weights, and a negative weight
+makes a value as small as possible:
 
 ```cpp
 Fitness& fitness = EvolutionManager::get().fitness();
 fitness.add(std::make_unique<DistanceFitness>());
 fitness.add(std::make_unique<ActivityFitness>(), -0.5f);
 fitness.add(std::make_unique<CustomFitness>("height", [](const Creature& creature) { return creature.center().y(); }), 2.0f);
+```
+
+Conditions can be used as factors. Their values are between 0 and 1, and with a larger strictness, small values reduce the
+fitness more. This creature explores its surroundings, prefers to move forward, and must not hop:
+
+```cpp
+fitness.add(std::make_unique<NewAreaFitness>());
+fitness.add(std::make_unique<ForwardFitness>(), 0.5f);
+fitness.multiply(std::make_unique<GroundContactFitness>(), 4.0f); // strictness
+// (new area + 0.5 forward) * ground contact^4
 ```
 
 The functions for tracked persons need a skeleton that moves in the same way for each individual. Put a recording into
@@ -125,7 +137,7 @@ use for them. Key `v` starts an evolution with variations of this gait. See
 
 ### Walking around in the box
 
-With the fitness function "walking path" (key `m`), the walker has to turn when it gets to a wall. In the app, each network
+With the fitness "(new area + 0.5 forward) * ground contact^4" (key `m`), the walker has to turn when it gets to a wall. In the app, each network
 is then tried out in three directions for 24 seconds each, and the average counts. The directions change with each
 generation, so that it can't learn by heart when to turn. This takes about 6 times longer than the other fitness
 functions. In your own programs:

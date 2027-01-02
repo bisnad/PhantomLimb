@@ -14,13 +14,6 @@
 using namespace dab;
 using namespace dab::pl;
 
-namespace
-{
-
-float horizontalDistance(const Vectorf<3>& pStart, const Vectorf<3>& pEnd) { return std::hypot(pEnd.x() - pStart.x(), pEnd.z() - pStart.z()); }
-
-} // namespace
-
 void
 DistanceFitness::start(const Creature& pCreature)
 {
@@ -47,8 +40,68 @@ DirectionFitness::value() const
     return forward - mSidewaysScale * (movement - forward * mDirection).norm();
 }
 
+void
+ForwardFitness::start(const Creature& pCreature)
+{
+    mDistance = 0.0f;
+    mPosition = pCreature.center();
+    mDirection = pCreature.direction();
+}
+
+void
+ForwardFitness::update(const Creature& pCreature)
+{
+    const Vectorf<3> position = pCreature.center();
+    const Vectorf<3> direction = pCreature.direction();
+    mDistance += (position - mPosition).dot(0.5f * (mDirection + direction));
+    mPosition = position;
+    mDirection = direction;
+}
+
+void
+NewAreaFitness::start(const Creature& pCreature)
+{
+    mStart = pCreature.center();
+    mFields = { field(mStart) };
+}
+
+void
+NewAreaFitness::update(const Creature& pCreature)
+{
+    const Vectorf<3> position = pCreature.center();
+    if (position.allFinite()) mFields.insert(field(position));
+}
+
+std::array<int, 3>
+NewAreaFitness::field(const Vectorf<3>& pPosition) const
+{
+    std::array<int, 3> result;
+    for (int d = 0; d < 3; ++d) result[d] = static_cast<int>(std::floor((pPosition[d] - mStart[d]) / mFieldSize + 0.5f));
+
+    return result;
+}
+
+void
+PathFitness::start(const Creature& pCreature)
+{
+    mPosition = mIntervalStart = pCreature.center();
+    mIntervalStep = 0;
+    mLength = 0.0f;
+}
+
+void
+PathFitness::update(const Creature& pCreature)
+{
+    mPosition = pCreature.center();
+    if (++mIntervalStep < mIntervalSteps) return;
+
+    mLength += (mPosition - mIntervalStart).norm();
+    mIntervalStart = mPosition;
+    mIntervalStep = 0;
+}
+
 bool
-WalkingFitness::groundExists()
+GroundContactFitness::groundExists()
 {
     const std::vector<Boundary*>& boundaries = BodySimulation::get().boundaries();
 
@@ -56,82 +109,19 @@ WalkingFitness::groundExists()
 }
 
 void
-WalkingFitness::check() const
+GroundContactFitness::check() const
 {
-    if (!groundExists()) throw EvolutionException("the walking fitness needs a ground or a boundary with friction");
+    if (!groundExists()) throw EvolutionException("the fitness needs a ground or a boundary with friction");
 }
 
-void
-WalkingFitness::start(const Creature& pCreature)
+float
+GroundContactFitness::measure(const Creature& pCreature) const
 {
-    DistanceFitness::start(pCreature);
-    mContact = 0.0;
-    mStepCount = 0;
-}
-
-void
-WalkingFitness::update(const Creature& pCreature)
-{
-    DistanceFitness::update(pCreature);
-
     // several parts of the body can take turns within one step of the simulation
     float touch = 0.0f;
     for (const MassPoint* point : pCreature.massPoints()) touch += point->touch();
-    mContact += std::min(touch, 1.0f);
-    ++mStepCount;
-}
 
-float
-WalkingFitness::value() const
-{
-    return distance() * std::pow(groundContact(), mStrictness);
-}
-
-float
-WalkingFitness::distance() const
-{
-    return horizontalDistance(mStart, mEnd);
-}
-
-void
-WalkingPathFitness::start(const Creature& pCreature)
-{
-    WalkingFitness::start(pCreature);
-    mIntervalStep = 0;
-    mPathLength = 0.0f;
-    mIntervalStart = mStart;
-}
-
-void
-WalkingPathFitness::update(const Creature& pCreature)
-{
-    WalkingFitness::update(pCreature);
-    if (++mIntervalStep < mIntervalSteps) return;
-
-    mPathLength += horizontalDistance(mIntervalStart, mEnd);
-    mIntervalStart = mEnd;
-    mIntervalStep = 0;
-}
-
-float
-WalkingPathFitness::distance() const
-{
-    return mPathLength + horizontalDistance(mIntervalStart, mEnd);
-}
-
-void
-PathFitness::start(const Creature& pCreature)
-{
-    mPosition = pCreature.center();
-    mLength = 0.0f;
-}
-
-void
-PathFitness::update(const Creature& pCreature)
-{
-    const Vectorf<3> position = pCreature.center();
-    mLength += (position - mPosition).norm();
-    mPosition = position;
+    return std::min(touch, 1.0f);
 }
 
 float

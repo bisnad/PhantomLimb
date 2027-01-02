@@ -6,6 +6,9 @@
 #include "dab_pl_evo_fitness_function.h"
 #include "dab_pl_math_tools.h"
 
+#include <array>
+#include <set>
+
 namespace dab
 {
 
@@ -44,69 +47,81 @@ protected:
     float mSidewaysScale;
 };
 
-/// Distance along the ground, for creatures that walk. Needs an active ground, or a boundary with friction.
-///
-/// The distance is multiplied by groundContact() to the power of the strictness. So it counts fully if some part of
-/// the body always touches the ground. A creature that hops, and is in the air for half of the time, only keeps 1/16
-/// of it with the default strictness. With a strictness of 0, hopping is as good as walking.
-class WalkingFitness : public DistanceFitness
+/// Distance in the direction of the body: from the first to the last point of the root segment. Movement in the
+/// opposite direction is subtracted, and movement to the side doesn't count. With a negative weight, the creature
+/// moves backward.
+class ForwardFitness : public FitnessFunction
 {
 public:
-    explicit WalkingFitness(float pStrictness = 4.0f) : mStrictness(pStrictness) {}
-
-    std::string name() const override { return "walking"; }
-    static bool groundExists(); ///< or a boundary with friction
-    void check() const override;
+    std::string name() const override { return "forward"; }
     void start(const Creature& pCreature) override;
     void update(const Creature& pCreature) override;
-    float value() const override;
-
-    /// Part of the time during which the creature touched the ground, 0 to 1. Collision boundaries also count.
-    float groundContact() const { return mStepCount > 0 ? static_cast<float>(mContact / mStepCount) : 0.0f; }
-
-protected:
-    virtual float distance() const;
-
-    float mStrictness;
-    double mContact = 0.0;
-    int mStepCount = 0;
-};
-
-/// Length of the path along the ground, for creatures that walk around, for example within a box. As with the
-/// WalkingFitness, hopping is not rewarded.
-///
-/// The path consists of straight lines between the positions after each interval. So rocking to and fro, or pushing
-/// against a wall, has little effect. Default: 66 steps, which are 2 seconds.
-class WalkingPathFitness : public WalkingFitness
-{
-public:
-    explicit WalkingPathFitness(float pStrictness = 4.0f, int pIntervalSteps = 66) : WalkingFitness(pStrictness), mIntervalSteps(pIntervalSteps) {}
-
-    std::string name() const override { return "walking path"; }
-    void start(const Creature& pCreature) override;
-    void update(const Creature& pCreature) override;
-
-protected:
-    float distance() const override;
-
-    int mIntervalSteps;
-    int mIntervalStep = 0;
-    float mPathLength = 0.0f; ///< of the complete intervals
-    Vectorf<3> mIntervalStart = Vectorf<3>::Zero();
-};
-
-/// Length of the path, which doesn't have to lead anywhere.
-class PathFitness : public FitnessFunction
-{
-public:
-    std::string name() const override { return "path"; }
-    void start(const Creature& pCreature) override;
-    void update(const Creature& pCreature) override;
-    float value() const override { return mLength; }
+    float value() const override { return mDistance; }
 
 protected:
     Vectorf<3> mPosition = Vectorf<3>::Zero();
-    float mLength = 0.0f;
+    Vectorf<3> mDirection = Vectorf<3>::Zero();
+    float mDistance = 0.0f;
+};
+
+/// How many new fields the creature enters, multiplied by the size of a field. So the value is similar to the length
+/// of the path if this always leads to new places. Coming back, or moving in circles, brings nothing more.
+class NewAreaFitness : public FitnessFunction
+{
+public:
+    explicit NewAreaFitness(float pFieldSize = 0.2f) : mFieldSize(pFieldSize) {}
+
+    std::string name() const override { return "new area"; }
+    void start(const Creature& pCreature) override;
+    void update(const Creature& pCreature) override;
+    float value() const override { return (mFields.size() - 1.0f) * mFieldSize; } ///< without the first field
+
+protected:
+    std::array<int, 3> field(const Vectorf<3>& pPosition) const;
+
+    float mFieldSize;
+    Vectorf<3> mStart = Vectorf<3>::Zero(); ///< in the middle of the first field
+    std::set<std::array<int, 3>> mFields = { { { 0, 0, 0 } } };
+};
+
+/// Length of the path, which doesn't have to lead anywhere.
+///
+/// The path consists of straight lines between the positions after each interval. With a longer interval, such as 66
+/// steps (2 seconds), rocking to and fro or pushing against a wall has little effect.
+class PathFitness : public FitnessFunction
+{
+public:
+    explicit PathFitness(int pIntervalSteps = 1) : mIntervalSteps(pIntervalSteps) {}
+
+    std::string name() const override { return "path"; }
+    void start(const Creature& pCreature) override;
+    void update(const Creature& pCreature) override;
+    float value() const override { return mLength + (mPosition - mIntervalStart).norm(); }
+
+protected:
+    int mIntervalSteps;
+    int mIntervalStep = 0;
+    Vectorf<3> mIntervalStart = Vectorf<3>::Zero();
+    Vectorf<3> mPosition = Vectorf<3>::Zero();
+    float mLength = 0.0f; ///< of the complete intervals
+};
+
+/// Part of the time during which some part of the body touches the ground, 0 to 1. Collision boundaries also count.
+/// Needs an active ground, or a boundary with friction.
+///
+/// Use it as a factor, so that creatures walk instead of hopping:
+///
+///     fitness.add(std::make_unique<DistanceFitness>());
+///     fitness.multiply(std::make_unique<GroundContactFitness>(), 4.0f);
+class GroundContactFitness : public AverageFitness
+{
+public:
+    std::string name() const override { return "ground contact"; }
+    static bool groundExists(); ///< or a boundary with friction
+    void check() const override;
+
+protected:
+    float measure(const Creature& pCreature) const override;
 };
 
 /// Average speed of all parts of the body, also if the creature stays at the same place.

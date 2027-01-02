@@ -291,6 +291,17 @@ Creature::center() const
     return sum / static_cast<float>(points.size());
 }
 
+Vectorf<3>
+Creature::direction() const
+{
+    const BodySegment* root = segments().front();
+    if (root->springs().empty()) return Vectorf<3>::Zero();
+    const Vectorf<3> direction = root->massPoint(static_cast<unsigned int>(root->springs().size()))->position() - root->massPoint(0)->position();
+    const float length = direction.norm();
+
+    return length > sMinLength ? Vectorf<3>(direction / length) : Vectorf<3>(Vectorf<3>::Zero());
+}
+
 float
 Creature::speed() const
 {

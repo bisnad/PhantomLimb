@@ -725,6 +725,117 @@ TEST_CASE("movement")
     CHECK(measureMovement(activity, creature) == doctest::Approx(0.5f));
 }
 
+TEST_CASE("forward, backward and to the side")
+{
+    World world;
+    const Creature creature("creature0_body"); // along x
+    CHECK(creature.direction().isApprox(Vec3(1.0f, 0.0f, 0.0f), 1e-4f));
+    const auto measure = [&](const Vec3& pMovement)
+    {
+        ForwardFitness forward;
+        for (int run = 0; run < 2; ++run)
+        {
+            forward.start(creature);
+            for (int i = 0; i < 4; ++i)
+            {
+                move(creature, pMovement);
+                forward.update(creature);
+            }
+        }
+        return forward.value();
+    };
+    CHECK(measure(Vec3(0.1f, 0.05f, 0.0f)) == doctest::Approx(0.4f));
+    CHECK(measure(Vec3(-0.1f, 0.0f, 0.0f)) == doctest::Approx(-0.4f));
+    CHECK(std::abs(measure(Vec3(0.0f, 0.1f, 0.0f))) < 1e-4f);
+
+    // the direction of the body matters, not the one of the space
+    creature.reset(1.57079633f);
+    CHECK(measure(Vec3(0.0f, 0.1f, 0.0f)) == doctest::Approx(0.4f));
+}
+
+TEST_CASE("only new places count as new area")
+{
+    World world;
+    const Creature creature("creature0_body");
+    NewAreaFitness area(0.1f);
+    CHECK(area.value() == 0.0f);
+    for (int run = 0; run < 2; ++run)
+    {
+        area.start(creature);
+        CHECK(area.value() == 0.0f);
+        for (int i = 0; i < 20; ++i) // to and fro within the first field
+        {
+            move(creature, Vec3(i % 2 == 0 ? 0.04f : -0.04f, 0.0f, 0.0f));
+            area.update(creature);
+        }
+        CHECK(area.value() == 0.0f);
+
+        // around a square, twice
+        for (int i = 0; i < 24; ++i)
+        {
+            const int side = i / 3 % 4;
+            move(creature, 0.1f * Vec3(side == 0 ? 1.0f : side == 2 ? -1.0f : 0.0f, side == 1 ? 1.0f : side == 3 ? -1.0f : 0.0f, 0.0f));
+            area.update(creature);
+            if (i == 5) CHECK(area.value() == doctest::Approx(0.6f));
+        }
+        CHECK(area.value() == doctest::Approx(1.1f)); // 12 fields, including the first one
+    }
+}
+
+TEST_CASE("a path with longer intervals ignores small movements")
+{
+    World world;
+    const Creature creature("creature0_body");
+    PathFitness fine, coarse(4);
+    for (int run = 0; run < 2; ++run)
+    {
+        fine.start(creature);
+        coarse.start(creature);
+        for (int i = 0; i < 10; ++i) // the last interval is not complete
+        {
+            move(creature, Vec3(0.1f, i % 2 == 0 ? 0.1f : -0.1f, 0.0f));
+            fine.update(creature);
+            coarse.update(creature);
+        }
+    }
+    CHECK(fine.value() == doctest::Approx(10.0f * std::sqrt(0.02f)));
+    CHECK(coarse.value() == doctest::Approx(1.0f));
+}
+
+TEST_CASE("factors")
+{
+    World world;
+    const Creature creature("creature0_body");
+    const auto constant = [](const std::string& pName, float pValue) { return fitness<CustomFitness>(pName, [pValue](const Creature&) { return pValue; }); };
+    const auto value = [&](Fitness& pFitness)
+    {
+        pFitness.start(creature);
+        pFitness.update(creature);
+        return pFitness.value();
+    };
+
+    Fitness combined;
+    combined.add(constant("a", 3.0f));
+    combined.multiply(constant("c", 0.5f));
+    CHECK(combined.name() == "a * c");
+    CHECK(value(combined) == doctest::Approx(1.5f));
+    combined.add(constant("b", 2.0f), 0.5f);
+    combined.multiply(constant("d", 0.5f), 2.0f);
+    CHECK(combined.name() == "(a + 0.5 b) * c * d^2");
+    CHECK(value(combined) == doctest::Approx(4.0f * 0.5f * 0.25f));
+
+    // a condition that is not fulfilled must not make a negative value better
+    combined.add(constant("e", 10.0f), -1.0f);
+    CHECK(value(combined) == doctest::Approx(-6.0f));
+
+    combined.clear();
+    CHECK(combined.empty());
+    combined.multiply(constant("c", 0.5f), 2.0f);
+    CHECK(!combined.empty());
+    CHECK(combined.name() == "c^2");
+    CHECK(value(combined) == doctest::Approx(0.25f));
+}
+
 TEST_CASE("your own fitness function")
 {
     World world;

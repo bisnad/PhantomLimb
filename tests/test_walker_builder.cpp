@@ -318,32 +318,39 @@ TEST_CASE("an evolution starts with the gait")
     evolution.settings() = settings;
 }
 
-TEST_CASE("the walking fitness rewards walking, but not hopping")
+TEST_CASE("ground contact as a factor rewards walking, but not hopping")
 {
     WalkerWorld world;
     WalkerBuilder::buildGait("creature0_");
     const Creature creature("creature0_segment0");
 
     // the gait always stands on some legs, so the whole distance counts
-    WalkingFitness walking;
+    Fitness walking;
+    walking.add(std::make_unique<DistanceFitness>());
+    walking.multiply(std::make_unique<GroundContactFitness>(), 4.0f);
+    GroundContactFitness contact;
     CHECK_NOTHROW(walking.check());
     world.run(132);
     const Vec3 start = world.center();
     walking.start(creature);
+    contact.start(creature);
     for (int i = 0; i < 264; ++i)
     {
         world.run(1);
         walking.update(creature);
+        contact.update(creature);
     }
     const Vec3 movement = world.center() - start;
-    CHECK(walking.groundContact() > 0.98f);
+    CHECK(contact.value() > 0.98f);
     CHECK(walking.value() > 0.4f);
-    CHECK(walking.value() == doctest::Approx(std::hypot(movement.x(), movement.z()) * std::pow(walking.groundContact(), 4.0f)));
+    CHECK(walking.value() == doctest::Approx(movement.norm() * std::pow(contact.value(), 4.0f)));
 
-    // the same distance counts less if it is in the air for half of the time, and rising doesn't count
+    // the same distance counts less if it is in the air for half of the time
     const auto hop = [&](float pStrictness)
     {
-        WalkingFitness hopping(pStrictness);
+        Fitness hopping;
+        hopping.add(std::make_unique<DistanceFitness>());
+        hopping.multiply(std::make_unique<GroundContactFitness>(), pStrictness);
         for (int run = 0; run < 2; ++run) // it can be used again
         {
             hopping.start(creature);
@@ -351,7 +358,7 @@ TEST_CASE("the walking fitness rewards walking, but not hopping")
             {
                 for (MassPoint* point : creature.massPoints())
                 {
-                    point->setPosition(point->position() + Vec3(0.03f, 0.1f, 0.04f));
+                    point->setPosition(point->position() + Vec3(0.03f, 0.0f, 0.04f));
                     point->clearTouch();
                 }
                 if (i % 2 == 0)
@@ -362,7 +369,6 @@ TEST_CASE("the walking fitness rewards walking, but not hopping")
                 hopping.update(creature);
             }
         }
-        CHECK(hopping.groundContact() == doctest::Approx(0.5f));
         return hopping.value();
     };
     CHECK(hop(0.0f) == doctest::Approx(0.5f));
@@ -374,7 +380,7 @@ TEST_CASE("the walking fitness rewards walking, but not hopping")
     CHECK_NOTHROW(walking.check());
 }
 
-TEST_CASE("the walking path counts walking around, but not staying at a wall")
+TEST_CASE("forward, new area and path at a wall")
 {
     WalkerWorld world;
     world.springs.ground().setActive(false);
@@ -382,43 +388,36 @@ TEST_CASE("the walking path counts walking around, but not staying at a wall")
     world.body.addBoundary(WalkerBuilder::box("box", 0.0f));
     world.body.addBoundaryAssignment("box");
     const Creature creature("creature0_segment0");
-    const auto measure = [&](int pSteps, FitnessFunction& pFunction)
+    ForwardFitness forward;
+    NewAreaFitness area;
+    PathFitness path(66), everything;
+    const std::vector<FitnessFunction*> functions = { &forward, &area, &path, &everything };
+    const auto measure = [&]
     {
-        pFunction.start(creature);
-        for (int i = 0; i < pSteps; ++i)
+        for (FitnessFunction* function : functions) function->start(creature);
+        for (int i = 0; i < 300; ++i) // not a multiple of the interval
         {
             world.run(1);
-            pFunction.update(creature);
+            for (FitnessFunction* function : functions) function->update(creature);
         }
-        return pFunction.value();
     };
 
-    WalkingPathFitness path;
     world.run(132);
     const Vec3 start = world.center();
-    const float free = measure(300, path); // not a multiple of the interval
-    CHECK(free == doctest::Approx((world.center() - start).norm()).epsilon(0.05));
-    CHECK(free > 0.4f);
+    measure();
+    const float distance = (world.center() - start).norm();
+    CHECK(distance > 0.4f);
+    CHECK(forward.value() / distance == doctest::Approx(1.0f).epsilon(0.03));
+    CHECK(path.value() / distance == doctest::Approx(1.0f).epsilon(0.03));
+    CHECK(std::abs(area.value() - distance) < 0.2f); // the size of a field
 
     world.run(600);
     REQUIRE(world.center().x() > 0.8f);
-    CHECK(measure(300, path) < 0.1f * free);
-    PathFitness everything;
-    CHECK(measure(300, everything) > 0.1f * free); // it still moves its legs
-
-    // a path to and fro counts in both directions, unlike the distance
-    WalkingPathFitness toAndFro(0.0f, 2);
-    WalkingFitness distance(0.0f);
-    toAndFro.start(creature);
-    distance.start(creature);
-    for (int i = 0; i < 8; ++i)
-    {
-        for (MassPoint* point : creature.massPoints()) point->setPosition(point->position() + Vec3(i < 4 ? -0.1f : 0.1f, 0.0f, 0.0f));
-        toAndFro.update(creature);
-        distance.update(creature);
-    }
-    CHECK(toAndFro.value() == doctest::Approx(0.8f));
-    CHECK(distance.value() < 1e-4f);
+    measure();
+    CHECK(std::abs(forward.value()) < 0.1f * distance);
+    CHECK(path.value() < 0.1f * distance);
+    CHECK(area.value() <= 0.21f); // it can stand at the border of a field
+    CHECK(everything.value() > 0.1f * distance); // it still moves its legs
 }
 
 TEST_CASE("it walks in the same way in all directions")

@@ -68,6 +68,7 @@ public:
     // state of the body, for measuring the fitness
 
     Vectorf<3> center() const; ///< average position of the mass points
+    Vectorf<3> direction() const; ///< from the first to the last point of the root segment, with a length of 1
     float speed() const; ///< average speed of the mass points
 
     /// Length of a spring relative to its rest length or, if it is larger, its original length. The largest value of all springs. Infinite if the

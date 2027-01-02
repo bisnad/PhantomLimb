@@ -405,7 +405,7 @@ void ofApp::openWalker()
 	mCamera.setTarget(glm::vec3(0.0f, 0.0f, 0.0f));
 	mCamera.setPosition(0.25f, 0.2f, 0.4f);
 	mCamera.lookAt(glm::vec3(0.0f, 0.0f, 0.0f));
-	mMessage = "this body walks in a box with a simple gait. Press v to let it evolve, and m before that for the walking fitness or the walking path.";
+	mMessage = "this body walks in a box with a simple gait. Press v to let it evolve, and m before that to choose what it should achieve.";
 }
 
 //--------------------------------------------------------------
@@ -494,13 +494,13 @@ void ofApp::toggleEvolution()
 		const Creature creature(segmentName);
 		const bool hasNetwork = !creature.motors().empty();
 		NetworkBuilderSettings networkSettings;
-		networkSettings.mTouchSensors = WalkingFitness::groundExists();
+		networkSettings.mTouchSensors = GroundContactFitness::groundExists();
 		if (!hasNetwork) NetworkBuilder::build(creature, networkSettings);
 
 		// creatures on a ground turn around the vertical axis
 		const EvolutionSettings defaults;
 		EvolutionSettings& settings = evolution.settings();
-		settings.mDirectionAxis = WalkingFitness::groundExists() ? Vectorf<3>(0.0f, 1.0f, 0.0f) : defaults.mDirectionAxis;
+		settings.mDirectionAxis = GroundContactFitness::groundExists() ? Vectorf<3>(0.0f, 1.0f, 0.0f) : defaults.mDirectionAxis;
 		// enough time to reach a wall, from different sides
 		const bool walksAround = mFitnessIndex == 4;
 		settings.mDirectionCount = walksAround ? 3 : defaults.mDirectionCount;
@@ -528,8 +528,19 @@ void ofApp::selectFitness(int index)
 	if (mFitnessIndex == 0) fitness.add(std::make_unique<DistanceFitness>());
 	else if (mFitnessIndex == 1) fitness.add(std::make_unique<DirectionFitness>(Vectorf<3>(0.0f, 1.0f, 0.0f)));
 	else if (mFitnessIndex == 2) fitness.add(std::make_unique<ActivityFitness>());
-	else if (mFitnessIndex == 3) fitness.add(std::make_unique<WalkingFitness>()); // doesn't reward hopping
-	else if (mFitnessIndex == 4) fitness.add(std::make_unique<WalkingPathFitness>()); // walks around in the box
+	else if (mFitnessIndex == 3) 
+	{
+		// walks without hopping
+		fitness.add(std::make_unique<DistanceFitness>());
+		fitness.multiply(std::make_unique<GroundContactFitness>(), 4.0f);
+	}
+	else if (mFitnessIndex == 4)
+	{
+		// walks around in the box, with the antennae in front
+		fitness.add(std::make_unique<NewAreaFitness>());
+		fitness.add(std::make_unique<ForwardFitness>(), 0.5f);
+		fitness.multiply(std::make_unique<GroundContactFitness>(), 4.0f);
+	}
 	else
 	{
 		// moves on the spot
