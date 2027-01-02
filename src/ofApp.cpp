@@ -26,8 +26,7 @@ void ofApp::setup()
 
 	mVisualization.setup(ofGetWidth(), ofGetHeight());
 
-	createCreature();
-	createBoundary();
+	mVisualization.camera().showStage(); // empty until a scene is opened or built
 	setupScenes();
 	startNetwork();
 	selectFitness(0);
@@ -69,55 +68,15 @@ void ofApp::startNetwork()
 }
 
 //--------------------------------------------------------------
-/// A jellyfish: arms around a short body, with wings in between. The arms bend together.
-void ofApp::createCreature()
-{
-	const int armCount = 8;
-	const int armSpringCount = 8;
-	const int motorCount = 4; // per arm
-	const float springLength = 0.05f;
-
-	SpringSimulation3D::get().setGravity(Vectorf<3>::Zero());
-
-	// its activity increases slowly until it fires
-	new Neuron("pulse", 0.0f, 0.0f, 1.0f, 0.012f, 0.0f, 1.0f, 1.0f, 1);
-
-	const Vectorf<3> down(0.0f, -1.0f, 0.0f);
-
-	BodySegment* body = new BodySegment("body", Vectorf<3>(0.0f, 0.1f, 0.0f), Vectorf<3>(0.0f, springLength, 0.0f), 4.0f, 4.0f);
-	body->fixRoot(true);
-
-	std::vector<BodySegment*> arms;
-	for (int aI = 0; aI < armCount; ++aI)
-	{
-		const std::string name = "arm" + ofToString(aI);
-		const float angle = TWO_PI * aI / armCount;
-		const Vectorf<3> direction(cos(angle), 0.2f, sin(angle));
-		const Vectorf<3> relDirection = MathTools::abs2relDirection(Vectorf<3>(0.0f, 1.0f, 0.0f), direction.normalized());
-
-		BodySegment* arm = new BodySegment(name, body, 1, relDirection * springLength, 4.0f, 3.0f);
-		for (int sI = 1; sI < armSpringCount; ++sI) arm->extend(Vectorf<3>(springLength, 0.0f, 0.0f), 3.0f * (1.0f - static_cast<float>(sI) / armSpringCount));
-		arms.push_back(arm);
-
-		// the directions of a motor are relative to the previous spring
-		const Vectorf<3> relaxed(1.0f, 0.0f, 0.0f);
-		const Vectorf<3> bent = (relaxed + 0.9f * MathTools::abs2relDirection(direction.normalized(), down)).normalized();
-		for (int mI = 0; mI < motorCount; ++mI)
-		{
-			DirMotor* motor = new DirMotor(name + "_motor" + ofToString(mI), "pulse", name, mI + 1);
-			motor->setMinDirection(relaxed);
-			motor->setMaxDirection(bent);
-			motor->setEffectScale(0.2f);
-		}
-	}
-
-	for (int aI = 0; aI < armCount; ++aI) BodyVisualization::get().addWing({ arms[aI], arms[(aI + 1) % armCount] });
-}
-
-//--------------------------------------------------------------
-/// A box that is smaller than the creature. It is switched off at the beginning.
+/// A box around single creatures, which is switched off at the beginning. Scenes have their own boundaries.
 void ofApp::createBoundary()
 {
+	if (BodySimulation::get().boundary("box") != nullptr)
+	{
+		BodySimulation::get().addBoundaryAssignment("box"); // for a new creature
+		return;
+	}
+
 	Boundary box("box", { { -0.28f, -0.3f }, { 0.28f, -0.3f }, { 0.28f, 0.3f }, { -0.28f, 0.3f } });
 	box.setDepth(-0.28f, 0.28f);
 	box.setRepulsionActive(true);
@@ -237,6 +196,8 @@ void ofApp::setupScenes()
 	SceneManager& manager = SceneManager::get();
 	manager.setFiles(configPath(""), [this] { return sceneFiles(); });
 	manager.setRenderFunctions([this] { return mVisualization.gatherSettings(); }, [this](const RenderSettings& settings) { mVisualization.applySettings(settings); });
+	manager.setViewFunction([this](SceneSettings::View& view) { return mVisualization.camera().gatherView(view); });
+	manager.storeDefaults();
 	manager.setChangeFunction([this](SceneManager::Change change) { onSceneChange(change); });
 	manager.setErrorFunction([](const std::string& error) { ofLogError("ofApp") << error; });
 
@@ -251,6 +212,23 @@ void ofApp::setupScenes()
 		[clearError](const std::string& scene, const std::string& state)
 		{
 			SceneManager::get().selectState(scene, state);
+			clearError();
+		});
+	mComManager.controlListener().setSceneFileFunctions(
+		[clearError]
+		{
+			SceneManager::get().startNew();
+			clearError();
+		},
+		[clearError](const std::string& scene)
+		{
+			SceneManager::get().save(scene);
+			clearError();
+		},
+		[this, clearError](const std::string& scene, const std::string& state, float fadeTime)
+		{
+			SceneManager::get().saveState(scene, state, fadeTime);
+			mMessage = "state " + state + " saved in the scene " + (scene.empty() ? SceneManager::get().scene()->name() : scene);
 			clearError();
 		});
 }
@@ -277,7 +255,7 @@ void ofApp::onSceneChange(SceneManager::Change change)
 	{
 		mSkeletonMoves = false;
 		mMessage.clear();
-		mVisualization.camera().showDefault();
+		mVisualization.camera().showStage();
 	}
 	else if (change == SceneManager::Change::Opened)
 	{
@@ -290,6 +268,7 @@ void ofApp::onSceneChange(SceneManager::Change change)
 			: scene->usesOutlines() ? ". Outlines of persons move through it until you press y, and can be set with OSC." : ".");
 		if (scene->stateCount() > 1) mMessage += " 1 to " + ofToString(scene->stateCount()) + ": states.";
 	}
+	else if (change == SceneManager::Change::Saved) mMessage = "saved as scene " + scene->name() + ", in configs/scenes/" + scene->fileName();
 	else
 	{
 		const int state = SceneManager::get().state();
@@ -381,6 +360,7 @@ void ofApp::openFile(const std::string& fileName)
 			removeCreatures();
 			BodySimulation::get().removeBoundaries();
 			tools.deserializeSimulation(text);
+			mVisualization.camera().showDefault();
 		}
 		else if (text.find("\"jointNames\"") != std::string::npos)
 		{
@@ -397,7 +377,7 @@ void ofApp::openFile(const std::string& fileName)
 			// the segments of the original creatures are thin
 			BodyVisualization::get().defaultSegmentStyle().mWidthScale = 6.0f;
 			tools.deserializeCreature(text, "creature0", Vectorf<3>::Zero(), Vectorf<3>::Zero(), 1.0f);
-			BodySimulation::get().addBoundaryAssignment("box");
+			createBoundary();
 
 			// look at the creature from the front
 			Eigen::AlignedBox3f box;
@@ -472,7 +452,7 @@ void ofApp::openBody()
 
 	BodySegment::configureSpringType(SpringType::Directed);
 
-	BodySimulation::get().addBoundaryAssignment("box");
+	createBoundary();
 	mVisualization.camera().showFront(1.0f);
 	mMessage = "this body with " + std::string(mBodySpringType == SpringType::Angled ? "angled" : "directed") + " springs has no neural network yet. Press v to let it evolve.";
 }

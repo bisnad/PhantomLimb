@@ -133,6 +133,18 @@
     <ClCompile Include="src\dab_pl_scene_letters.cpp">
       <Filter>src</Filter>
     </ClCompile>
+    <ClCompile Include="src\dab_pl_scene_custom.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="src\dab_pl_scene_file.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="src\dab_pl_scene_snapshot.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="src\dab_pl_snapshot_fade.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
     <ClCompile Include="src\dab_pl_scene_manager.cpp">
       <Filter>src</Filter>
     </ClCompile>
@@ -1545,6 +1557,21 @@
       <Filter>src</Filter>
     </ClInclude>
     <ClInclude Include="src\dab_pl_scene_letters.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="src\dab_pl_scene_custom.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="src\dab_pl_scene_file.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="src\dab_pl_scene_snapshot.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="src\dab_pl_snapshot_fade.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="src\dab_pl_vis_visualization_data.h">
       <Filter>src</Filter>
     </ClInclude>
     <ClInclude Include="src\dab_pl_scene_manager.h">

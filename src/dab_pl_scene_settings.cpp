@@ -4,6 +4,7 @@
 #include "dab_pl_scene_settings.h"
 #include "dab_pl_json_reader.h"
 #include "dab_pl_scene.h"
+#include "dab_pl_scene_snapshot.h"
 #include "dab_pl_serialize_tools.h"
 #include "dab_pl_sim_body_segment.h"
 #include "dab_pl_sim_body_simulation.h"
@@ -219,6 +220,24 @@ readHeader(const JsonReader& pData)
     return header;
 }
 
+/// For a state that consists of a snapshot.
+bool
+isSnapshot(const JsonReader& pData)
+{
+    return pData.has("CreaturesFile") || pData.has("SimulationFile") || pData.has("VisualizationFile");
+}
+
+std::shared_ptr<const SceneSnapshot>
+readSnapshot(const JsonReader& pData, const std::string& pConfigFolder)
+{
+    pData.checkKeys({ "Name", "FadeTime", "CreaturesFile", "SimulationFile", "VisualizationFile" });
+    SceneSnapshot::Files files;
+    files.mCreatures = pData.get<std::string>("CreaturesFile");
+    files.mSimulation = pData.get<std::string>("SimulationFile");
+    files.mVisualization = pData.get<std::string>("VisualizationFile");
+    return std::make_shared<const SceneSnapshot>(SceneSnapshot::load(pConfigFolder, files));
+}
+
 /// pGet returns a value of a state, and pSet is called with the value during the fade. Does nothing if all states are equal.
 template<typename Get, typename Set>
 void
@@ -292,7 +311,9 @@ SceneSettings::deserialize(const std::string& pText, const std::string& pConfigF
 
     SceneSettings result;
     result.mHeader = readHeader(data);
-    result.mSimulationFile = SerializeFormat::readSimulation(SerializeTools::load(pConfigFolder + "/" + data.get<std::string>("SimulationFile")));
+    const bool custom = sameName(result.mHeader.mType, "custom"); // only consists of snapshots
+    if (custom) data.checkKeys({ "Name", "Type", "View", "States" });
+    else result.mSimulationFile = SerializeFormat::readSimulation(SerializeTools::load(pConfigFolder + "/" + data.get<std::string>("SimulationFile")));
     const SimulationData& file = result.mSimulationFile;
 
     State start;
@@ -310,23 +331,25 @@ SceneSettings::deserialize(const std::string& pText, const std::string& pConfigF
     if (data.has("View"))
     {
         const JsonReader view = data.child("View");
-        view.checkKeys({ "Position", "Target", "FieldOfView", "Follow" });
+        view.checkKeys({ "Position", "Target", "Up", "FieldOfView", "Follow" });
         result.mHasView = true;
         result.mView.mPosition = view.vector<3>("Position");
         result.mView.mTarget = view.vector<3>("Target");
         if (result.mView.mPosition == result.mView.mTarget) view.child("Target").fail("must not be the same as Position");
+        if (view.has("Up")) result.mView.mUp = view.vector<3>("Up");
+        if ((result.mView.mTarget - result.mView.mPosition).cross(result.mView.mUp).norm() < 1e-6f) view.fail("is not possible, because the camera looks in the direction of Up");
         result.mView.mFieldOfView = readNumber(view, "FieldOfView", result.mView.mFieldOfView, 1.0f);
         if (result.mView.mFieldOfView > 170.0f) view.child("FieldOfView").fail("is too large");
         result.mView.mFollow = view.get<std::string>("Follow", "");
     }
 
-    start.mBoundaries = Scene::trackBoundaries(data.get<bool>("OutlinesAreObstacles", true));
+    if (!custom) start.mBoundaries = Scene::trackBoundaries(data.get<bool>("OutlinesAreObstacles", true));
     readBoundaries(data, start.mBoundaries, true);
 
     readSegments(data, start, true);
     readSpecials(data, start.mSpecials, pSpecialKeys, true);
 
-    for (const JsonReader& creatures : data.children("Creatures")) result.mCreatures.push_back(readCreatures(creatures, pConfigFolder));
+    if (!custom) for (const JsonReader& creatures : data.children("Creatures")) result.mCreatures.push_back(readCreatures(creatures, pConfigFolder));
     if (data.has("CreatureSettings"))
     {
         const JsonReader files = data.child("CreatureSettings");
@@ -335,7 +358,10 @@ SceneSettings::deserialize(const std::string& pText, const std::string& pConfigF
 
     for (const JsonReader& stateData : data.children("States"))
     {
-        stateData.checkKeys({ "Name", "FadeTime", "LineWidth", "CreatureSettings", "Simulation", "Boundaries", "Segments", "Special" });
+        const bool snapshot = isSnapshot(stateData);
+        if (!snapshot && custom) stateData.child("CreaturesFile"); // must exist
+        if (snapshot && !custom && result.mStates.empty()) stateData.fail("must not contain files, because it is the beginning of the scene");
+        if (!snapshot) stateData.checkKeys({ "Name", "FadeTime", "LineWidth", "CreatureSettings", "Simulation", "Boundaries", "Segments", "Special" });
         State state = start;
         state.mName = stateData.get<std::string>("Name");
         for (const State& other : result.mStates)
@@ -343,6 +369,12 @@ SceneSettings::deserialize(const std::string& pText, const std::string& pConfigF
             if (sameName(other.mName, state.mName)) stateData.child("Name").fail("is the same as that of another state: " + state.mName);
         }
         state.mFadeTime = readNumber(stateData, "FadeTime", 0.0f, 0.0f);
+        if (snapshot)
+        {
+            state.mSnapshot = readSnapshot(stateData, pConfigFolder);
+            result.mStates.push_back(state);
+            continue;
+        }
         state.mLineWidth = readNumber(stateData, "LineWidth", state.mLineWidth, 0.0f);
         state.mCreatureSettings = stateData.get<std::string>("CreatureSettings", state.mCreatureSettings);
         if (stateData.has("CreatureSettings") && state.mCreatureSettings != "settings0" && result.mCreatureSettings.count(state.mCreatureSettings) == 0)
@@ -363,6 +395,12 @@ SceneSettings::deserialize(const std::string& pText, const std::string& pConfigF
 void
 SceneSettings::build() const
 {
+    if (mStates[0].mSnapshot != nullptr)
+    {
+        SerializeTools::get().restoreSimulation(mStates[0].mSnapshot->mSimulation);
+        return;
+    }
+
     SerializeTools::get().deserializeSimulation(SerializeFormat::write(mSimulationFile));
 
     BodySimulation& simulation = BodySimulation::get();

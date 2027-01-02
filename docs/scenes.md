@@ -2,7 +2,7 @@
 
 Scenes are simulations for the stage. In the original software, each of them was a separate program (folder `scenes`). Key `d`
 in the app opens the next one, in the alphabetical order of the files. The next creature (`n`) gets the previous settings and look
-back.
+back. The app begins with an empty stage, and new scenes can be [built with OSC messages](#own-scenes).
 
 During a performance, scenes and their states are selected with OSC messages at port 7400:
 
@@ -29,6 +29,52 @@ See [osc_commands.md](osc_commands.md#scenes) for details.
 | letters | Scene10_Letters | Eight stars in small boxes that look like letters |
 | monster | Scene24_Monster | A large creature with many arms that becomes thicker and wild |
 | walker | none (new) | A creature with six legs that walks in a box with friction, see [evolution.md](evolution.md#the-walker) |
+
+## Own scenes
+
+A scene can be built with [OSC commands](osc_commands.md), and then be saved:
+
+```
+/NewScene                                                 only necessary if there is something already
+/RestoreCreature star 0.5 0.8 0. 1. 0. 0. 1. creatures/stick.json
+/SetGravity 0. 0.00001 0.
+/SaveScene falling_star
+/SetGravity 0. -0.00001 0.
+/SegmentColor 1. 0.3 0. 1. -1
+/SaveSceneState rising 4.
+/SelectSceneState start
+/SelectSceneState rising
+```
+
+`/SaveScene` creates a scene with one state called `start`. It contains everything: creatures with their positions and neurons,
+boundaries, attractions, attachments to skeletons, settings of the simulation, colors, wings, light, glow, and the camera if the
+mouse has moved it. The creatures continue, and the new scene is the current one.
+
+`/SaveSceneState` adds a state with the same content, apart from the camera. This also works with the scenes in the table above.
+To change one of them without changing its file, open it, change it, and save it with `/SaveScene` and another name.
+
+- Only the current situation is saved with `/SaveScene`, not the other states of the scene that was open before.
+- A scene or state with the same name is replaced if it was saved in this way. Scenes that have several states are not replaced,
+  because the states would get lost. Save the first state again instead: `/SaveSceneState start`. This can also give it a fade time.
+- The fade begins with the current values, and the creatures continue to move. Numbers change gradually. Something is switched
+  on at the end, and switched off at the beginning. Fixed mass points move to their saved places, the others stay where they are.
+- If a state has other body segments, neurons, motors or sensors, its creatures are created again at the beginning of the fade.
+  Parts that exist already keep their positions, and new ones become visible gradually.
+- `/SelectSceneState` with the name of the current state undoes later changes, if the state was saved in this way.
+- A state with settings in the scenes above only changes some values. From a saved state, the scene first returns to the last
+  one of these states (first half of the fade time), and then continues to the new one.
+- Whether the lines of the boundaries are visible is not part of a scene.
+
+A scene consists of several files, so that creatures and settings are separate:
+
+| File | Content |
+| --- | --- |
+| `configs/scenes/<scene>.json` | `Name`, `Type` (`custom`), `View`, and for each state `Name`, `FadeTime`, and its three files |
+| `configs/creatures/scenes/<scene>/<state>.json` | all creatures. `/RestoreCreature` can use it, too |
+| `configs/simulations/scenes/<scene>/<state>.json` | settings of the simulation, boundaries, attractions, skeletons and attachments |
+| `configs/visualizations/scenes/<scene>/<state>.json` | colors, wings, light, glow |
+
+To delete a scene, delete its file and these folders.
 
 ## The stage
 
@@ -290,7 +336,7 @@ doesn't have to be built or started again after a change. `/SelectScene` with th
 | --- | --- |
 | `Name` | selects the scene, for example with `/SelectScene`. Any text |
 | `Type` | which scene this is, from the table at the top. It decides about the behavior that is not in the file |
-| `View` | only for scenes that don't show the flat stage: `Position` and `Target` of the camera, `FieldOfView` in degrees, and `Follow`, a body segment whose creature the camera follows. With a `View`, y points upwards |
+| `View` | only for scenes that don't show the flat stage: `Position` and `Target` of the camera, `FieldOfView` in degrees, `Up`: the direction at the top (`[ 0, 1, 0 ]` if it is missing), and `Follow`, a body segment whose creature the camera follows |
 | `SimulationFile` | settings of the simulation, such as `simulations/softSim2.json` |
 | `Simulation` | values that replace those of this file: `SpringStepSize`, `SpringStepCount`, `Gravity`, `Damping`, `ViscosityScale`, `PropulsionScale`, and for the [physical medium](evolution.md#medium) `Medium` (`Original` or `Physical`, the same in all states), `Drag`, `DragRatio` |
 | `OutlinesAreObstacles` | `true`: creatures stay outside of the outlines of persons. `false`: inside |
@@ -299,7 +345,7 @@ doesn't have to be built or started again after a change. `/SelectScene` with th
 | `CreatureSettings` | files of other creatures whose behavior can be used in the states, with a name for each |
 | `Segments` | values for body segments: `SpringLength`, `SpringLengthStiffness`, `SpringDirStiffness`, `SpringDamping`, `PointMass`, `MotorMinLength`, `MotorMaxLength`, `Alpha` (0: not visible), and the `Boundaries` that affect them |
 | `Special` | values that only this scene knows, see below |
-| `States` | `Name`, `FadeTime` in seconds, `LineWidth`, and everything in `Simulation`, `Boundaries`, `Segments`, `Special` and `CreatureSettings` that is different in this state |
+| `States` | `Name`, `FadeTime` in seconds, `LineWidth`, and everything in `Simulation`, `Boundaries`, `Segments`, `Special` and `CreatureSettings` that is different in this state. States that were saved with `/SaveSceneState` only have a `Name`, a `FadeTime` and three files |
 
 - A scene can have several files: copy one of them, and change its `Name`, but not its `Type`.
 - An `Area` is `[ x1, y1, x2, y2 ]`, with the smaller values first. y points downwards.

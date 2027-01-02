@@ -184,6 +184,31 @@ TEST_SUITE("ControlListener")
         CHECK(error("/SelectSceneState 2") == "/SelectSceneState: wrong values, expected (s) or (s s)");
     }
 
+    TEST_CASE_FIXTURE(ControlWorld, "scenes and states are saved")
+    {
+        CHECK(error("/SaveScene mine") == "/SaveScene: scenes can't be saved");
+        std::string saved;
+        listener.setSceneFileFunctions(
+            [&] { saved = "new"; },
+            [&](const std::string& pScene) { saved = pScene; },
+            [&](const std::string& pScene, const std::string& pState, float pFadeTime) { saved = pScene + "|" + pState + "|" + std::to_string(pFadeTime).substr(0, 3); });
+        run("/NewScene");
+        CHECK(saved == "new");
+        run("/SaveScene mine");
+        CHECK(saved == "mine");
+        run("/SaveSceneState mine calm 2.5");
+        CHECK(saved == "mine|calm|2.5");
+        run("/SaveSceneState mine calm 2");
+        CHECK(saved == "mine|calm|2.0");
+        run("/SaveSceneState mine calm");
+        CHECK(saved == "mine|calm|0.0");
+        run("/SaveSceneState calm 2.5");
+        CHECK(saved == "|calm|2.5");
+        run("/SaveSceneState calm");
+        CHECK(saved == "|calm|0.0");
+        CHECK(error("/SaveSceneState 2").find("wrong values") != std::string::npos);
+    }
+
     TEST_CASE_FIXTURE(ControlWorld, "errors explain what is wrong")
     {
         CHECK(error("/Nothing") == "/Nothing: unknown command");

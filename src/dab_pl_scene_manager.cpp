@@ -3,6 +3,8 @@
 
 #include "dab_pl_scene_manager.h"
 #include "dab_pl_evo_manager.h"
+#include "dab_pl_scene_custom.h"
+#include "dab_pl_scene_file.h"
 #include "dab_pl_serialize_tools.h"
 #include "dab_pl_sim_body_simulation.h"
 #include "dab_pl_sim_neural_simulation.h"
@@ -43,7 +45,7 @@ SceneManager::open(const std::string& pFileName)
 void
 SceneManager::openNext()
 {
-    const std::vector<std::string> files = mFiles ? mFiles() : std::vector<std::string>();
+    const std::vector<std::string> files = this->files();
     if (files.empty()) throw std::runtime_error("there are no files in " + mConfigFolder + "/scenes");
 
     const auto next = std::upper_bound(files.begin(), files.end(), mFileName);
@@ -54,7 +56,7 @@ SceneManager::openNext()
 void
 SceneManager::select(const std::string& pSceneName)
 {
-    open(Scene::findFile(mConfigFolder, mFiles ? mFiles() : std::vector<std::string>(), pSceneName));
+    open(Scene::findFile(mConfigFolder, files(), pSceneName));
 }
 
 void
@@ -65,7 +67,7 @@ SceneManager::selectState(const std::string& pSceneName, const std::string& pSta
     std::unique_ptr<Scene> newScene;
     if (!pSceneName.empty())
     {
-        const std::string file = Scene::findFile(mConfigFolder, mFiles ? mFiles() : std::vector<std::string>(), pSceneName);
+        const std::string file = Scene::findFile(mConfigFolder, files(), pSceneName);
         if (mScene == nullptr || mScene->fileName() != file) newScene = Scene::create(mConfigFolder, file);
     }
 
@@ -86,35 +88,77 @@ SceneManager::selectState(const std::string& pSceneName, const std::string& pSta
 void
 SceneManager::selectState(int pState)
 {
-    if (mScene == nullptr || pState < 0 || pState >= mScene->stateCount() || pState == mState) return;
+    if (mScene == nullptr || pState < 0 || pState >= mScene->stateCount()) return;
+    const bool saved = mScene->snapshot(pState) != nullptr;
+    if (pState == mState && (!saved || fading())) return;
 
-    if (fading()) // finish the last fade
-    {
-        mFade = 0.99999f;
-        update();
-    }
+    finishFade();
     mPreviousState = mState;
+    if (saved || mScene->snapshot(mState) != nullptr)
+    {
+        EvolutionManager::get().stop(); // its creature can be created again
+        mSnapshotFade = std::make_unique<SnapshotFade>(renderSettings(), saved ? *mScene->snapshot(pState) : *mReached);
+        if (!saved) mPreviousState = std::max(0, mScene->findState(mReachedState)); // the file can have changed
+    }
     mState = pState;
     mFade = 0.0f;
     notify(Change::StateSelected);
 }
 
 void
+SceneManager::finishFade()
+{
+    if (!fading()) return;
+    mFade = 1.0f;
+    updateFade(0.0f);
+}
+
+void
 SceneManager::update()
 {
     if (mScene == nullptr || !fading()) return;
-    mFade = std::min(1.0f, mFade + 1.0f / (sStepsPerSecond * std::max(0.01f, mScene->fadeTime(mState))));
-    mScene->applyState(mPreviousState, mState, mFade);
+    updateFade(1.0f / (sStepsPerSecond * std::max(0.01f, mScene->fadeTime(mState))));
+}
 
-    const float fromWidth = mScene->widthScale(mPreviousState);
-    const float toWidth = mScene->widthScale(mState);
+void
+SceneManager::updateFade(float pStep)
+{
+    const float oldFade = mFade;
+    mFade = std::min(1.0f, mFade + pStep);
+    const bool saved = mScene->snapshot(mState) != nullptr;
+    // the first half leads to the last state with settings, and the second half from there to this one
+    const bool detour = mSnapshotFade != nullptr && !saved && mPreviousState != mState;
+
+    if (mSnapshotFade != nullptr && !(detour && oldFade >= 0.5f && pStep > 0.0f)) applyRenderSettings(mSnapshotFade->update(detour ? 2.0f * mFade : mFade));
+    if (mSnapshotFade == nullptr) applySceneState(mPreviousState, mState, mFade);
+    else if (detour && mFade > 0.5f) applySceneState(mPreviousState, mState, 2.0f * mFade - 1.0f);
+
+    if (fading()) return;
+    mSnapshotFade.reset();
+    if (!saved) rememberReachedState();
+}
+
+void
+SceneManager::rememberReachedState()
+{
+    mReached = std::make_unique<SceneSnapshot>(SceneSnapshot::gather(renderSettings()));
+    mReachedState = mScene->stateName(mState);
+}
+
+void
+SceneManager::applySceneState(int pFromState, int pToState, float pMix)
+{
+    mScene->applyState(pFromState, pToState, pMix);
+
+    const float fromWidth = mScene->widthScale(pFromState);
+    const float toWidth = mScene->widthScale(pToState);
     for (const auto& segment : BodyVisualization::get().visualBodySegments())
     {
-        if (fromWidth != toWidth) segment->style().mWidthScale = mWidth * (fromWidth + (toWidth - fromWidth) * mFade);
+        if (fromWidth != toWidth) segment->style().mWidthScale = mWidth * (fromWidth + (toWidth - fromWidth) * pMix);
 
-        const float from = mScene->segmentAlpha(segment->name(), mPreviousState);
-        const float to = mScene->segmentAlpha(segment->name(), mState);
-        if (from != to) segment->style().mColor[3] = mAlpha * (from + (to - from) * mFade); // keeps colors from OSC commands otherwise
+        const float from = mScene->segmentAlpha(segment->name(), pFromState);
+        const float to = mScene->segmentAlpha(segment->name(), pToState);
+        if (from != to) segment->style().mColor[3] = mAlpha * (from + (to - from) * pMix); // keeps colors from OSC commands otherwise
     }
 }
 
@@ -129,14 +173,119 @@ SceneManager::clear()
 }
 
 void
+SceneManager::storeDefaults()
+{
+    mDefaultSimulation = SerializeTools::get().serializeSimulation();
+    mDefaultVisualization = SerializeTools::get().serializeVisualization(renderSettings());
+}
+
+void
+SceneManager::forgetDefaults()
+{
+    mDefaultSimulation.clear();
+    mDefaultVisualization.clear();
+}
+
+void
+SceneManager::startNew()
+{
+    const bool closes = mScene != nullptr;
+    clear();
+    BodySimulation::get().removeBoundaries();
+    if (!mDefaultSimulation.empty())
+    {
+        SerializeTools::get().deserializeSimulation(mDefaultSimulation);
+        applyVisualization(SerializeTools::readVisualization(mDefaultVisualization));
+    }
+    if (!closes) notify(Change::Closed);
+}
+
+void
+SceneManager::save(const std::string& pSceneName)
+{
+    std::string file = SceneFile::fileName(pSceneName) + ".json";
+    for (const std::string& existing : files())
+    {
+        bool same = SceneSettings::sameName(existing, file);
+        try
+        {
+            same = same || SceneSettings::sameName(SceneSettings::loadHeader(mConfigFolder, existing).mName, pSceneName);
+        }
+        catch (const SerializeException&) {} // a file with mistakes. Its name is still important
+        if (!same) continue;
+
+        // also fails if there is a mistake, so that no work is lost
+        const std::unique_ptr<Scene> scene = Scene::create(mConfigFolder, existing);
+        if (scene->type() != CustomScene().type()) throw std::runtime_error("the scene '" + scene->name() + "' was not created with this command. Choose another name");
+        if (scene->stateCount() > 1) throw std::runtime_error("the scene '" + scene->name() + "' has several states, which would get lost. Choose another name, or change its state '" + scene->stateName(0) + "'");
+        file = existing;
+    }
+
+    SceneFile::State state;
+    state.mName = "start";
+    state.mFiles = SceneSnapshot::files(file.substr(0, file.rfind('.')), state.mName);
+    SceneSettings::View view;
+    const bool hasView = mGatherView && mGatherView(view);
+    if (hasView && mScene != nullptr && mScene->view() != nullptr && BodySimulation::get().bodySegment(mScene->view()->mFollow) != nullptr) view.mFollow = mScene->view()->mFollow;
+
+    SceneSnapshot::gather(renderSettings()).save(mConfigFolder, state.mFiles);
+    SerializeTools::save(SceneFile::write(pSceneName, hasView ? &view : nullptr, state), mConfigFolder + "/scenes/" + file);
+
+    std::unique_ptr<Scene> scene = Scene::create(mConfigFolder, file);
+    if (mScene == nullptr) // what comes back when this scene is closed
+    {
+        mPreviousSimulation = mDefaultSimulation;
+        mPreviousVisualization = mDefaultVisualization;
+    }
+    mScene = std::move(scene);
+    mFileName = file;
+    mReached.reset();
+    mSnapshotFade.reset();
+    mPreviousState = mState = 0;
+    mFade = 1.0f;
+    notify(Change::Saved);
+}
+
+void
+SceneManager::saveState(const std::string& pSceneName, const std::string& pStateName, float pFadeTime)
+{
+    if (pSceneName.empty() && mScene == nullptr) throw std::runtime_error("no scene is open. Save it as a scene first");
+    if (!(pFadeTime >= 0.0f)) throw std::runtime_error("the fade time can't be negative");
+    SceneFile::fileName(pStateName); // is it possible?
+
+    const std::string file = pSceneName.empty() ? mScene->fileName() : Scene::findFile(mConfigFolder, files(), pSceneName);
+    const std::unique_ptr<Scene> scene = Scene::create(mConfigFolder, file); // the file can be newer than the current scene
+    const int index = scene->findState(pStateName);
+    if (index >= 0 && scene->snapshot(index) == nullptr) throw std::runtime_error("the state '" + scene->stateName(index) + "' of the scene '" + scene->name() + "' was not created with this command. Choose another name");
+
+    SceneFile::State state;
+    state.mName = index >= 0 ? scene->stateName(index) : pStateName;
+    state.mFadeTime = pFadeTime;
+    state.mFiles = SceneSnapshot::files(file.substr(0, file.rfind('.')), SceneFile::fileName(state.mName));
+    const std::string path = mConfigFolder + "/scenes/" + file;
+    const std::string text = SceneFile::setState(SerializeTools::load(path), state, index);
+
+    SceneSnapshot::gather(renderSettings()).save(mConfigFolder, state.mFiles);
+    SerializeTools::save(text, path);
+    if (mScene == nullptr || mScene->fileName() != file) return;
+
+    mScene->load(mConfigFolder, file);
+    mSnapshotFade.reset();
+    mPreviousState = mState = mScene->findState(state.mName);
+    mFade = 1.0f;
+    notify(Change::Saved);
+}
+
+void
 SceneManager::open(std::unique_ptr<Scene> pScene)
 {
-    clear();
+    if (mDefaultSimulation.empty()) clear();
+    else startNew(); // what was there before has no effect on the scene
     mFileName = pScene->fileName();
     try
     {
         mPreviousSimulation = SerializeTools::get().serializeSimulation();
-        mPreviousVisualization = SerializeTools::get().serializeVisualization(mGatherSettings ? mGatherSettings() : RenderSettings());
+        mPreviousVisualization = SerializeTools::get().serializeVisualization(renderSettings());
         mScene = std::move(pScene);
         mPreviousState = mState = 0;
         mFade = 1.0f;
@@ -145,6 +294,7 @@ SceneManager::open(std::unique_ptr<Scene> pScene)
         BodyVisualization::get().defaultSegmentStyle().mWidthScale = 6.0f; // the segments of the original creatures are thin
         mScene->build();
         applyLook();
+        if (mScene->snapshot(0) == nullptr) rememberReachedState();
     }
     catch (const std::runtime_error& exception)
     {
@@ -161,12 +311,15 @@ SceneManager::close()
 {
     if (mScene == nullptr) return;
     mScene.reset();
+    mSnapshotFade.reset();
+    mReached.reset();
+    mFade = 1.0f;
 
     BodySimulation::get().removeBoundaries();
     try
     {
-        SerializeTools::get().deserializeSimulation(mPreviousSimulation);
-        applyVisualization(SerializeTools::get().deserializeVisualization(mPreviousVisualization));
+        if (!mPreviousSimulation.empty()) SerializeTools::get().deserializeSimulation(mPreviousSimulation);
+        if (!mPreviousVisualization.empty()) applyVisualization(SerializeTools::readVisualization(mPreviousVisualization));
     }
     catch (const std::runtime_error& exception)
     {
@@ -180,8 +333,14 @@ void
 SceneManager::applyLook()
 {
     BodyVisualization& visualization = BodyVisualization::get();
+    if (mScene->snapshot(0) != nullptr)
+    {
+        applyVisualization(mScene->snapshot(0)->mVisualization);
+        return;
+    }
+
     visualization.update(); // creates the visual segments
-    applyVisualization(SerializeTools::get().restoreVisualization(mConfigFolder + "/visualizations/visSave.json"));
+    applyVisualization(SerializeTools::readVisualization(SerializeTools::load(mConfigFolder + "/visualizations/visSave.json")));
 
     // the file contains only the first 16 creatures, and the others look the same
     const auto& segments = visualization.visualBodySegments();
@@ -197,12 +356,17 @@ SceneManager::applyLook()
 }
 
 void
-SceneManager::applyVisualization(RenderSettings pSettings)
+SceneManager::applyVisualization(const VisualizationData& pData)
+{
+    RenderSettings settings = SerializeTools::get().applyVisualization(pData);
+    if (!pData.mLightKnown) settings.mLight = renderSettings().mLight;
+    applyRenderSettings(settings);
+}
+
+void
+SceneManager::applyRenderSettings(RenderSettings pSettings)
 {
     if (!mGatherSettings || !mApplySettings) return;
-
-    const RenderSettings current = mGatherSettings();
-    pSettings.mLight = current.mLight; // not part of these files
-    pSettings.mShowBoundaries = current.mShowBoundaries;
+    pSettings.mShowBoundaries = mGatherSettings().mShowBoundaries; // the choice of the user
     mApplySettings(pSettings);
 }

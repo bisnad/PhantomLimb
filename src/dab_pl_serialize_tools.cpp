@@ -415,8 +415,8 @@ SerializeTools::gatherSkeletons(SimulationData& pData)
     }
 }
 
-std::string
-SerializeTools::serializeSimulation() const
+SimulationData
+SerializeTools::gatherSimulation() const
 {
     const BodySimulation& bodySimulation = BodySimulation::get();
     const SpringSimulation& springSimulation = SpringSimulation::get();
@@ -463,7 +463,7 @@ SerializeTools::serializeSimulation() const
     const std::vector<BodySegment*>& segments = bodySimulation.bodySegments();
     data.mCreatures = gather(std::vector<const BodySegment*>(segments.begin(), segments.end()), true);
 
-    return SerializeFormat::write(data);
+    return data;
 }
 
 // from data to the simulation
@@ -799,9 +799,33 @@ SerializeTools::deserializeCreature(const std::string& pText, const std::string&
 }
 
 void
+SerializeTools::applySegmentDefaults(const SegmentData& pDefaults)
+{
+    BodySegment::configureSpringType(pDefaults.mSpringType);
+    BodySegment::configureSpringLength(pDefaults.mSpringLength);
+    BodySegment::configureSpringLengthStiffness(pDefaults.mSpringLengthStiffness);
+    BodySegment::configureSpringDirStiffness(pDefaults.mSpringDirStiffness);
+    BodySegment::configureSpringTwistStiffness(pDefaults.mSpringTwistStiffness);
+    BodySegment::configureSpringDamping(pDefaults.mSpringDamping);
+    BodySegment::configurePointMass(pDefaults.mPointMass);
+    BodySegment::configureWidth(pDefaults.mWidth);
+}
+
+std::string
+SerializeTools::serializeSimulation() const
+{
+    return SerializeFormat::write(gatherSimulation());
+}
+
+void
 SerializeTools::deserializeSimulation(const std::string& pText)
 {
-    const SimulationData data = SerializeFormat::readSimulation(pText);
+    restoreSimulation(SerializeFormat::readSimulation(pText));
+}
+
+void
+SerializeTools::restoreSimulation(const SimulationData& data)
+{
     check(data.mCreatures);
 
     BodySimulation& bodySimulation = BodySimulation::get();
@@ -819,14 +843,7 @@ SerializeTools::deserializeSimulation(const std::string& pText)
     springSimulation.setDragRatio(data.mDragRatio);
     springSimulation.ground() = data.mGround;
 
-    BodySegment::configureSpringType(data.mSegmentDefaults.mSpringType);
-    BodySegment::configureSpringLength(data.mSegmentDefaults.mSpringLength);
-    BodySegment::configureSpringLengthStiffness(data.mSegmentDefaults.mSpringLengthStiffness);
-    BodySegment::configureSpringDirStiffness(data.mSegmentDefaults.mSpringDirStiffness);
-    BodySegment::configureSpringTwistStiffness(data.mSegmentDefaults.mSpringTwistStiffness);
-    BodySegment::configureSpringDamping(data.mSegmentDefaults.mSpringDamping);
-    BodySegment::configurePointMass(data.mSegmentDefaults.mPointMass);
-    BodySegment::configureWidth(data.mSegmentDefaults.mWidth);
+    applySegmentDefaults(data.mSegmentDefaults);
 
     for (const Boundary& boundary : data.mBoundaries) bodySimulation.addBoundary(boundary);
 
@@ -916,12 +933,45 @@ readImages(const JsonReader& pData)
 
 } // namespace
 
+VisualizationData
+SerializeTools::gatherVisualization(const RenderSettings& pSettings) const
+{
+    BodyVisualization& visualization = BodyVisualization::get();
+    visualization.update(); // creates the visual segments of new creatures
+
+    VisualizationData data;
+    data.mSettings = pSettings;
+    data.mLightKnown = true;
+    data.mDefaultSegmentStyle = visualization.defaultSegmentStyle();
+    data.mDefaultWingStyle = visualization.defaultWingStyle();
+    data.mCrossSection = visualization.crossSection().points();
+    for (const auto& segment : visualization.visualBodySegments()) data.mSegments.push_back({ segment->name(), segment->style() });
+    for (const auto& wing : visualization.visualBodyWings()) data.mWings.push_back({ wing->segmentNames(), wing->style() });
+    for (const auto& boundary : visualization.visualBoundaries())
+    {
+        RegionData region;
+        region.mBoundary = boundary->boundaryName();
+        region.mVisible = boundary->regionVisible();
+        region.mColor = boundary->regionColor();
+        data.mRegions.push_back(region);
+    }
+
+    return data;
+}
+
 std::string
 SerializeTools::serializeVisualization(const RenderSettings& pSettings) const
 {
-    BodyVisualization& visualization = BodyVisualization::get();
+    return write(gatherVisualization(pSettings));
+}
+
+std::string
+SerializeTools::write(const VisualizationData& pData)
+{
+    const RenderSettings& pSettings = pData.mSettings;
     const GlowSettings& glow = pSettings.mGlow;
     const FocusSettings& focus = pSettings.mFocus;
+    const LightSettings& light = pSettings.mLight;
     const std::array<float, 4> background = { { pSettings.mBackground[0], pSettings.mBackground[1], pSettings.mBackground[2], 1.0f } };
 
     json data;
@@ -958,34 +1008,46 @@ SerializeTools::serializeVisualization(const RenderSettings& pSettings) const
         { "FocusRange", focus.mRange },
         { "FocusFalloff", focus.mFalloff },
         { "FocusMaxBlur", focus.mMaxBlur } };
+    if (pData.mLightKnown)
+    {
+        data["LightSettings"] = {
+            { "Position", { light.mPosition.x(), light.mPosition.y(), light.mPosition.z() } },
+            { "DiffuseScale", light.mDiffuseScale },
+            { "AmbientScale", light.mAmbientScale },
+            { "SpecularScale", light.mSpecularScale },
+            { "SpecularPow", light.mSpecularPow } };
+    }
 
     json& body = data["BodyVisualizationSettings"];
     body["SegmentImages"] = writeImages(pSettings.mSegmentImages);
     body["WingImages"] = writeImages(pSettings.mWingImages);
-    body["RefBodySegment"] = writeStyle(visualization.defaultSegmentStyle(), true);
+    body["RefBodySegment"] = writeStyle(pData.mDefaultSegmentStyle, true);
     body["RefBodySegment"]["LineWidth"] = pSettings.mSegmentLineWidth;
-    body["RefBodyWing"] = writeStyle(visualization.defaultWingStyle(), false);
+    body["RefBodyWing"] = writeStyle(pData.mDefaultWingStyle, false);
     body["RefBodyWing"]["LineWidth"] = pSettings.mWingLineWidth;
 
     std::vector<float> crossSection;
-    for (const Vectorf<3>& point : visualization.crossSection().points()) crossSection.insert(crossSection.end(), point.data(), point.data() + 3);
+    for (const Vectorf<3>& point : pData.mCrossSection) crossSection.insert(crossSection.end(), point.data(), point.data() + 3);
     body["BodySegmentCrossSection"] = crossSection;
 
     json& segments = body["BodySegments"] = json::array();
-    for (const auto& segment : visualization.visualBodySegments())
+    for (const auto& segment : pData.mSegments)
     {
-        json segmentData = writeStyle(segment->style(), true);
-        segmentData["BodySegment"] = segment->name();
+        json segmentData = writeStyle(segment.second, true);
+        segmentData["BodySegment"] = segment.first;
         segments.push_back({ { "BodySegment", segmentData } });
     }
 
     json& wings = body["BodyWings"] = json::array();
-    for (const auto& wing : visualization.visualBodyWings())
+    for (const auto& wing : pData.mWings)
     {
-        json wingData = writeStyle(wing->style(), false);
-        wingData["BodySegments"] = wing->segmentNames();
+        json wingData = writeStyle(wing.second, false);
+        wingData["BodySegments"] = wing.first;
         wings.push_back({ { "BodyWing", wingData } });
     }
+
+    json& regions = body["BoundaryRegions"] = json::array(); // not in files of the original software
+    for (const RegionData& region : pData.mRegions) regions.push_back({ { "Boundary", region.mBoundary }, { "Visible", region.mVisible }, { "Color", region.mColor } });
 
     return JsonWriter::toText(data);
 }
@@ -993,11 +1055,17 @@ SerializeTools::serializeVisualization(const RenderSettings& pSettings) const
 RenderSettings
 SerializeTools::deserializeVisualization(const std::string& pText)
 {
+    return applyVisualization(readVisualization(pText));
+}
+
+VisualizationData
+SerializeTools::readVisualization(const std::string& pText)
+{
     const json data = JsonReader::parse(pText);
     const JsonReader reader(data, "");
 
-    // first read everything, and then change the visualization
-    RenderSettings settings;
+    VisualizationData result;
+    RenderSettings& settings = result.mSettings;
 
     const JsonReader panel = reader.child("GLPanelSettings");
     const std::array<float, 4> background = panel.floats<4>("BGColor");
@@ -1026,39 +1094,65 @@ SerializeTools::deserializeVisualization(const std::string& pText)
     focus.mFalloff = panel.get<float>("FocusFalloff", focus.mFalloff);
     focus.mMaxBlur = panel.get<float>("FocusMaxBlur", focus.mMaxBlur);
 
+    result.mLightKnown = reader.has("LightSettings");
+    if (result.mLightKnown)
+    {
+        const JsonReader light = reader.child("LightSettings");
+        settings.mLight.mPosition = light.vector<3>("Position");
+        settings.mLight.mDiffuseScale = light.get<float>("DiffuseScale");
+        settings.mLight.mAmbientScale = light.get<float>("AmbientScale");
+        settings.mLight.mSpecularScale = light.get<float>("SpecularScale");
+        settings.mLight.mSpecularPow = light.get<float>("SpecularPow");
+    }
+
     const JsonReader body = reader.child("BodyVisualizationSettings");
     settings.mSegmentImages = readImages(body.child("SegmentImages"));
     settings.mWingImages = readImages(body.child("WingImages"));
     settings.mSegmentLineWidth = body.child("RefBodySegment").get<float>("LineWidth");
     settings.mWingLineWidth = body.child("RefBodyWing").get<float>("LineWidth");
 
-    const VisualStyle defaultSegmentStyle = readStyle(body.child("RefBodySegment"), true);
-    const VisualStyle defaultWingStyle = readStyle(body.child("RefBodyWing"), false);
+    result.mDefaultSegmentStyle = readStyle(body.child("RefBodySegment"), true);
+    result.mDefaultWingStyle = readStyle(body.child("RefBodyWing"), false);
 
     const std::vector<float> coordinates = body.list<float>("BodySegmentCrossSection");
     if (coordinates.size() % 3 != 0) body.child("BodySegmentCrossSection").fail("must have three values for each point");
-    std::vector<Vectorf<3>> crossSection;
-    for (size_t cI = 0; cI < coordinates.size(); cI += 3) crossSection.push_back(Vectorf<3>(coordinates[cI], coordinates[cI + 1], coordinates[cI + 2]));
+    for (size_t cI = 0; cI < coordinates.size(); cI += 3) result.mCrossSection.push_back(Vectorf<3>(coordinates[cI], coordinates[cI + 1], coordinates[cI + 2]));
 
-    std::vector<std::pair<std::string, VisualStyle>> segments;
-    for (const JsonReader& segment : body.objects("BodySegments", "BodySegment")) segments.push_back({ segment.get<std::string>("BodySegment"), readStyle(segment, true) });
+    for (const JsonReader& segment : body.objects("BodySegments", "BodySegment")) result.mSegments.push_back({ segment.get<std::string>("BodySegment"), readStyle(segment, true) });
 
-    std::vector<std::pair<std::vector<std::string>, VisualStyle>> wings;
-    for (const JsonReader& wing : body.objects("BodyWings", "BodyWing")) wings.push_back({ wing.list<std::string>("BodySegments"), readStyle(wing, false) });
+    for (const JsonReader& wing : body.objects("BodyWings", "BodyWing")) result.mWings.push_back({ wing.list<std::string>("BodySegments"), readStyle(wing, false) });
 
+    if (body.has("BoundaryRegions"))
+    {
+        for (const JsonReader& data : body.children("BoundaryRegions"))
+        {
+            RegionData region;
+            region.mBoundary = data.get<std::string>("Boundary");
+            region.mVisible = data.get<bool>("Visible");
+            region.mColor = data.floats<4>("Color");
+            result.mRegions.push_back(region);
+        }
+    }
+
+    return result;
+}
+
+RenderSettings
+SerializeTools::applyVisualization(const VisualizationData& pData)
+{
     BodyVisualization& visualization = BodyVisualization::get();
     visualization.update(); // creates the visual segments of new creatures
-    visualization.defaultSegmentStyle() = defaultSegmentStyle;
-    visualization.defaultWingStyle() = defaultWingStyle;
-    visualization.setCrossSection(CrossSection(crossSection));
+    visualization.defaultSegmentStyle() = pData.mDefaultSegmentStyle;
+    visualization.defaultWingStyle() = pData.mDefaultWingStyle;
+    visualization.setCrossSection(CrossSection(pData.mCrossSection));
 
-    for (const auto& segment : segments)
+    for (const auto& segment : pData.mSegments)
     {
         VisualBodySegment* visualSegment = visualization.visualBodySegment(segment.first);
         if (visualSegment != nullptr) visualSegment->style() = segment.second;
     }
 
-    for (const auto& wing : wings)
+    for (const auto& wing : pData.mWings)
     {
         std::vector<BodySegment*> wingSegments;
         for (const std::string& name : wing.first) wingSegments.push_back(BodySimulation::get().bodySegment(name));
@@ -1068,5 +1162,13 @@ SerializeTools::deserializeVisualization(const std::string& pText)
         if (visualWing != nullptr) visualWing->style() = wing.second;
     }
 
-    return settings;
+    for (const RegionData& region : pData.mRegions)
+    {
+        VisualBoundary* boundary = visualization.visualBoundary(region.mBoundary);
+        if (boundary == nullptr) continue;
+        boundary->setRegionVisible(region.mVisible);
+        boundary->setRegionColor(region.mColor);
+    }
+
+    return pData.mSettings;
 }

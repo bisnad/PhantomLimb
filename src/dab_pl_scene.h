@@ -60,6 +60,9 @@ public:
     std::string stateName(int pState) const { return mSettings.states()[pState].mName; }
     float fadeTime(int pState) const { return mSettings.states()[pState].mFadeTime; } ///< seconds until this state is reached
 
+    /// nullptr for states with settings. The others consist of a snapshot, and can't be used with applyState().
+    std::shared_ptr<const SceneSnapshot> snapshot(int pState) const { return mSettings.states()[pState].mSnapshot; }
+
     /// Negative if there is no state with this name, see SceneSettings::sameName().
     int findState(const std::string& pName) const;
 
@@ -89,7 +92,7 @@ public:
     /// Empty outlines for persons that are switched off. pObstacles: creatures stay outside. Otherwise, they stay inside.
     static std::vector<Boundary> trackBoundaries(bool pObstacles);
 
-    /// One scene of each type.
+    /// One scene of each type, apart from CustomScene.
     static std::vector<std::unique_ptr<Scene>> all();
 
     /// A scene of the type in the settings file, with these settings. Throws a SerializeException if they are not valid.

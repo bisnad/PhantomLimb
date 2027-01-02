@@ -8,6 +8,7 @@
 
 #include <array>
 #include <map>
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -17,9 +18,12 @@ namespace dab
 namespace pl
 {
 
-/// The settings file of a scene, such as "data/scenes/rain.json". See docs/scenes.md for the format.
+struct SceneSnapshot;
+
+/// The settings file of a scene, such as "configs/scenes/rain.json". See docs/scenes.md for the format.
 ///
 /// A state only contains what is different from the settings at the beginning of the file. This class fades between them.
+/// States that were saved while the app was running consist of a snapshot instead, see SnapshotFade.
 ///
 /// Names of boundaries and body segments can contain "*" for any text, and then belong to several of them.
 class SceneSettings
@@ -39,11 +43,12 @@ public:
         float mDragRatio = 0.0f;
     };
 
-    /// A camera, for scenes that don't show the flat stage. Here, y points upwards.
+    /// A camera, for scenes that don't show the flat stage.
     struct View
     {
         Vectorf<3> mPosition = Vectorf<3>::Zero();
         Vectorf<3> mTarget = Vectorf<3>::Zero();
+        Vectorf<3> mUp = Vectorf<3>::UnitY(); ///< this direction is at the top
         float mFieldOfView = 60.0f; ///< in degrees
         std::string mFollow; ///< a body segment whose creature the camera follows. Empty: none
     };
@@ -101,6 +106,7 @@ public:
         std::vector<Boundary> mBoundaries; ///< the same ones in all states
         std::vector<Segments> mSegments; ///< the last one that contains a value counts
         std::map<std::string, Special> mSpecials;
+        std::shared_ptr<const SceneSnapshot> mSnapshot; ///< nullptr, or everything in this state. Then, the other values are those of the beginning
     };
 
     /// Loads the file pName in the folder "scenes", and the simulation file it mentions. Changes nothing in the simulation.
@@ -146,7 +152,8 @@ public:
     /// Boundaries that affect the segment in the beginning.
     std::vector<std::string> segmentBoundaries(const std::string& pSegment) const;
 
-    /// Replaces the settings of the simulation and adds the boundaries, as in the first state.
+    /// Replaces the settings of the simulation and adds the boundaries, as in the first state. If this is a snapshot, also
+    /// adds its creatures.
     void build() const;
 
     /// Simulation and boundaries. Numbers change gradually. As in the original software, something is switched on at the end of

@@ -43,6 +43,10 @@ public:
     /// A mixture of two settings. 0: only the first ones, 1: only the second ones.
     void apply(const std::string& pSettingsName1, const std::string& pSettingsName2, const std::string& pCreatureName, float pMix) const;
 
+    /// The same with data that contains the full names of everything, so it can belong to several creatures. Activities only
+    /// change gradually for neurons without signals, sensors, gain and decay. The others continue as they are.
+    static void fade(const CreatureData& pFrom, const CreatureData& pTo, float pMix);
+
 protected:
     std::map<std::string, CreatureData> mSettings;
 

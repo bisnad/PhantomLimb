@@ -2,6 +2,7 @@
 */
 
 #include "dab_pl_scene.h"
+#include "dab_pl_scene_custom.h"
 #include "dab_pl_scene_flock_forks.h"
 #include "dab_pl_scene_flock_poles.h"
 #include "dab_pl_scene_hair.h"
@@ -128,7 +129,9 @@ Scene::create(const std::string& pConfigFolder, const std::string& pFileName)
 {
     const std::string type = SceneSettings::loadHeader(pConfigFolder, pFileName).mType;
     std::string types;
-    for (std::unique_ptr<Scene>& scene : all())
+    std::vector<std::unique_ptr<Scene>> scenes = all();
+    scenes.push_back(std::make_unique<CustomScene>());
+    for (std::unique_ptr<Scene>& scene : scenes)
     {
         if (SceneSettings::sameName(scene->type(), type))
         {

@@ -6,7 +6,7 @@
 #include "dab_singleton.h"
 #include "dab_pl_serialize_data.h"
 #include "dab_pl_serialize_exception.h"
-#include "dab_pl_vis_render_settings.h"
+#include "dab_pl_vis_visualization_data.h"
 
 #include <string>
 
@@ -28,6 +28,8 @@ class BodySegment;
 class SerializeTools : public Singleton<SerializeTools>
 {
 public:
+    friend class SnapshotFade;
+
     /// Everything in the simulation: settings, boundaries, skeletons, and all creatures with their current state.
     /// Not included: the solver, and springs that don't belong to a body segment.
     void saveSimulation(const std::string& pFileName);
@@ -70,6 +72,15 @@ public:
     std::string serializeVisualization(const RenderSettings& pSettings) const;
     RenderSettings deserializeVisualization(const std::string& pText);
 
+    // the same as data
+
+    SimulationData gatherSimulation() const;
+    void restoreSimulation(const SimulationData& pData);
+    VisualizationData gatherVisualization(const RenderSettings& pSettings) const;
+    static VisualizationData readVisualization(const std::string& pText);
+    static std::string write(const VisualizationData& pData);
+    RenderSettings applyVisualization(const VisualizationData& pData);
+
     // text files
 
     static std::string load(const std::string& pFileName);
@@ -87,6 +98,7 @@ protected:
     /// If pReplaceSkeletonNeurons is false, existing neurons of skeletons stay as they are.
     static void create(const CreatureData& pCreatures, bool pReplaceSkeletonNeurons);
 
+    static void applySegmentDefaults(const SegmentData& pDefaults);
     static void gatherSkeletons(SimulationData& pData);
     static void createAttachments(const std::vector<SkeletonAttachmentData>& pAttachments);
 };

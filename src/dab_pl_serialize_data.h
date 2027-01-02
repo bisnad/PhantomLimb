@@ -195,6 +195,9 @@ public:
     static std::string write(const SimulationData& pData);
     static std::string write(const CreatureData& pData);
     static SimulationData readSimulation(const std::string& pText);
+
+    /// With the creatures of another file, which replace those of the simulation.
+    static SimulationData readSimulation(const std::string& pText, const std::string& pCreatureText);
     static CreatureData readCreature(const std::string& pText);
 };
 

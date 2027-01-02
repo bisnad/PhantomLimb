@@ -4,7 +4,7 @@
 #pragma once
 
 #include "ofMain.h"
-#include "dab_pl_math_tools.h"
+#include "dab_pl_scene_settings.h"
 
 namespace dab
 {
@@ -26,12 +26,18 @@ public:
     /// The view of the scene, or the whole stage if it has none.
     void showScene(const Scene& pScene);
 
+    void showStage(); ///< flat, and y points downwards, as in the original software
+
+    /// The current view, also if the mouse has changed it. Returns false if this is the whole stage.
+    bool gatherView(SceneSettings::View& pView) const;
+
     /// Moves along with the creature that the view of the scene follows. Does nothing if there is none.
     void follow(const Scene& pScene);
 
 protected:
-    void showStage();
-
+    bool mShowsStage = false; ///< unless the mouse has changed it
+    glm::vec3 mStagePosition;
+    glm::quat mStageOrientation;
     Vectorf<3> mFollowedPosition = Vectorf<3>::Zero(); ///< of the creature
 };
 

@@ -172,6 +172,9 @@ is not found, one with the same name in the folders `saved`, `creatures`, `simul
 | /SelectScene | s scene. Opens it in its first state. If it is open already, it starts again with the current content of its file |
 | /SelectSceneState | s state. Changes the current scene to this state, within the `FadeTime` of the state |
 | /SelectSceneState | s scene, s state. Opens the scene if it is not open yet, and then changes it to this state |
+| /NewScene | removes everything, and restores the settings from the start of the app. Then, a new scene can be built |
+| /SaveScene | s scene. Saves what is there at the moment as a new scene, which becomes the current one |
+| /SaveSceneState | [s scene], s state, [f fade time in seconds]. Saves what is there at the moment as a state of a scene that exists already. Without a scene, this is the current one. Without a fade time, it is 0 |
 
 Examples: `/SelectScene strings`, `/SelectSceneState floating`, `/SelectSceneState pole_dance swinging`
 
@@ -181,7 +184,9 @@ Examples: `/SelectScene strings`, `/SelectSceneState floating`, `/SelectSceneSta
   marks, or written with `_`: `lifted_up`. Otherwise, it arrives as two names.
 - If the scene or the state doesn't exist, or if there is a mistake in the file, the current scene continues.
 
-See [scenes.md](scenes.md) for the scenes and their states.
+- Names of saved scenes and states can only contain letters, digits, spaces, `-` and `_`.
+
+See [scenes.md](scenes.md#own-scenes) for more about saved scenes, and [scenes.md](scenes.md) for the scenes and their states.
 
 ## What the app sends
 

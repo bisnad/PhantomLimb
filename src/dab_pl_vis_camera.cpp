@@ -23,6 +23,7 @@ Camera::setup()
 void
 Camera::showDefault()
 {
+    mShowsStage = false;
     setFov(60.0f);
     setTarget(glm::vec3(0.0f, 0.0f, 0.0f));
     setPosition(0.0f, 0.65f, 0.85f);
@@ -32,6 +33,7 @@ Camera::showDefault()
 void
 Camera::showFront(float pDistance)
 {
+    mShowsStage = false;
     setTarget(glm::vec3(0.0f, 0.0f, 0.0f));
     setPosition(0.0f, 0.0f, pDistance);
     lookAt(glm::vec3(0.0f, 0.0f, 0.0f));
@@ -47,11 +49,12 @@ Camera::showScene(const Scene& pScene)
         return;
     }
 
+    mShowsStage = false;
     const glm::vec3 target(view->mTarget.x(), view->mTarget.y(), view->mTarget.z());
     setFov(view->mFieldOfView);
     setTarget(target);
     setPosition(view->mPosition.x(), view->mPosition.y(), view->mPosition.z());
-    lookAt(target, glm::vec3(0.0f, 1.0f, 0.0f));
+    lookAt(target, glm::vec3(view->mUp.x(), view->mUp.y(), view->mUp.z()));
     if (!view->mFollow.empty()) mFollowedPosition = Creature(view->mFollow).center();
 }
 
@@ -68,6 +71,25 @@ Camera::showStage()
     // the original view: x points to the right and y downwards
     setPosition(center - glm::vec3(0.0f, 0.0f, distance));
     lookAt(center, glm::vec3(0.0f, -1.0f, 0.0f));
+    mShowsStage = true;
+    mStagePosition = getPosition();
+    mStageOrientation = getOrientationQuat();
+}
+
+bool
+Camera::gatherView(SceneSettings::View& pView) const
+{
+    const glm::vec3 position = getPosition();
+    const bool moved = glm::distance(position, mStagePosition) > 0.001f || std::abs(glm::dot(getOrientationQuat(), mStageOrientation)) < 0.999999f;
+    if (mShowsStage && !moved) return false;
+
+    const glm::vec3 target = position + getLookAtDir() * std::max(0.01f, getDistance());
+    const glm::vec3 up = getUpDir();
+    pView.mPosition = Vectorf<3>(position.x, position.y, position.z);
+    pView.mTarget = Vectorf<3>(target.x, target.y, target.z);
+    pView.mUp = Vectorf<3>(up.x, up.y, up.z);
+    pView.mFieldOfView = getFov();
+    return true;
 }
 
 void

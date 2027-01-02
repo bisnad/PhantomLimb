@@ -73,7 +73,7 @@ struct RenderSettings
     FocusSettings mFocus;
     std::array<float, 3> mBackground = { { 0.0f, 0.0f, 0.0f } };
 
-    LightSettings mLight; ///< not saved in files
+    LightSettings mLight; ///< missing in older files, see VisualizationData
     bool mShowBoundaries = true; ///< whether the app should draw the lines of the boundaries
     bool mShowSkeletons = false; ///< whether the app should use a SkeletonRenderer
 

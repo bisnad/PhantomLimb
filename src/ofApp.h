@@ -7,7 +7,7 @@
 #include "dab_pl_sim_spring_simulation.h"
 #include "dab_pl_vis_manager.h"
 
-/// Shows a simple creature. The mouse turns and zooms the camera.
+/// Begins with an empty stage. Scenes are opened or built with OSC commands. The mouse turns and zooms the camera.
 class ofApp : public ofBaseApp
 {
 	public:
@@ -19,8 +19,7 @@ class ofApp : public ofBaseApp
 		void dragEvent(ofDragInfo info) override; ///< opens files that are dropped on the window
 
 	protected:
-		void createCreature();
-		void createBoundary();
+		void createBoundary(); ///< a box for the current creature, which can be switched on
 		void toggleAttraction(); ///< pulls the tip of an arm towards a point
 		void createSkeletonCreatures(); ///< a dancing skeleton with strings at its head and hands
 		void moveSkeleton(); ///< instead of a tracking camera

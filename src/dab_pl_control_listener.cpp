@@ -236,6 +236,14 @@ ControlListener::setSceneFunctions(const SelectScene& pSelectScene, const Select
 }
 
 void
+ControlListener::setSceneFileFunctions(const NewScene& pNewScene, const SaveScene& pSaveScene, const SaveSceneState& pSaveState)
+{
+    mNewScene = pNewScene;
+    mSaveScene = pSaveScene;
+    mSaveSceneState = pSaveState;
+}
+
+void
 ControlListener::add(const std::string& pAddress, const std::string& pSignature, const Function& pFunction)
 {
     mCommands.insert({ pAddress, { pSignature, OscSignature(pSignature), pFunction } });
@@ -1251,6 +1259,28 @@ ControlListener::addSceneCommands()
     });
     add("/SelectSceneState", "s", [selectState](const OscArguments& a) { selectState("", a.text(0)); });
     add("/SelectSceneState", "s s", [selectState](const OscArguments& a) { selectState(a.text(0), a.text(1)); });
+
+    add("/NewScene", "", [this](const OscArguments&)
+    {
+        if (!mNewScene) throw OscException("scenes are not available");
+        mNewScene();
+    });
+    add("/SaveScene", "s", [this](const OscArguments& a)
+    {
+        if (!mSaveScene) throw OscException("scenes can't be saved");
+        mSaveScene(a.text(0));
+    });
+
+    // scene and fade time can be left out
+    const auto saveState = [this](const std::string& pScene, const std::string& pState, float pFadeTime)
+    {
+        if (!mSaveSceneState) throw OscException("scenes can't be saved");
+        mSaveSceneState(pScene, pState, pFadeTime);
+    };
+    add("/SaveSceneState", "s", [saveState](const OscArguments& a) { saveState("", a.text(0), 0.0f); });
+    add("/SaveSceneState", "s f", [saveState](const OscArguments& a) { saveState("", a.text(0), a.number(1)); });
+    add("/SaveSceneState", "s s", [saveState](const OscArguments& a) { saveState(a.text(0), a.text(1), 0.0f); });
+    add("/SaveSceneState", "s s f", [saveState](const OscArguments& a) { saveState(a.text(0), a.text(1), a.number(2)); });
 }
 
 void

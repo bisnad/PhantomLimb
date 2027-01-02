@@ -48,7 +48,7 @@ bool isSkeletonName(const std::string& pName) { return pName.compare(0, 8, "Skel
 /// The name of a part of the creature.
 std::string fullName(const std::string& pCreatureName, const std::string& pName)
 {
-    return isSkeletonName(pName) ? pName : pCreatureName + "_" + pName;
+    return pCreatureName.empty() || isSkeletonName(pName) ? pName : pCreatureName + "_" + pName;
 }
 
 void removePrefix(std::string& pName, const std::string& pPrefix)
@@ -143,7 +143,7 @@ void mixData(CreatureData& pData, const CreatureData& pTo, float pMix)
     }
 }
 
-void applyData(const CreatureData& pData, const std::string& pCreatureName)
+void applyData(const CreatureData& pData, const std::string& pCreatureName, bool pActivities = true)
 {
     NeuralSimulation& neuralSimulation = NeuralSimulation::get();
     BodySimulation& bodySimulation = BodySimulation::get();
@@ -155,7 +155,7 @@ void applyData(const CreatureData& pData, const std::string& pCreatureName)
 
         neuron->setMinActivity(data.mMinActivity);
         neuron->setMaxActivity(data.mMaxActivity);
-        neuron->setActivity(data.mActivity);
+        if (pActivities) neuron->setActivity(data.mActivity);
         neuron->setGain(data.mGain);
         neuron->setDecay(data.mDecay);
         neuron->setFireThreshold(data.mFireThreshold);
@@ -365,4 +365,27 @@ CreatureSettingsManager::apply(const std::string& pSettingsName1, const std::str
     mixData(data, settings(pSettingsName2), std::min(1.0f, std::max(0.0f, pMix)));
     findSegment(pCreatureName);
     applyData(data, pCreatureName);
+}
+
+void
+CreatureSettingsManager::fade(const CreatureData& pFrom, const CreatureData& pTo, float pMix)
+{
+    const float mixFactor = std::min(1.0f, std::max(0.0f, pMix));
+    CreatureData data = pFrom;
+    mixData(data, pTo, mixFactor);
+    applyData(data, "", false);
+
+    // neurons that only keep their value, for example because a command has set it
+    std::set<std::string> busyNeurons;
+    for (const ConnectionData& connection : pTo.mConnections) busyNeurons.insert(connection.mNeuron2);
+    for (const ActuatorData& sensor : pTo.mSensors) busyNeurons.insert(sensor.mNeuron);
+    for (const NeuronData& target : pTo.mNeurons)
+    {
+        if (target.mGain != 0.0f || target.mDecay != 0.0f || isSkeletonName(target.mName)) busyNeurons.insert(target.mName);
+    }
+    for (const NeuronData& neuron : data.mNeurons)
+    {
+        Neuron* current = busyNeurons.count(neuron.mName) > 0 ? nullptr : NeuralSimulation::get().neuron(neuron.mName);
+        if (current != nullptr) current->setActivity(neuron.mActivity);
+    }
 }

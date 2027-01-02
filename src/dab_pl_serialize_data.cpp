@@ -749,6 +749,28 @@ SerializeFormat::readCreature(const std::string& pText)
 }
 
 SimulationData
+SerializeFormat::readSimulation(const std::string& pText, const std::string& pCreatureText)
+{
+    json data = JsonReader::parse(pText);
+    JsonReader(data, "").child("SpringSystem").child("Settings"); // must exist
+    json sensors = json::array();
+    for (const JsonReader& sensor : JsonReader(data, "").children("SensorNeurons"))
+    {
+        if (sensor.child("SensorNeuron").get<std::string>("Name").compare(0, 8, "Skeleton") == 0) sensors.push_back(json::parse(sensor.text()));
+    }
+
+    const json creatures = JsonReader::parse(pCreatureText);
+    readCreatures(JsonReader(creatures, "")); // everything exists
+    for (const std::string key : { "NeuralNetwork", "MotorNeurons", "BodyNodes" }) data[key] = creatures[key];
+    for (const std::string key : { "MassPoints", "Springs" }) data["SpringSystem"][key] = creatures["SpringSystem"][key];
+    data["BodySegmentSystem"]["BodySegments"] = creatures["BodySegmentSystem"]["BodySegments"];
+    for (const json& sensor : creatures["SensorNeurons"]) sensors.push_back(sensor);
+    data["SensorNeurons"] = sensors;
+
+    return readSimulation(data.dump());
+}
+
+SimulationData
 SerializeFormat::readSimulation(const std::string& pText)
 {
     const json data = JsonReader::parse(pText);
