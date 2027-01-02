@@ -26,7 +26,8 @@ namespace pl
 class CreatureSettingsManager : public Singleton<CreatureSettingsManager>
 {
 public:
-    /// From a creature file. Replaces settings with the same name.
+    /// From a creature file. Replaces settings with the same name. If all segments in the file begin with the same name and
+    /// "_", this is the name of the creature, and is ignored.
     void store(const std::string& pSettingsName, const std::string& pFileName);
 
     /// From a creature in the simulation. Its segments are called pCreatureName + "_...".

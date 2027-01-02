@@ -15,6 +15,7 @@
 #include "dab_pl_sim_neuron.h"
 #include "dab_pl_sim_spring_simulation.h"
 
+#include <cstdio>
 #include <fstream>
 #include <map>
 #include <string>
@@ -124,6 +125,19 @@ TEST_CASE_FIXTURE(SettingsWorld, "a creature gets all values of a file, and stay
     bool moved = false;
     for (size_t i = 0; i < before.mMassPoints.size(); ++i) moved = moved || before.mMassPoints[i].mPosition != after.mMassPoints[i].mPosition;
     CHECK(!moved);
+}
+
+TEST_CASE_FIXTURE(SettingsWorld, "files of creatures with a name can be used for other creatures")
+{
+    const char* file = "test_creature_settings.json";
+    settings.apply("evolved", "a");
+    SerializeTools::get().saveCreature("a_segment0", file);
+    settings.store("saved", file);
+    std::remove(file);
+    REQUIRE(motor("a").maxLength() != motor("b").maxLength());
+    settings.apply("saved", "b");
+    CHECK(motor("a").maxLength() == motor("b").maxLength());
+    CHECK(neuron("a_hiddenNeuron0")->gain() == neuron("b_hiddenNeuron0")->gain());
 }
 
 TEST_CASE_FIXTURE(SettingsWorld, "settings can be mixed")

@@ -3,6 +3,7 @@
 
 #include "dab_pl_scene.h"
 #include "dab_pl_scene_hair.h"
+#include "dab_pl_scene_hand.h"
 #include "dab_pl_scene_pole_dance.h"
 #include "dab_pl_scene_strings.h"
 #include "dab_pl_sim_body_segment.h"
@@ -43,6 +44,7 @@ Scene::all()
     scenes.push_back(std::make_unique<StringsScene>());
     scenes.push_back(std::make_unique<HairScene>());
     scenes.push_back(std::make_unique<PoleDanceScene>());
+    scenes.push_back(std::make_unique<HandScene>());
 
     return scenes;
 }

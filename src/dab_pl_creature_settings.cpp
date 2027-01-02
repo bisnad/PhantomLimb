@@ -255,20 +255,41 @@ std::string findSegment(const std::string& pCreatureName)
     return (*segment)->name();
 }
 
+void removePrefixes(CreatureData& pData, const std::string& pPrefix)
+{
+    for (NeuronData& neuron : pData.mNeurons) removePrefix(neuron.mName, pPrefix);
+    for (ConnectionData& connection : pData.mConnections)
+    {
+        removePrefix(connection.mNeuron1, pPrefix);
+        removePrefix(connection.mNeuron2, pPrefix);
+    }
+    for (ActuatorData& motor : pData.mMotors) removePrefix(motor.mName, pPrefix);
+    for (ActuatorData& sensor : pData.mSensors) removePrefix(sensor.mName, pPrefix);
+    for (SegmentData& segment : pData.mSegments) removePrefix(segment.mName, pPrefix);
+}
+
+/// The name of the creature and "_", if all names of segments contain it.
+std::string commonPrefix(const CreatureData& pData)
+{
+    if (pData.mSegments.size() < 2) return ""; // it could also be a part of the name
+
+    std::string prefix = pData.mSegments[0].mName;
+    for (const SegmentData& segment : pData.mSegments)
+    {
+        size_t length = 0;
+        while (length < std::min(prefix.size(), segment.mName.size()) && prefix[length] == segment.mName[length]) ++length;
+        prefix.resize(length);
+    }
+
+    return prefix.substr(0, prefix.rfind('_') + 1); // empty if there is none
+}
+
 /// The values of a creature in the simulation. Names don't contain the name of the creature.
 CreatureData readCreature(const std::string& pCreatureName)
 {
     const std::string prefix = pCreatureName + "_";
     CreatureData data = SerializeTools::get().gatherCreature(findSegment(pCreatureName));
-    for (NeuronData& neuron : data.mNeurons) removePrefix(neuron.mName, prefix);
-    for (ConnectionData& connection : data.mConnections)
-    {
-        removePrefix(connection.mNeuron1, prefix);
-        removePrefix(connection.mNeuron2, prefix);
-    }
-    for (ActuatorData& motor : data.mMotors) removePrefix(motor.mName, prefix);
-    for (ActuatorData& sensor : data.mSensors) removePrefix(sensor.mName, prefix);
-    for (SegmentData& segmentData : data.mSegments) removePrefix(segmentData.mName, prefix);
+    removePrefixes(data, prefix);
 
     return data;
 }
@@ -278,7 +299,9 @@ CreatureData readCreature(const std::string& pCreatureName)
 void
 CreatureSettingsManager::store(const std::string& pSettingsName, const std::string& pFileName)
 {
-    mSettings[pSettingsName] = SerializeFormat::readCreature(SerializeTools::load(pFileName));
+    CreatureData data = SerializeFormat::readCreature(SerializeTools::load(pFileName));
+    removePrefixes(data, commonPrefix(data));
+    mSettings[pSettingsName] = data;
 }
 
 void

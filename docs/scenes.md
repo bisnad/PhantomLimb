@@ -8,6 +8,7 @@ in the app opens the next one. The next creature (`n`) gets the previous setting
 | strings | Scene1_Wall, Scene8_Strings (identical) | 24 vertical strings, fixed at both ends. Persons push them aside |
 | hair | Scene13_Hair | 15 hairs in the front half that grow up from the floor like grass. Persons push them aside |
 | pole dance | Scene16_PoleDance | 8 poles between the joints of a dancer, which continue as flexible strings |
+| hand | Scene3_Hand, Scene21_TwoHand (same setup) | A swimming creature with six fingers that becomes the left hand of a dancer |
 
 ## The stage
 
@@ -77,6 +78,31 @@ original software:
 
 The three files of the original scene are lost. The new ones in `bin/data/scenes/poles` are from a similar evolution
 (`Evol_Pole_Creature_Movement_Soft_v1_21.12.2014`).
+
+## Hand
+
+The creature has an invisible center (segment 0) and six fingers (segments 1 to 6). The scene has four states, which follow the
+stages in the original control patch (`Scene3_Hand_control`). Keys `1` to `4` fade to them:
+
+| State | Name in the patch | Fade | Creature |
+| --- | --- | --- | --- |
+| 1 swimming | creature transformation | 1 s | swims freely in the front half, with the settings of an evolved creature |
+| 2 attached | creature slowdown before attachment | 3 s | slows down, then all fingers move to the left hand |
+| 3 stiff hand | hand transformation and stiffness | 2 s | straight, stiff fingers that continue the lower arm |
+| 4 soft hand | softness and boundary0 | 0.05 s | fingers bend and trail behind. They can also reach the back half |
+
+In the original software, sliders were moved by hand to get to states 2 and 3, so these fade times are new. The time for
+state 1 is new too. The fingers were attached with a stiffness that increased over up to 100 s. Here it takes 1.5 s.
+
+`hand_base_soft.json` was still in the old project. The four evolved files of the original scene are lost. The new ones in
+`bin/data/scenes/hands` are from a similar evolution (`Evo_Hand_Creature_Movement_Soft_v1`, 24 and 25.12.2014). State 1 uses
+`settings3`, as in the original patch. OSC commands can change to the other ones:
+
+```
+/ApplyCreatureSettings settings1 creature0                settings0 is the creature without evolution, which doesn't move
+```
+
+The patch also contained commands that attach single fingers to other joints. They are not part of the states.
 
 ## Adding a scene
 

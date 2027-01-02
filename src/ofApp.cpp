@@ -276,6 +276,11 @@ void ofApp::openNextScene()
 		// the file contains only the first 16 creatures, and the others look the same
 		const auto& segments = BodyVisualization::get().visualBodySegments();
 		for (size_t i = 1; i < segments.size(); ++i) segments[i]->style() = segments[0]->style();
+		for (const auto& segment : segments)
+		{
+			const std::vector<std::string> hidden = scene.hiddenSegments();
+			if (std::find(hidden.begin(), hidden.end(), segment->name()) != hidden.end()) segment->style().mColor[3] = 0.0f;
+		}
 
 		mOutlineTime = 0.0f;
 		mPreviousSceneState = mSceneState = 0;

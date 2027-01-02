@@ -5,6 +5,7 @@
 #include "doctest.h"
 #include "dab_pl_scene.h"
 #include "dab_pl_scene_hair.h"
+#include "dab_pl_scene_hand.h"
 #include "dab_pl_scene_pole_dance.h"
 #include "dab_pl_scene_strings.h"
 #include "dab_pl_serialize_exception.h"
@@ -322,6 +323,101 @@ TEST_CASE("persons push hair aside")
             CHECK(!(std::abs(point.x() - 0.45f) < 0.07f && point.y() > 0.53f && point.y() < 1.56f));
         }
     }
+}
+
+TEST_CASE("a creature swims, and becomes the hand of a dancer")
+{
+    SceneWorld world;
+    const HandScene scene;
+    scene.build(world.folder);
+    REQUIRE(scene.stateCount() == 4);
+    CHECK(world.body.bodySegments().size() == 7);
+    CHECK(world.body.bodySegment(scene.hiddenSegments().front()) != nullptr);
+
+    const auto root = [&](int pFinger) { return world.body.bodySegment(Scene::segmentName(0, pFinger))->massPoint(0)->position(); };
+    const auto tip = [&](int pFinger) { return world.body.bodySegment(Scene::segmentName(0, pFinger))->springs().back()->massPoint2()->position(); };
+    const auto run = [&](int pSteps)
+    {
+        for (int step = 0; step < pSteps; ++step)
+        {
+            world.dance(0.5f);
+            world.run(1);
+        }
+    };
+    const auto fade = [&](int pFrom, int pTo)
+    {
+        const int steps = std::max(1, static_cast<int>(33 * scene.fadeTime(pTo)));
+        for (int step = 1; step <= steps; ++step)
+        {
+            scene.applyState(pFrom, pTo, static_cast<float>(step) / steps);
+            run(1);
+        }
+    };
+
+    // swims in the front half
+    float path = 0.0f;
+    Vec3 last = root(1);
+    for (int step = 0; step < 330; ++step)
+    {
+        run(1);
+        path += (root(1) - last).norm();
+        last = root(1);
+        CHECK(last.x() > 0.0f);
+        CHECK(last.x() < 1.0f);
+    }
+    CHECK(path > 1.0f);
+    CHECK(world.body.skeletonAttachments().empty());
+
+    // attached to the hand, without a jump
+    float largest = 0.0f;
+    const int steps = static_cast<int>(33 * scene.fadeTime(1));
+    for (int step = 1; step <= steps; ++step)
+    {
+        scene.applyState(0, 1, static_cast<float>(step) / steps);
+        last = root(1);
+        run(1);
+        largest = std::max(largest, (root(1) - last).norm());
+    }
+    CHECK(largest < 0.1f);
+    run(33);
+    const Vec3 hand = world.body.skeleton(0)->jointPosition(SkeletonJoint::LeftHand);
+    const auto checkAttached = [&]
+    {
+        for (int finger = 1; finger <= HandScene::fingerCount(); ++finger)
+        {
+            CAPTURE(finger);
+            CHECK((root(finger) - hand).norm() < 0.01f);
+            CHECK((tip(finger) - hand).norm() < 0.9f);
+        }
+    };
+    checkAttached();
+
+    fade(1, 2);
+    run(200);
+    checkAttached();
+    CHECK(world.body.segmentBoundaries(Scene::segmentName(0, 1)).size() == 2);
+    const Vec3 finger = tip(3);
+    run(100);
+    CHECK((tip(3) - finger).norm() < 0.01f); // stiff
+
+    fade(2, 3);
+    run(100);
+    checkAttached();
+    CHECK(world.body.segmentBoundaries(Scene::segmentName(0, 1)).size() == 1);
+
+    // free again
+    fade(3, 0);
+    CHECK(world.body.skeletonAttachments().empty());
+    CHECK(world.body.segmentBoundaries(Scene::segmentName(0, 1)).size() == 2);
+    last = root(1);
+    path = 0.0f;
+    for (int step = 0; step < 330; ++step)
+    {
+        run(1);
+        path += (root(1) - last).norm();
+        last = root(1);
+    }
+    CHECK(path > 1.0f);
 }
 
 TEST_CASE("poles move like evolved ones while the dancer stands still")
