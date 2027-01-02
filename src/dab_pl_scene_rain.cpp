@@ -61,7 +61,7 @@ RainScene::buildScene(const std::string& pDataFolder) const
     SpringSimulation& springs = SpringSimulation::get();
 
     // values from the presets of the control patch ("Scene5_Rain_control.xml"), which were the same in all stages
-    tools.restoreSimulation(pDataFolder + "/ultrastiffSwimSim.json");
+    tools.restoreSimulation(pDataFolder + "/simulations/ultrastiffSwimSim.json");
     simulation.setSpringSimStepCount(5);
     simulation.setSpringSimStepSize(0.052f);
     springs.setDamping(0.0357f);
@@ -91,7 +91,7 @@ RainScene::buildScene(const std::string& pDataFolder) const
     {
         const float startX = x(generator); // the order of arguments isn't defined
         const float startY = y(generator);
-        tools.restoreCreature(pDataFolder + "/triangles/Generation14_Phenotype4.json", "creature" + std::to_string(index), Vectorf<3>(startX, startY, 0.0f), Vectorf<3>::UnitX(), 1.5f);
+        tools.restoreCreature(pDataFolder + "/creatures/triangles/Generation14_Phenotype4.json", "creature" + std::to_string(index), Vectorf<3>(startX, startY, 0.0f), Vectorf<3>::UnitX(), 1.5f);
     }
 
     for (BodySegment* segment : simulation.bodySegments())

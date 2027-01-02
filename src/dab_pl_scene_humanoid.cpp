@@ -207,7 +207,7 @@ HumanoidScene::buildScene(const std::string& pDataFolder) const
     BodySimulation& simulation = BodySimulation::get();
     SerializeTools& tools = SerializeTools::get();
 
-    tools.restoreSimulation(pDataFolder + "/ultrastiffNoSwim.json");
+    tools.restoreSimulation(pDataFolder + "/simulations/ultrastiffNoSwim.json");
     SpringSimulation::get().setDamping(0.115f);
     simulation.setSpringSimStepCount(100);
 
@@ -225,7 +225,7 @@ HumanoidScene::buildScene(const std::string& pDataFolder) const
     back.setActive(false);
     simulation.addBoundary(back);
 
-    const std::string folder = pDataFolder + "/humanoids/";
+    const std::string folder = pDataFolder + "/creatures/humanoids/";
     tools.restoreCreature(folder + sSettingsFiles[0], sCreature, Vectorf<3>(0.5f, 0.55f, 0.0f), Vectorf<3>::UnitY(), 0.01f);
     for (int segmentIndex = 0; segmentIndex < sSegmentCount; ++segmentIndex)
     {

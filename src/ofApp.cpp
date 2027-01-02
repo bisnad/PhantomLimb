@@ -266,7 +266,7 @@ void ofApp::openNextScene()
 		mSceneOpen = true;
 		BodySimulation::get().removeBoundaries();
 		BodyVisualization::get().defaultSegmentStyle().mWidthScale = 6.0f; // the segments of the original creatures are thin
-		scene.build(ofToDataPath("scenes", true));
+		scene.build(ofToDataPath("", true));
 
 		// the look of all original scenes
 		BodyVisualization::get().update(); // creates the visual segments

@@ -22,7 +22,7 @@ HairScene::buildScene(const std::string& pDataFolder) const
 
     // The values are from the control patch of this scene ("Scene13_Hair_control"), which replaced the ones of the lost file
     // "hairSim.json". Gravity points upwards.
-    tools.restoreSimulation(pDataFolder + "/ultrastiffNoSwim.json");
+    tools.restoreSimulation(pDataFolder + "/simulations/ultrastiffNoSwim.json");
     simulation.setSpringSimStepSize(0.05f);
     simulation.setSpringSimStepCount(3);
     springs.setGravity(Vectorf<3>(0.0f, -0.00093f, 0.0f));
@@ -56,7 +56,7 @@ HairScene::buildScene(const std::string& pDataFolder) const
     for (int index = 0; index < hairCount(); ++index)
     {
         const float x = 0.05f + 0.9f * index / (hairCount() - 1);
-        tools.restoreCreature(pDataFolder + "/pole.json", "creature" + std::to_string(index), Vectorf<3>(x, 0.0f, 0.0f), Vectorf<3>::UnitY(), 1.0f);
+        tools.restoreCreature(pDataFolder + "/creatures/poles/pole.json", "creature" + std::to_string(index), Vectorf<3>(x, 0.0f, 0.0f), Vectorf<3>::UnitY(), 1.0f);
 
         // the middle segment is the visible hair, and the other ones are very short
         for (int segmentIndex = 0; segmentIndex < 3; ++segmentIndex)

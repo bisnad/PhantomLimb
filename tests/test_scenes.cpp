@@ -46,7 +46,7 @@ struct SceneWorld
     SceneWorld()
     {
         clear();
-        for (int i = 0; i < 6 && !std::ifstream(folder + "/pole.json"); ++i) folder = "../" + folder; // the tests can run in different folders
+        for (int i = 0; i < 6 && !std::ifstream(folder + "/creatures/poles/pole.json"); ++i) folder = "../" + folder; // the tests can run in different folders
     }
 
     ~SceneWorld() { clear(); }
@@ -105,7 +105,7 @@ struct SceneWorld
         body.updateSkeleton(data);
     }
 
-    std::string folder = "bin/data/scenes";
+    std::string folder = "bin/data";
     BodySimulation& body = BodySimulation::get();
 };
 

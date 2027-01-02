@@ -68,7 +68,7 @@ PoleDanceScene::buildScene(const std::string& pDataFolder) const
     SerializeTools& tools = SerializeTools::get();
 
     // the same values as in the original file "poleDanceSim.json"
-    tools.restoreSimulation(pDataFolder + "/ultrastiffNoSwim.json");
+    tools.restoreSimulation(pDataFolder + "/simulations/ultrastiffNoSwim.json");
 
     // creatures are not assigned to them, but this can be done with OSC commands
     addTrackBoundaries(true);
@@ -85,7 +85,7 @@ PoleDanceScene::buildScene(const std::string& pDataFolder) const
 
     for (int index = 0; index < poleCount(); ++index)
     {
-        tools.restoreCreature(pDataFolder + "/pole.json", "creature" + std::to_string(index), Vectorf<3>(-0.25f, 0.55f, 0.0f), Vectorf<3>::UnitY(), 1.0f);
+        tools.restoreCreature(pDataFolder + "/creatures/poles/pole.json", "creature" + std::to_string(index), Vectorf<3>(-0.25f, 0.55f, 0.0f), Vectorf<3>::UnitY(), 1.0f);
 
         for (int segmentIndex = 0; segmentIndex < 3; ++segmentIndex)
         {
@@ -114,5 +114,5 @@ PoleDanceScene::buildScene(const std::string& pDataFolder) const
 
     CreatureSettingsManager& settings = CreatureSettingsManager::get();
     settings.storeCreature(settingsName(0), "creature0");
-    for (int state = 1; state < stateCount(); ++state) settings.store(settingsName(state), pDataFolder + "/poles/" + sStates[state].mFileName);
+    for (int state = 1; state < stateCount(); ++state) settings.store(settingsName(state), pDataFolder + "/creatures/poles/" + sStates[state].mFileName);
 }

@@ -37,10 +37,10 @@ struct SettingsWorld
     SettingsWorld()
     {
         clear();
-        for (int i = 0; i < 6 && !std::ifstream(folder + "/pole.json"); ++i) folder = "../" + folder;
+        for (int i = 0; i < 6 && !std::ifstream(folder + "/creatures/poles/pole.json"); ++i) folder = "../" + folder;
         body.addSkeletons(1); // the neurons of the poles are connected to a person
-        SerializeTools::get().restoreCreature(folder + "/pole.json", "a", Vec3(0.0f, 0.0f, 0.0f), Vec3::UnitY(), 1.0f);
-        SerializeTools::get().restoreCreature(folder + "/pole.json", "b", Vec3(1.0f, 0.0f, 0.0f), Vec3::UnitX(), 1.0f);
+        SerializeTools::get().restoreCreature(folder + "/creatures/poles/pole.json", "a", Vec3(0.0f, 0.0f, 0.0f), Vec3::UnitY(), 1.0f);
+        SerializeTools::get().restoreCreature(folder + "/creatures/poles/pole.json", "b", Vec3(1.0f, 0.0f, 0.0f), Vec3::UnitX(), 1.0f);
         settings.store("evolved", evolvedFile());
         settings.storeCreature("still", "a");
     }
@@ -55,13 +55,13 @@ struct SettingsWorld
         NeuralSimulation::get().removeNeurons();
     }
 
-    std::string evolvedFile() const { return folder + "/poles/Generation100_Phenotype7.json"; }
+    std::string evolvedFile() const { return folder + "/creatures/poles/Generation100_Phenotype7.json"; }
     CreatureData evolved() const { return SerializeFormat::readCreature(SerializeTools::load(evolvedFile())); }
 
     const LengthMotor& motor(const std::string& pCreature) const { return dynamic_cast<const LengthMotor&>(*body.motorNeuron(pCreature + "_segment1_lengthMotor3")); }
     Neuron* neuron(const std::string& pName) const { return NeuralSimulation::get().neuron(pName); }
 
-    std::string folder = "bin/data/scenes";
+    std::string folder = "bin/data";
     BodySimulation& body = BodySimulation::get();
     CreatureSettingsManager& settings = CreatureSettingsManager::get();
 };

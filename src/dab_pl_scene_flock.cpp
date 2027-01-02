@@ -125,7 +125,7 @@ FlockScene::buildScene(const std::string& pDataFolder) const
     SerializeTools& tools = SerializeTools::get();
     const FlockSettings values = settings();
 
-    tools.restoreSimulation(pDataFolder + "/softSim2.json");
+    tools.restoreSimulation(pDataFolder + "/simulations/softSim2.json");
     simulation.setSpringSimStepCount(values.mSpringStepCount);
     simulation.setSpringSimStepSize(values.mSpringStepSize);
     SpringSimulation::get().setDamping(values.mDamping);
@@ -160,7 +160,7 @@ FlockScene::buildScene(const std::string& pDataFolder) const
     {
         const float startX = x(generator); // the order of arguments isn't defined
         const float startY = y(generator);
-        tools.restoreCreature(pDataFolder + "/" + values.mFile, "creature" + std::to_string(index), Vectorf<3>(startX, startY, 0.0f), values.mDirection.normalized(), 1.0f);
+        tools.restoreCreature(pDataFolder + "/creatures/" + values.mFile, "creature" + std::to_string(index), Vectorf<3>(startX, startY, 0.0f), values.mDirection.normalized(), 1.0f);
         for (int segmentIndex = 0; segmentIndex < values.mSegmentCount; ++segmentIndex)
         {
             if (simulation.bodySegment(segmentName(index, segmentIndex)) == nullptr) throw SerializeException("the creatures of the flock have too few segments");

@@ -14,7 +14,7 @@ namespace pl
 /// What is different between the flocks. Angles are in radians, and y points downwards.
 struct FlockSettings
 {
-    std::string mFile; ///< of the creature, in the folder of the scenes
+    std::string mFile; ///< of the creature, in data/creatures
     int mSegmentCount; ///< of each creature
     int mSpringStepCount;
     float mSpringStepSize;

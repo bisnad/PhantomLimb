@@ -60,7 +60,7 @@ MonsterScene::buildScene(const std::string& pDataFolder) const
     SerializeTools& tools = SerializeTools::get();
     SpringSimulation& springs = SpringSimulation::get();
 
-    tools.restoreSimulation(pDataFolder + "/softSim2.json");
+    tools.restoreSimulation(pDataFolder + "/simulations/softSim2.json");
     simulation.setSpringSimStepCount(5);
     springs.setDamping(1.0f);
     springs.setPropulsionScale(1.0f);
@@ -82,7 +82,7 @@ MonsterScene::buildScene(const std::string& pDataFolder) const
         simulation.addBoundary(boundary);
     }
 
-    tools.restoreCreature(pDataFolder + "/monsters/Generation2_Phenotype5_Handpicked.json", sCreature, Vectorf<3>(0.55f, 0.55f, 0.0f), Vectorf<3>::UnitX(), 1.0f);
+    tools.restoreCreature(pDataFolder + "/creatures/monsters/Generation2_Phenotype5_Handpicked.json", sCreature, Vectorf<3>(0.55f, 0.55f, 0.0f), Vectorf<3>::UnitX(), 1.0f);
     BodySegment* root = simulation.bodySegment(segmentName(0, 0));
     if (root == nullptr) throw SerializeException("the monster has no segment0");
     for (BodySegment* segment : simulation.bodySegments())

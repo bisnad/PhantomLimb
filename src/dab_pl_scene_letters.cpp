@@ -94,7 +94,7 @@ LettersScene::buildScene(const std::string& pDataFolder) const
     SpringSimulation& springs = SpringSimulation::get();
 
     // values from the presets of the control patch, which are the same in all states
-    tools.restoreSimulation(pDataFolder + "/softSim2.json");
+    tools.restoreSimulation(pDataFolder + "/simulations/softSim2.json");
     simulation.setSpringSimStepCount(5);
     simulation.setSpringSimStepSize(0.02f);
     springs.setDamping(0.0f);
@@ -126,7 +126,7 @@ LettersScene::buildScene(const std::string& pDataFolder) const
         simulation.addBoundary(box);
 
         const Vectorf<3> center(corner.x() + 0.5f * sBoxWidth, corner.y() + 0.5f * sBoxHeight, 0.0f);
-        tools.restoreCreature(pDataFolder + "/stars/Generation48_Phenotype0.json", creatureName(letter), center, Vectorf<3>::UnitX(), 0.1f); // fits into the box
+        tools.restoreCreature(pDataFolder + "/creatures/stars/Generation48_Phenotype0.json", creatureName(letter), center, Vectorf<3>::UnitX(), 0.1f); // fits into the box
         for (BodySegment* segment : simulation.bodySegments())
         {
             if (segment->name().compare(0, creatureName(letter).size() + 1, creatureName(letter) + "_") != 0) continue;

@@ -121,7 +121,7 @@ HandScene::buildScene(const std::string& pDataFolder) const
     BodySimulation& simulation = BodySimulation::get();
     SerializeTools& tools = SerializeTools::get();
 
-    tools.restoreSimulation(pDataFolder + "/softSim2.json");
+    tools.restoreSimulation(pDataFolder + "/simulations/softSim2.json");
     simulation.setSpringSimStepSize(0.06f);
     SpringSimulation::get().setViscosityScale(0.0f);
 
@@ -144,7 +144,7 @@ HandScene::buildScene(const std::string& pDataFolder) const
     back.setActive(false);
     simulation.addBoundary(back);
 
-    const std::string folder = pDataFolder + "/hands/";
+    const std::string folder = pDataFolder + "/creatures/hands/";
     tools.restoreCreature(folder + sSettingsFiles[0], sCreature, Vectorf<3>(0.55f, 0.55f, 0.0f), Vectorf<3>::UnitX(), 1.0f);
     for (int segmentIndex = 0; segmentIndex <= fingerCount(); ++segmentIndex)
     {

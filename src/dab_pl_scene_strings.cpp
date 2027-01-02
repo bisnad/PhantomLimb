@@ -101,7 +101,7 @@ StringsScene::buildScene(const std::string& pDataFolder) const
     SerializeTools& tools = SerializeTools::get();
 
     // The original file "hairSim.json" is lost. An older version of this scene used this one.
-    tools.restoreSimulation(pDataFolder + "/ultrastiffNoSwim.json");
+    tools.restoreSimulation(pDataFolder + "/simulations/ultrastiffNoSwim.json");
 
     addTrackBoundaries(true);
 
@@ -123,7 +123,7 @@ StringsScene::buildScene(const std::string& pDataFolder) const
     {
         const int half = index / stringCount();
         const float x = half + 0.05f + 0.9f * (index % stringCount()) / (stringCount() - 1);
-        tools.restoreCreature(pDataFolder + "/pole.json", "creature" + std::to_string(index), Vectorf<3>(x, 0.0f, 0.0f), Vectorf<3>::UnitY(), 1.0f);
+        tools.restoreCreature(pDataFolder + "/creatures/poles/pole.json", "creature" + std::to_string(index), Vectorf<3>(x, 0.0f, 0.0f), Vectorf<3>::UnitY(), 1.0f);
 
         for (int segmentIndex = 0; segmentIndex < 3; ++segmentIndex)
         {

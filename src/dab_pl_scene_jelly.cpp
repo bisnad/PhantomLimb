@@ -115,7 +115,7 @@ JellyScene::buildScene(const std::string& pDataFolder) const
     BodySimulation& simulation = BodySimulation::get();
     SerializeTools& tools = SerializeTools::get();
 
-    tools.restoreSimulation(pDataFolder + "/softSwimSim.json");
+    tools.restoreSimulation(pDataFolder + "/simulations/softSwimSim.json");
 
     addTrackBoundaries(false);
 
@@ -130,7 +130,7 @@ JellyScene::buildScene(const std::string& pDataFolder) const
     }
 
     // the size is larger than in the file
-    tools.restoreCreature(pDataFolder + "/Jelly.json", sCreature, Vectorf<3>(0.5f, 0.5f, 0.0f), Vectorf<3>::UnitY(), 1.5f);
+    tools.restoreCreature(pDataFolder + "/creatures/jellies/Jelly.json", sCreature, Vectorf<3>(0.5f, 0.5f, 0.0f), Vectorf<3>::UnitY(), 1.5f);
     if (simulation.bodySegment(spineName()) == nullptr) throw SerializeException("the jellyfish has no spine");
     for (BodySegment* segment : simulation.bodySegments())
     {

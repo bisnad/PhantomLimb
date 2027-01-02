@@ -55,7 +55,7 @@ const SmallStringsState sStates[] = {
 
 // "settings0" and following. The evolved files of the original scene are lost. These are poles from a similar evolution.
 const char* const sSettingsFiles[] = {
-    "pole.json",
+    "poles/pole.json",
     "poles/Generation1_Phenotype7_Handpicked.json",
     "poles/Generation0_Phenotype9_Handpicked.json",
     "poles/Generation100_Phenotype7.json",
@@ -166,7 +166,7 @@ SmallStringsScene::buildScene(const std::string& pDataFolder) const
     BodySimulation& simulation = BodySimulation::get();
     SerializeTools& tools = SerializeTools::get();
 
-    tools.restoreSimulation(pDataFolder + "/softSim2.json");
+    tools.restoreSimulation(pDataFolder + "/simulations/softSim2.json");
 
     addTrackBoundaries(true);
 
@@ -185,7 +185,7 @@ SmallStringsScene::buildScene(const std::string& pDataFolder) const
 
     for (int index = 0; index < stringCount(); ++index)
     {
-        tools.restoreCreature(pDataFolder + "/" + sSettingsFiles[0], creatureName(index), home(index, false), Vectorf<3>::UnitX(), 0.0001f);
+        tools.restoreCreature(pDataFolder + "/creatures/" + sSettingsFiles[0], creatureName(index), home(index, false), Vectorf<3>::UnitX(), 0.0001f);
         for (int segmentIndex = 0; segmentIndex < 3; ++segmentIndex)
         {
             BodySegment* segment = simulation.bodySegment(segmentName(index, segmentIndex));
@@ -201,7 +201,7 @@ SmallStringsScene::buildScene(const std::string& pDataFolder) const
     }
 
     int index = 0;
-    for (const char* file : sSettingsFiles) CreatureSettingsManager::get().store("settings" + std::to_string(index++), pDataFolder + "/" + file);
+    for (const char* file : sSettingsFiles) CreatureSettingsManager::get().store("settings" + std::to_string(index++), pDataFolder + "/creatures/" + file);
 
     applyState(0, 0, 1.0f);
 }

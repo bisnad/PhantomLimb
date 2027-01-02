@@ -84,7 +84,7 @@ original software:
 /ApplyCreatureSettings settings1 settings2 creature0 0.5  halfway between two settings
 ```
 
-The three files of the original scene are lost. The new ones in `bin/data/scenes/poles` are from a similar evolution
+The three files of the original scene are lost. The new ones in `bin/data/creatures/poles` are from a similar evolution
 (`Evol_Pole_Creature_Movement_Soft_v1_21.12.2014`).
 
 ## Hand
@@ -103,7 +103,7 @@ In the original software, sliders were moved by hand to get to states 2 and 3, s
 state 1 is new too. The fingers were attached with a stiffness that increased over up to 100 s. Here it takes 1.5 s.
 
 `hand_base_soft.json` was still in the old project. The four evolved files of the original scene are lost. The new ones in
-`bin/data/scenes/hands` are from a similar evolution (`Evo_Hand_Creature_Movement_Soft_v1`, 24 and 25.12.2014). State 1 uses
+`bin/data/creatures/hands` are from a similar evolution (`Evo_Hand_Creature_Movement_Soft_v1`, 24 and 25.12.2014). State 1 uses
 `settings3`, as in the original patch. OSC commands can change to the other ones:
 
 ```
@@ -130,7 +130,7 @@ with the keys `1` to `6`:
 The patch has no times for the states 1 and 3 to 6, so these are new.
 
 `humanoid_base_soft.json` was still in the old project. The evolved files of the original scene are lost. The new ones in
-`bin/data/scenes/humanoids` are from another evolution in the old project (`humanoid_evo_tmp`). They are called `settings1` to
+`bin/data/creatures/humanoids` are from another evolution in the old project (`humanoid_evo_tmp`). They are called `settings1` to
 `settings3`, and `settings0` is the creature without evolution.
 
 Differences from the original:
@@ -270,7 +270,14 @@ of the control patch (`Scene24_Monster_control_new`, October 2017):
 
 ## Adding a scene
 
-Derive a class from `Scene`, and add it to `Scene::all()`. The files it loads are in `bin/data/scenes`.
+Derive a class from `Scene`, and add it to `Scene::all()`. Its files are in two folders:
+
+- `bin/data/creatures/<type>`: bodies with their neurons, motors and sensors. Key `n` only opens the files directly in
+  `creatures`, not those in the folders for the scenes.
+- `bin/data/simulations`: step size, damping, viscosity, gravity and so on. The files for the scenes contain no creatures. Their
+  lists of neurons and segments are empty, but belong to the original format.
+
+Everything else, such as positions, boundaries, states and fade times, is in the class.
 
 ## Differences from the original software
 

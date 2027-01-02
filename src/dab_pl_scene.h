@@ -54,6 +54,7 @@ public:
     /// Changes the scene gradually from one state (pMix = 0) to another (pMix = 1).
     virtual void applyState(int pFromState, int pToState, float pMix) const {}
 
+    /// pDataFolder contains the folders "creatures" and "simulations".
     /// Adds everything to the simulation, and replaces the settings of the simulation. Remove the existing creatures
     /// first. Throws a SerializeException if a file is missing. In this case, a part of the scene can exist already.
     void build(const std::string& pDataFolder) const;
