@@ -255,7 +255,7 @@ void ofApp::openNextScene()
 {
 	if (mScenes.empty()) mScenes = Scene::all();
 	mSceneIndex = (mSceneIndex + 1) % static_cast<int>(mScenes.size());
-	const Scene& scene = *mScenes[mSceneIndex];
+	Scene& scene = *mScenes[mSceneIndex];
 
 	removeCreatures();
 	SerializeTools& tools = SerializeTools::get();

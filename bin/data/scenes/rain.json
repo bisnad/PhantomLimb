@@ -1,0 +1,53 @@
+{
+  "SimulationFile": "simulations/ultrastiffSwimSim.json",
+  "Simulation": {
+    "SpringStepSize": 0.052,
+    "SpringStepCount": 5,
+    "Gravity": [ -0.0000145, 0.000903, 0.0 ],
+    "Damping": 0.0357,
+    "ViscosityScale": 0.1014,
+    "PropulsionScale": 0.5
+  },
+
+  "OutlinesAreObstacles": true,
+  "Boundaries": [
+    { "Name": "boundary0", "Area": [ 0.0, 0.0, 2.0, 1.6 ], "CollisionActive": false, "WrapActive": true },
+    { "Name": "boundary1", "Area": [ 0.0, 0.0, 1.0, 1.6 ], "CollisionActive": false, "Active": false },
+    { "Name": "boundary2", "Area": [ 1.0, 0.0, 2.0, 1.6 ], "CollisionActive": false, "Active": false },
+    { "Name": "trackBoundary0", "CollisionActive": false, "RepulsionActive": false, "RepulsionDistance": 0.0873, "RepulsionAmount": 0.5 },
+    { "Name": "trackBoundary1", "CollisionActive": false, "RepulsionActive": false, "RepulsionDistance": 0.0873, "RepulsionAmount": 0.5 }
+  ],
+
+  "Creatures": [
+    {
+      "File": "creatures/triangles/Generation14_Phenotype4.json",
+      "Count": 40,
+      "Area": [ 0.0, 0.0, 2.0, 1.6 ],
+      "RandomSeed": 5,
+      "Scale": 1.5,
+      "MotorMinLength": 0.0,
+      "MotorMaxLength": 0.0531,
+      "SpringLengthStiffness": 0.563,
+      "Boundaries": [ "boundary0", "trackBoundary0", "trackBoundary1" ]
+    }
+  ],
+
+  "States": [
+    { "Name": "rain", "FadeTime": 0.0 },
+    {
+      "Name": "persons",
+      "FadeTime": 0.0,
+      "Boundaries": [
+        { "Name": "trackBoundary0", "CollisionActive": true, "RepulsionActive": true },
+        { "Name": "trackBoundary1", "CollisionActive": true, "RepulsionActive": true }
+      ]
+    },
+    {
+      "Name": "end",
+      "FadeTime": 0.0,
+      "Boundaries": [
+        { "Name": "boundary0", "WrapActive": false }
+      ]
+    }
+  ]
+}

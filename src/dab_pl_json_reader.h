@@ -9,6 +9,7 @@
 // part of openFrameworks, but works without it
 #include "json.hpp"
 
+#include <algorithm>
 #include <array>
 #include <string>
 #include <vector>
@@ -44,6 +45,16 @@ public:
     }
 
     bool has(const std::string& pKey) const { return mData->is_object() && mData->count(pKey) > 0; }
+
+    /// For files that are written by hand: fails if there are other values, for example because of a typing error.
+    void checkKeys(const std::vector<std::string>& pKeys) const
+    {
+        if (!mData->is_object()) fail("is not an object");
+        for (const auto& element : mData->items())
+        {
+            if (std::find(pKeys.begin(), pKeys.end(), element.key()) == pKeys.end()) throw SerializeException((mPath.empty() ? "" : mPath + ".") + element.key() + " is unknown");
+        }
+    }
 
     JsonReader child(const std::string& pKey) const
     {

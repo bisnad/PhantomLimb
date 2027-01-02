@@ -30,7 +30,7 @@ public:
     static int fingerCount() { return 6; } ///< segments 1 to 6
 
 protected:
-    void buildScene(const std::string& pDataFolder) const override;
+    void buildScene(const std::string& pDataFolder) override;
 };
 
 } // namespace pl

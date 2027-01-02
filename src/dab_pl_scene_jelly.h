@@ -32,7 +32,7 @@ public:
     static std::string spineName(int pPart = 0);
 
 protected:
-    void buildScene(const std::string& pDataFolder) const override;
+    void buildScene(const std::string& pDataFolder) override;
 };
 
 } // namespace pl

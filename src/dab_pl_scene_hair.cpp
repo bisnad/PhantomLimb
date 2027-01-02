@@ -14,7 +14,7 @@ using namespace dab;
 using namespace dab::pl;
 
 void
-HairScene::buildScene(const std::string& pDataFolder) const
+HairScene::buildScene(const std::string& pDataFolder)
 {
     BodySimulation& simulation = BodySimulation::get();
     SpringSimulation& springs = SpringSimulation::get();

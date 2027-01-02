@@ -110,7 +110,7 @@ JellyScene::applyState(int pFromState, int pToState, float pMix) const
 }
 
 void
-JellyScene::buildScene(const std::string& pDataFolder) const
+JellyScene::buildScene(const std::string& pDataFolder)
 {
     BodySimulation& simulation = BodySimulation::get();
     SerializeTools& tools = SerializeTools::get();

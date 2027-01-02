@@ -21,7 +21,7 @@ public:
     static int hairCount() { return 15; }
 
 protected:
-    void buildScene(const std::string& pDataFolder) const override;
+    void buildScene(const std::string& pDataFolder) override;
 };
 
 } // namespace pl

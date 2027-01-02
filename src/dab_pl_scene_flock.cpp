@@ -119,7 +119,7 @@ FlockScene::applyState(int pFromState, int pToState, float pMix) const
 }
 
 void
-FlockScene::buildScene(const std::string& pDataFolder) const
+FlockScene::buildScene(const std::string& pDataFolder)
 {
     BodySimulation& simulation = BodySimulation::get();
     SerializeTools& tools = SerializeTools::get();

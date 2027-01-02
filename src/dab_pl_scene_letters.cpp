@@ -87,7 +87,7 @@ LettersScene::applyState(int pFromState, int pToState, float pMix) const
 }
 
 void
-LettersScene::buildScene(const std::string& pDataFolder) const
+LettersScene::buildScene(const std::string& pDataFolder)
 {
     BodySimulation& simulation = BodySimulation::get();
     SerializeTools& tools = SerializeTools::get();

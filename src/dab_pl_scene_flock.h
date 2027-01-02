@@ -45,7 +45,7 @@ public:
     virtual FlockSettings settings() const = 0;
 
 protected:
-    void buildScene(const std::string& pDataFolder) const override;
+    void buildScene(const std::string& pDataFolder) override;
 
 private:
     struct Way

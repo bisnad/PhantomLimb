@@ -202,7 +202,7 @@ HumanoidScene::applyState(int pFromState, int pToState, float pMix) const
 }
 
 void
-HumanoidScene::buildScene(const std::string& pDataFolder) const
+HumanoidScene::buildScene(const std::string& pDataFolder)
 {
     BodySimulation& simulation = BodySimulation::get();
     SerializeTools& tools = SerializeTools::get();

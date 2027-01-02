@@ -116,7 +116,7 @@ HandScene::applyState(int pFromState, int pToState, float pMix) const
 }
 
 void
-HandScene::buildScene(const std::string& pDataFolder) const
+HandScene::buildScene(const std::string& pDataFolder)
 {
     BodySimulation& simulation = BodySimulation::get();
     SerializeTools& tools = SerializeTools::get();

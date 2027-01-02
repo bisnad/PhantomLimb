@@ -210,7 +210,8 @@ The poles wait on the left, and swim to the right. The forks wait at the lower r
 ## Rain
 
 Gravity pulls 40 triangles slowly downwards through both halves of the stage. Each one needs about 11 s. The states follow the
-stages of the original control patch (`Scene5_Rain_control`). They change at once, as in the original:
+stages of the original control patch (`Scene5_Rain_control`). They change at once, as in the original. All
+values are in `bin/data/scenes/rain.json`:
 
 | State | Stage in the patch | Triangles |
 | --- | --- | --- |
@@ -268,6 +269,30 @@ of the control patch (`Scene24_Monster_control_new`, October 2017):
   the state "wild" uses 0.05 on purpose. `/SetSpringSimStepSize 0.0555` makes it much wilder.
 - After "wild", it takes about 10 s until the creature is compact again.
 
+## Settings files
+
+The values of a scene are in `bin/data/scenes`, for example in `rain.json`. So far, only the rain has such a file. The values of
+the other scenes are still in their classes. The app reads the file each time the scene is opened, so it doesn't have to be
+built or started again after a change.
+
+| Part | Content |
+| --- | --- |
+| `SimulationFile` | settings of the simulation, such as `simulations/softSim2.json` |
+| `Simulation` | values that replace those of this file: `SpringStepSize`, `SpringStepCount`, `Gravity`, `Damping`, `ViscosityScale`, `PropulsionScale` |
+| `OutlinesAreObstacles` | `true`: creatures stay outside of the outlines of persons. `false`: inside |
+| `Boundaries` | `Name`, `Area`, `Active`, `CollisionActive`, `RepulsionActive`, `WrapActive`, `RepulsionDistance`, `RepulsionAmount`. `trackBoundary0` to `trackBoundary9` exist in all scenes, and need no `Area` |
+| `Creatures` | `File`, `Count`, `Area` in which they start, `RandomSeed` (another number leads to other places), `Scale`, `MotorMinLength`, `MotorMaxLength`, `SpringLengthStiffness`, `Boundaries` that affect them |
+| `States` | `Name`, `FadeTime` in seconds, and the values of `Simulation` and `Boundaries` that are different in this state |
+
+- An `Area` is `[ x1, y1, x2, y2 ]`, with the smaller values first. y points downwards.
+- All states begin with the values in the upper part of the file, not with those of the state before.
+- Numbers change gradually during a fade. Something that is switched on is on from its beginning, and something that is switched
+  off is on until its end.
+- Values that are left out keep those of the simulation file, or the defaults of a boundary or creature.
+- If there is a mistake, such as an unknown name, the scene isn't opened, and the app shows where it is.
+
+What makes a scene special is still in its class. For the rain, this is the random direction of each triangle.
+
 ## Adding a scene
 
 Derive a class from `Scene`, and add it to `Scene::all()`. Its files are in two folders:
@@ -277,7 +302,8 @@ Derive a class from `Scene`, and add it to `Scene::all()`. Its files are in two 
 - `bin/data/simulations`: step size, damping, viscosity, gravity and so on. The files for the scenes contain no creatures. Their
   lists of neurons and segments are empty, but belong to the original format.
 
-Everything else, such as positions, boundaries, states and fade times, is in the class.
+The other values are in the settings file, or in the class. New scenes should have a settings file (see `RainScene` and
+`SceneSettings`).
 
 ## Differences from the original software
 

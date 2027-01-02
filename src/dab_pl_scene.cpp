@@ -31,7 +31,7 @@ const int sTrackBoundaryCount = 10;
 } // namespace
 
 void
-Scene::build(const std::string& pDataFolder) const
+Scene::build(const std::string& pDataFolder)
 {
     BodySimulation& simulation = BodySimulation::get();
     const int missingSkeletons = sSkeletonCount - static_cast<int>(simulation.skeletons().size());
@@ -101,9 +101,10 @@ Scene::straighten(const BodySegment& pSegment, float pMaxRestLength)
     }
 }
 
-void
-Scene::addTrackBoundaries(bool pObstacles)
+std::vector<Boundary>
+Scene::trackBoundaries(bool pObstacles)
 {
+    std::vector<Boundary> boundaries;
     for (int index = 0; index < sTrackBoundaryCount; ++index)
     {
         Boundary boundary(trackBoundaryName(index), std::vector<Vectorf<2>>(4, Vectorf<2>(0.0f, 0.0f)));
@@ -111,6 +112,14 @@ Scene::addTrackBoundaries(bool pObstacles)
         boundary.setOuterBoundary(!pObstacles);
         boundary.setRepulsionDistance(0.02f);
         boundary.setRepulsionAmount(0.1f);
-        BodySimulation::get().addBoundary(boundary);
+        boundaries.push_back(boundary);
     }
+
+    return boundaries;
+}
+
+void
+Scene::addTrackBoundaries(bool pObstacles)
+{
+    for (const Boundary& boundary : trackBoundaries(pObstacles)) BodySimulation::get().addBoundary(boundary);
 }

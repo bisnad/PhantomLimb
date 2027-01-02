@@ -30,7 +30,7 @@ public:
     static int stringCount() { return 12; } ///< in each half
 
 protected:
-    void buildScene(const std::string& pDataFolder) const override;
+    void buildScene(const std::string& pDataFolder) override;
 };
 
 } // namespace pl

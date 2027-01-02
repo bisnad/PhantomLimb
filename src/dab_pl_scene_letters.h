@@ -30,7 +30,7 @@ public:
     static std::string boxName(int pLetter) { return "boundary" + std::to_string(3 + pLetter); }
 
 protected:
-    void buildScene(const std::string& pDataFolder) const override;
+    void buildScene(const std::string& pDataFolder) override;
 };
 
 } // namespace pl

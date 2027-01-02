@@ -26,7 +26,7 @@ public:
     float widthScale(int pState) const override;
 
 protected:
-    void buildScene(const std::string& pDataFolder) const override;
+    void buildScene(const std::string& pDataFolder) override;
 };
 
 } // namespace pl

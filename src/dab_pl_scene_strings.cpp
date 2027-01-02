@@ -95,7 +95,7 @@ StringsScene::applyState(int pFromState, int pToState, float pMix) const
 }
 
 void
-StringsScene::buildScene(const std::string& pDataFolder) const
+StringsScene::buildScene(const std::string& pDataFolder)
 {
     BodySimulation& simulation = BodySimulation::get();
     SerializeTools& tools = SerializeTools::get();

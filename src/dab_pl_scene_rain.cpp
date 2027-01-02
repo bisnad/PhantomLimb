@@ -17,81 +17,46 @@ using namespace dab::pl;
 namespace
 {
 
-struct RainState
+/// Turns a creature around its root.
+void
+rotate(int pCreatureIndex, float pAngle)
 {
-    const char* mName;
-    bool mPersons; ///< have an effect
-    bool mWraps; ///< triangles that leave the stage come back at the other side
-};
+    BodySimulation& simulation = BodySimulation::get();
+    const Eigen::Matrix3f rotation = Eigen::AngleAxisf(pAngle, Vectorf<3>::UnitZ()).toRotationMatrix();
+    const std::string prefix = "creature" + std::to_string(pCreatureIndex) + "_";
+    const Vectorf<3> root = simulation.bodySegment(Scene::segmentName(pCreatureIndex, 0))->massPoint(0)->position();
+    for (BodySegment* segment : simulation.bodySegments())
+    {
+        if (segment->name().compare(0, prefix.size(), prefix) != 0) continue;
 
-// the stages 1, 2 and 4 of the control patch. Stage 3 was the same as stage 1
-const RainState sStates[] = {
-    { "rain", false, true },
-    { "persons", true, true },
-    { "end", false, false } };
+        for (DirSpring* spring : segment->springs()) // each point except the root is the end of one spring
+        {
+            MassPoint* point = spring->massPoint2();
+            point->setPosition(root + rotation * (point->position() - root));
+            point->setVelocity(Vectorf<3>::Zero());
+        }
+    }
+}
 
 } // namespace
 
-std::string RainScene::stateName(int pState) const { return sStates[pState].mName; }
-
 void
-RainScene::applyState(int pFromState, int pToState, float pMix) const
+RainScene::buildScene(const std::string& pDataFolder)
 {
+    mSettings.load(pDataFolder, "rain.json");
+    if (mSettings.creatures().size() != 1) throw SerializeException("scenes/rain.json: Creatures must contain one kind of creatures");
+    const SceneSettings::Creatures& drops = mSettings.creatures()[0];
+    mSettings.build();
+
     BodySimulation& simulation = BodySimulation::get();
-    const RainState& state = sStates[pMix < 1.0f ? pFromState : pToState];
-
-    for (int index = 0; index < 2; ++index)
-    {
-        Boundary* boundary = simulation.boundary(trackBoundaryName(index));
-        if (boundary == nullptr) continue;
-
-        boundary->setCollisionActive(state.mPersons);
-        boundary->setRepulsionActive(state.mPersons);
-    }
-
-    Boundary* stage = simulation.boundary("boundary0");
-    if (stage != nullptr) stage->setWrapActive(state.mWraps);
-}
-
-void
-RainScene::buildScene(const std::string& pDataFolder) const
-{
-    BodySimulation& simulation = BodySimulation::get();
-    SerializeTools& tools = SerializeTools::get();
-    SpringSimulation& springs = SpringSimulation::get();
-
-    // values from the presets of the control patch ("Scene5_Rain_control.xml"), which were the same in all stages
-    tools.restoreSimulation(pDataFolder + "/simulations/ultrastiffSwimSim.json");
-    simulation.setSpringSimStepCount(5);
-    simulation.setSpringSimStepSize(0.052f);
-    springs.setDamping(0.0357f);
-    springs.setPropulsionScale(0.5f);
-    springs.setViscosityScale(0.1014f);
-    springs.setGravity(Vectorf<3>(-0.0000145f, 0.000903f, 0.0f)); // y points downwards
-
-    addTrackBoundaries(true);
-    for (int index = 0; index < 2; ++index)
-    {
-        simulation.boundary(trackBoundaryName(index))->setRepulsionDistance(0.0873f);
-        simulation.boundary(trackBoundaryName(index))->setRepulsionAmount(0.5f);
-    }
-
-    simulation.addBoundary(stageBoundary("boundary0", 0.0f, width()));
-    // they have no effect, but can be switched on with OSC commands
-    for (int half = 0; half < 2; ++half)
-    {
-        Boundary boundary = stageBoundary("boundary" + std::to_string(half + 1), static_cast<float>(half), half + 1.0f);
-        boundary.setActive(false);
-        simulation.addBoundary(boundary);
-    }
-
-    std::mt19937 generator(5); // the same places each time
-    std::uniform_real_distribution<float> x(0.0f, width()), y(0.0f, height()), angle(0.0f, 6.2831853f);
-    for (int index = 0; index < dropCount(); ++index)
+    std::mt19937 generator(drops.mRandomSeed); // the same places each time
+    std::uniform_real_distribution<float> x(drops.mMin.x(), drops.mMax.x()), y(drops.mMin.y(), drops.mMax.y()), angle(0.0f, 6.2831853f);
+    for (int index = 0; index < drops.mCount; ++index)
     {
         const float startX = x(generator); // the order of arguments isn't defined
         const float startY = y(generator);
-        tools.restoreCreature(pDataFolder + "/creatures/triangles/Generation14_Phenotype4.json", "creature" + std::to_string(index), Vectorf<3>(startX, startY, 0.0f), Vectorf<3>::UnitX(), 1.5f);
+        SerializeTools::get().restoreCreature(drops.mFile, "creature" + std::to_string(index), Vectorf<3>(startX, startY, 0.0f), Vectorf<3>::UnitX(), drops.mScale);
+        if (simulation.bodySegment(segmentName(index, 0)) == nullptr) throw SerializeException(drops.mFile + " has no segment0");
     }
 
     for (BodySegment* segment : simulation.bodySegments())
@@ -101,33 +66,14 @@ RainScene::buildScene(const std::string& pDataFolder) const
             LengthMotor* lengthMotor = dynamic_cast<LengthMotor*>(motor);
             if (lengthMotor == nullptr) continue;
 
-            lengthMotor->setMinLength(0.0f);
-            lengthMotor->setMaxLength(0.0531f);
+            if (drops.mMotorMinLength >= 0.0f) lengthMotor->setMinLength(drops.mMotorMinLength);
+            if (drops.mMotorMaxLength >= 0.0f) lengthMotor->setMaxLength(drops.mMotorMaxLength);
         }
-        segment->setSpringLengthStiffness(-1, 0.563f);
+        if (drops.mSpringLengthStiffness >= 0.0f) segment->setSpringLengthStiffness(-1, drops.mSpringLengthStiffness);
         straighten(*segment); // the springs in the file are much longer
     }
 
-    // each triangle gets its own direction
-    for (int index = 0; index < dropCount(); ++index)
-    {
-        const Eigen::Matrix3f rotation = Eigen::AngleAxisf(angle(generator), Vectorf<3>::UnitZ()).toRotationMatrix();
-        const std::string prefix = "creature" + std::to_string(index) + "_";
-        const Vectorf<3> root = simulation.bodySegment(segmentName(index, 0))->massPoint(0)->position();
-        for (BodySegment* segment : simulation.bodySegments())
-        {
-            if (segment->name().compare(0, prefix.size(), prefix) != 0) continue;
-
-            for (DirSpring* spring : segment->springs()) // each point except the root is the end of one spring
-            {
-                MassPoint* point = spring->massPoint2();
-                point->setPosition(root + rotation * (point->position() - root));
-                point->setVelocity(Vectorf<3>::Zero());
-            }
-        }
-    }
-    springs.update();
-    for (const char* boundary : { "boundary0", "trackBoundary0", "trackBoundary1" }) simulation.addBoundaryAssignment(boundary);
-
-    applyState(0, 0, 1.0f);
+    for (int index = 0; index < drops.mCount; ++index) rotate(index, angle(generator)); // each one gets its own direction
+    SpringSimulation::get().update();
+    for (const std::string& boundary : drops.mBoundaries) simulation.addBoundaryAssignment(boundary);
 }

@@ -62,7 +62,7 @@ const char* PoleDanceScene::startJoint(int pPoleIndex) { return sJoints[pPoleInd
 const char* PoleDanceScene::endJoint(int pPoleIndex) { return sJoints[pPoleIndex][1]; }
 
 void
-PoleDanceScene::buildScene(const std::string& pDataFolder) const
+PoleDanceScene::buildScene(const std::string& pDataFolder)
 {
     BodySimulation& simulation = BodySimulation::get();
     SerializeTools& tools = SerializeTools::get();

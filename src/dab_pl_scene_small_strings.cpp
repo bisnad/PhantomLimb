@@ -161,7 +161,7 @@ SmallStringsScene::applyState(int pFromState, int pToState, float pMix) const
 }
 
 void
-SmallStringsScene::buildScene(const std::string& pDataFolder) const
+SmallStringsScene::buildScene(const std::string& pDataFolder)
 {
     BodySimulation& simulation = BodySimulation::get();
     SerializeTools& tools = SerializeTools::get();

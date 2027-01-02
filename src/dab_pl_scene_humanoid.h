@@ -29,7 +29,7 @@ public:
     static std::string attachmentName(int pIndex);
 
 protected:
-    void buildScene(const std::string& pDataFolder) const override;
+    void buildScene(const std::string& pDataFolder) override;
 };
 
 } // namespace pl

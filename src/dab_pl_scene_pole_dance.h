@@ -32,7 +32,7 @@ public:
     static const char* endJoint(int pPoleIndex);
 
 protected:
-    void buildScene(const std::string& pDataFolder) const override;
+    void buildScene(const std::string& pDataFolder) override;
 };
 
 } // namespace pl

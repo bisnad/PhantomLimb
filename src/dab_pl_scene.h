@@ -54,10 +54,10 @@ public:
     /// Changes the scene gradually from one state (pMix = 0) to another (pMix = 1).
     virtual void applyState(int pFromState, int pToState, float pMix) const {}
 
-    /// pDataFolder contains the folders "creatures" and "simulations".
+    /// pDataFolder contains the folders "creatures", "simulations" and "scenes".
     /// Adds everything to the simulation, and replaces the settings of the simulation. Remove the existing creatures
     /// first. Throws a SerializeException if a file is missing. In this case, a part of the scene can exist already.
-    void build(const std::string& pDataFolder) const;
+    void build(const std::string& pDataFolder);
 
     static float width() { return 2.0f; }
     static float height() { return 1.6f; }
@@ -65,16 +65,18 @@ public:
     static std::string trackBoundaryName(int pIndex) { return "trackBoundary" + std::to_string(pIndex); }
     static std::string segmentName(int pCreatureIndex, int pSegmentIndex);
 
+    /// Empty outlines for persons that are switched off. pObstacles: creatures stay outside. Otherwise, they stay inside.
+    static std::vector<Boundary> trackBoundaries(bool pObstacles);
+
     /// All scenes that were adapted so far.
     static std::vector<std::unique_ptr<Scene>> all();
 
 protected:
-    virtual void buildScene(const std::string& pDataFolder) const = 0;
+    virtual void buildScene(const std::string& pDataFolder) = 0;
 
     /// An outer boundary as high as the stage that has no effect yet.
     static Boundary stageBoundary(const std::string& pName, float pMinX, float pMaxX);
 
-    /// pObstacles: creatures stay outside of the outlines. Otherwise, they stay inside.
     static void addTrackBoundaries(bool pObstacles);
 
     /// For all length motors of a segment. The rest length of a spring is the maximum multiplied with the activity of the

@@ -15,6 +15,7 @@
 #include "dab_pl_scene_monster.h"
 #include "dab_pl_scene_pole_dance.h"
 #include "dab_pl_scene_rain.h"
+#include "dab_pl_scene_settings.h"
 #include "dab_pl_scene_small_strings.h"
 #include "dab_pl_scene_strings.h"
 #include "dab_pl_serialize_exception.h"
@@ -187,7 +188,7 @@ TEST_CASE("strings are straight at the beginning")
 TEST_CASE("strings change gradually from one state to the next")
 {
     SceneWorld world;
-    const StringsScene scene;
+    StringsScene scene;
     scene.build(world.folder);
     const BodySegment* middle = world.body.bodySegment(Scene::segmentName(3, 1));
     const Boundary* person = world.body.boundary(Scene::trackBoundaryName(0));
@@ -338,7 +339,7 @@ TEST_CASE("persons push hair aside")
 TEST_CASE("a creature swims, and becomes the hand of a dancer")
 {
     SceneWorld world;
-    const HandScene scene;
+    HandScene scene;
     scene.build(world.folder);
     REQUIRE(scene.stateCount() == 4);
     CHECK(world.body.bodySegments().size() == 7);
@@ -434,7 +435,7 @@ TEST_CASE("a creature swims, and becomes the hand of a dancer")
 TEST_CASE("a humanoid grows, follows a dancer, and moves on its own")
 {
     SceneWorld world;
-    const HumanoidScene scene;
+    HumanoidScene scene;
     scene.build(world.folder);
     REQUIRE(scene.stateCount() == 6);
     REQUIRE(world.body.bodySegments().size() == 5);
@@ -526,7 +527,7 @@ TEST_CASE("a humanoid grows, follows a dancer, and moves on its own")
 TEST_CASE("a jellyfish beats its tentacles, breaks, and gathers at a dancer")
 {
     SceneWorld world;
-    const JellyScene scene;
+    JellyScene scene;
     scene.build(world.folder);
     REQUIRE(scene.stateCount() == 5);
     REQUIRE(world.body.bodySegments().size() == 25);
@@ -609,7 +610,7 @@ TEST_CASE("a jellyfish beats its tentacles, breaks, and gathers at a dancer")
 TEST_CASE("small strings begin in the head, fill a person, are pushed away, and swim")
 {
     SceneWorld world;
-    const SmallStringsScene scene;
+    SmallStringsScene scene;
     scene.build(world.folder);
     REQUIRE(scene.stateCount() == 10);
     const int count = SmallStringsScene::stringCount();
@@ -718,7 +719,7 @@ TEST_CASE("small strings begin in the head, fill a person, are pushed away, and 
 TEST_CASE_TEMPLATE("flocks wait beside the stage, and cross it after their release", Flock, FlockPolesScene, FlockForksScene)
 {
     const int count = FlockScene::creatureCount();
-    const Flock scene;
+    Flock scene;
     const FlockSettings settings = scene.settings();
     const bool toRight = settings.mWaitingMax.x() < 0.0f;
     for (int wait : { 0, 40 }) // seconds
@@ -771,10 +772,10 @@ TEST_CASE_TEMPLATE("flocks wait beside the stage, and cross it after their relea
 TEST_CASE("rain falls through the stage, avoids persons, and ends")
 {
     SceneWorld world;
-    const RainScene scene;
+    RainScene scene;
     scene.build(world.folder);
     REQUIRE(scene.stateCount() == 3);
-    const int count = RainScene::dropCount();
+    const int count = 40;
     REQUIRE(world.body.bodySegments().size() == 6u * count);
 
     const auto root = [&](int i) { return world.first(i).position(); };
@@ -859,7 +860,7 @@ TEST_CASE("rain falls through the stage, avoids persons, and ends")
 TEST_CASE("letters stay in their boxes, move, and become small")
 {
     SceneWorld world;
-    const LettersScene scene;
+    LettersScene scene;
     scene.build(world.folder);
     REQUIRE(scene.stateCount() == 5);
     const int count = LettersScene::letterCount();
@@ -938,7 +939,7 @@ TEST_CASE("letters stay in their boxes, move, and become small")
 TEST_CASE("the monster is compact, becomes wild, and calms down again")
 {
     SceneWorld world;
-    const MonsterScene scene;
+    MonsterScene scene;
     scene.build(world.folder);
     REQUIRE(scene.stateCount() == 5);
     REQUIRE(world.body.bodySegments().size() == 29);
@@ -988,10 +989,104 @@ TEST_CASE("the monster is compact, becomes wild, and calms down again")
     CHECK(run(4, 4, 5.0f) < 0.1f);
 }
 
+/// A scene file with two boundaries and three states. Errors can be added with replacements.
+std::string settingsText(const std::string& pOld = "", const std::string& pNew = "")
+{
+    std::string text = R"({
+        "SimulationFile": "simulations/softSim2.json",
+        "Simulation": { "Damping": 0.2, "SpringStepCount": 4 },
+        "Boundaries": [
+            { "Name": "box", "Area": [ 0, 0, 2, 1 ], "CollisionActive": false },
+            { "Name": "trackBoundary3", "RepulsionAmount": 0.5 } ],
+        "Creatures": [ { "File": "creatures/poles/pole.json", "Area": [ 0, 0, 1, 1 ], "Boundaries": [ "box" ] } ],
+        "States": [
+            { "Name": "start" },
+            { "Name": "closed", "FadeTime": 2, "Simulation": { "Damping": 0.4 }, "Boundaries": [ { "Name": "box", "CollisionActive": true } ] },
+            { "Name": "closed2", "Simulation": { "SpringStepCount": 10 }, "Boundaries": [ { "Name": "box", "CollisionActive": true } ] } ] })";
+    if (!pOld.empty())
+    {
+        REQUIRE(text.find(pOld) != std::string::npos);
+        text.replace(text.find(pOld), pOld.size(), pNew);
+    }
+    return text;
+}
+
+TEST_CASE("settings files of scenes contain states that only mention what is different")
+{
+    SceneWorld world;
+    SpringSimulation& springs = SpringSimulation::get();
+    SceneSettings settings;
+    settings.deserialize(settingsText(), world.folder);
+    CHECK(world.body.boundaries().empty()); // nothing changes before build()
+    REQUIRE(settings.states().size() == 3);
+    CHECK(settings.states()[1].mName == "closed");
+    CHECK(settings.states()[1].mFadeTime == 2.0f);
+    REQUIRE(settings.creatures().size() == 1);
+    CHECK(settings.creatures()[0].mCount == 1);
+
+    settings.build();
+    REQUIRE(world.body.boundary("box") != nullptr);
+    const Boundary& box = *world.body.boundary("box");
+    CHECK(world.body.boundary("trackBoundary3")->repulsionAmount() == 0.5f);
+    CHECK(!world.body.boundary("trackBoundary3")->outerBoundary());
+    CHECK(springs.damping() == doctest::Approx(0.2f));
+    CHECK(springs.viscosityScale() == doctest::Approx(0.2523f)); // from the simulation file
+    CHECK(world.body.springStepCount() == 4);
+    CHECK(!box.collisionActive());
+
+    springs.setViscosityScale(0.7f); // for example an OSC command
+    settings.applyState(0, 1, 0.5f);
+    CHECK(springs.damping() == doctest::Approx(0.3f));
+    CHECK(box.collisionActive()); // from the beginning
+    settings.applyState(0, 1, 1.0f);
+    CHECK(springs.damping() == doctest::Approx(0.4f));
+
+    settings.applyState(1, 2, 0.5f);
+    CHECK(springs.damping() == doctest::Approx(0.3f)); // back to the value at the beginning of the file
+    CHECK(world.body.springStepCount() == 7);
+    settings.applyState(1, 2, 1.0f);
+    CHECK(box.collisionActive());
+
+    settings.applyState(2, 0, 0.99f);
+    CHECK(box.collisionActive()); // until the end
+    settings.applyState(2, 0, 1.0f);
+    CHECK(!box.collisionActive());
+    CHECK(world.body.springStepCount() == 4);
+    CHECK(springs.viscosityScale() == 0.7f);
+}
+
+TEST_CASE("mistakes in settings files of scenes are explained")
+{
+    SceneWorld world;
+    SceneSettings settings;
+    settings.deserialize(settingsText(), world.folder);
+
+    const auto message = [&](const std::string& pOld, const std::string& pNew)
+    {
+        try { settings.deserialize(settingsText(pOld, pNew), world.folder); }
+        catch (const SerializeException& exception) { return std::string(exception.what()); }
+        return std::string("no error");
+    };
+    CHECK(message("\"Damping\": 0.2", "\"Dampin\": 0.2") == "Simulation.Dampin is unknown");
+    CHECK(message("\"Damping\": 0.2", "\"Damping\": \"a\"") == "Simulation.Damping has the wrong type");
+    CHECK(message("\"SpringStepCount\": 4", "\"SpringStepCount\": 0") == "Simulation.SpringStepCount is too small");
+    CHECK(message("\"Area\": [ 0, 0, 2, 1 ],", "") == "Boundaries[0].Area is missing");
+    CHECK(message("[ 0, 0, 2, 1 ]", "[ 2, 0, 0, 1 ]") == "Boundaries[0].Area must contain the smaller x and y, and then the larger ones");
+    CHECK(message("[ \"box\" ]", "[ \"bux\" ]") == "Creatures[0].Boundaries contains a boundary that is not in this scene: bux");
+    CHECK(message("[ { \"Name\": \"box\", \"CollisionActive\": true } ]", "[ { \"Name\": \"bux\" } ]") == "States[1].Boundaries[0].Name is not a boundary of this scene: bux");
+    CHECK(message("softSim2", "hardSim2").find("hardSim2.json") != std::string::npos);
+    CHECK(message("\"States\"", "\"States\" 5").find("not a valid JSON text") == 0);
+    CHECK(settings.states().size() == 3); // the previous ones
+
+    RainScene rain;
+    CHECK_THROWS_AS(rain.build("does_not_exist"), SerializeException);
+    CHECK(world.body.boundaries().empty());
+}
+
 TEST_CASE("poles keep their length while they change their movement")
 {
     SceneWorld world;
-    const PoleDanceScene scene;
+    PoleDanceScene scene;
     scene.build(world.folder);
     const auto length = [&]
     {
@@ -1022,7 +1117,7 @@ TEST_CASE("poles keep their length while they change their movement")
 TEST_CASE("poles move like evolved ones while the dancer stands still")
 {
     SceneWorld world;
-    const PoleDanceScene scene;
+    PoleDanceScene scene;
     scene.build(world.folder);
     REQUIRE(scene.stateCount() == 5);
 

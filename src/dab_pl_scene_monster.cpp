@@ -54,7 +54,7 @@ MonsterScene::applyState(int pFromState, int pToState, float pMix) const
 }
 
 void
-MonsterScene::buildScene(const std::string& pDataFolder) const
+MonsterScene::buildScene(const std::string& pDataFolder)
 {
     BodySimulation& simulation = BodySimulation::get();
     SerializeTools& tools = SerializeTools::get();

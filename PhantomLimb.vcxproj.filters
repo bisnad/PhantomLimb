@@ -148,6 +148,9 @@
     <ClCompile Include="src\dab_pl_scene_rain.cpp">
       <Filter>src</Filter>
     </ClCompile>
+    <ClCompile Include="src\dab_pl_scene_settings.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
     <ClCompile Include="src\dab_pl_scene_strings.cpp">
       <Filter>src</Filter>
     </ClCompile>
@@ -1539,6 +1542,9 @@
       <Filter>src</Filter>
     </ClInclude>
     <ClInclude Include="src\dab_pl_scene_rain.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="src\dab_pl_scene_settings.h">
       <Filter>src</Filter>
     </ClInclude>
     <ClInclude Include="src\dab_pl_scene_strings.h">
