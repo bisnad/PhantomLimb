@@ -280,7 +280,12 @@ void ofApp::openNextScene()
 		for (size_t i = 1; i < segments.size(); ++i) segments[i]->style() = segments[0]->style();
 		if (!segments.empty()) BodyVisualization::get().defaultSegmentStyle() = segments[0]->style(); // for parts that break off later
 		mSceneAlpha = segments.empty() ? 1.0f : segments[0]->style().mColor[3];
-		for (const auto& segment : segments) segment->style().mColor[3] = mSceneAlpha * scene.segmentAlpha(segment->name(), 0);
+		mSceneWidth = segments.empty() ? 1.0f : segments[0]->style().mWidthScale;
+		for (const auto& segment : segments)
+		{
+			segment->style().mColor[3] = mSceneAlpha * scene.segmentAlpha(segment->name(), 0);
+			segment->style().mWidthScale = mSceneWidth * scene.widthScale(0);
+		}
 
 		mOutlineTime = 0.0f;
 		mPreviousSceneState = mSceneState = 0;
@@ -369,8 +374,12 @@ void ofApp::fadeScene()
 	mSceneFade = std::min(1.0f, mSceneFade + 1.0f / (33.0f * std::max(0.01f, scene.fadeTime(mSceneState))));
 	scene.applyState(mPreviousSceneState, mSceneState, mSceneFade);
 
+	const float fromWidth = scene.widthScale(mPreviousSceneState);
+	const float toWidth = scene.widthScale(mSceneState);
 	for (const auto& segment : BodyVisualization::get().visualBodySegments())
 	{
+		if (fromWidth != toWidth) segment->style().mWidthScale = mSceneWidth * (fromWidth + (toWidth - fromWidth) * mSceneFade);
+
 		const float from = scene.segmentAlpha(segment->name(), mPreviousSceneState);
 		const float to = scene.segmentAlpha(segment->name(), mSceneState);
 		if (from != to) segment->style().mColor[3] = mSceneAlpha * (from + (to - from) * mSceneFade); // keeps colors from OSC commands otherwise

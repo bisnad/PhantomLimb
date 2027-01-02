@@ -15,6 +15,7 @@ in the app opens the next one. The next creature (`n`) gets the previous setting
 | flock of poles | Scene4_Flock1 | 15 evolved poles that wait beside the stage, and cross it when they are released |
 | flock of forks | Scene4_Flock2 | 15 evolved forks that do the same in the other direction |
 | rain | Scene5_Rain | 40 triangles that fall slowly through the whole stage, and can bounce off persons |
+| letters | Scene10_Letters | Eight stars in small boxes that look like letters |
 
 ## The stage
 
@@ -223,6 +224,28 @@ stages of the original control patch (`Scene5_Rain_control`). They change at onc
 - From state 3, state 1 brings all triangles back at once.
 - Triangles can get stuck in the outline of a person for a moment, and are stretched until they are free (up to 1.4 s in tests).
   This happens if they are at the outline when state 2 begins, and sometimes if they come back where a person is standing.
+
+## Letters
+
+Eight stars are squeezed into boxes of 10 x 20 cm (`boundary3` to `boundary10`) in the back half, where they look like letters
+that change all the time. They don't react to persons. The states follow the last version of the control patch
+(`Scene10_Letters`, July 2015):
+
+| State | Name in the patch | Fade | Letters |
+| --- | --- | --- | --- |
+| 1 first letter | only one letter at the beginning | 1 s (new) | one letter at the lower right |
+| 2 letter moves up | letter up | 5 s | it moves to its place in the second row |
+| 3 all letters | All Letters Appear | 4 s | two rows of four letters |
+| 4 small letters | Letters Shrinking | 20 s | shrink inside of their boxes, and become dots that move |
+| 5 gone | Letter Line Width Shrinks | 5 s | the lines become thinner and vanish |
+
+- The evolved star of the original scene (`Generation0_Phenotype15_Handpicked.json`) is lost. Of the eight stars that are left,
+  `stars/Generation48_Phenotype0.json` moves the most.
+- The boxes are flat. In the original, they were 1 m deep. Here, the stars then stretched away from the viewer, and were hard to see.
+- The patch could change the sizes during the performance. Use `/SetMotorLength _reg_lengthMotor [ 0. ] [ x ]` with x from 0.4 to
+  0.6 for large letters, and 0.01 to 0.1 for small ones.
+- An older version also had a stage where all letters moved down into one box of 26 x 59 cm, as a cage for the dancers. The last
+  version doesn't have it any more.
 
 ## Adding a scene
 

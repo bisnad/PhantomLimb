@@ -11,6 +11,7 @@
 #include "dab_pl_scene_hand.h"
 #include "dab_pl_scene_humanoid.h"
 #include "dab_pl_scene_jelly.h"
+#include "dab_pl_scene_letters.h"
 #include "dab_pl_scene_pole_dance.h"
 #include "dab_pl_scene_rain.h"
 #include "dab_pl_scene_small_strings.h"
@@ -852,6 +853,85 @@ TEST_CASE("rain falls through the stage, avoids persons, and ends")
     run(33);
     CHECK(onStage() == count);
     checkLengths();
+}
+
+TEST_CASE("letters stay in their boxes, move, and become small")
+{
+    SceneWorld world;
+    const LettersScene scene;
+    scene.build(world.folder);
+    REQUIRE(scene.stateCount() == 5);
+    const int count = LettersScene::letterCount();
+    REQUIRE(world.body.bodySegments().size() == 8u * count);
+
+    const auto points = [&](int pLetter)
+    {
+        std::vector<Vec3> result;
+        for (int segment = 0; segment < 8; ++segment)
+        {
+            for (const DirSpring* spring : world.body.bodySegment(Scene::segmentName(pLetter, segment))->springs()) result.push_back(spring->massPoint2()->position());
+        }
+        return result;
+    };
+    /// The average height of a letter and how far its points move in a second. Checks that they are in their boxes.
+    const auto run = [&](int pSteps)
+    {
+        float farthest = 0.0f, height = 0.0f, way = 0.0f;
+        for (int step = 0; step < pSteps; ++step)
+        {
+            std::vector<std::vector<Vec3>> before;
+            for (int letter = 0; letter < count; ++letter) before.push_back(points(letter));
+            world.run(1);
+            for (int letter = 0; letter < count; ++letter)
+            {
+                const std::vector<Vectorf<2>>& box = world.body.boundary(LettersScene::boxName(letter))->vertices();
+                const std::vector<Vec3> now = points(letter);
+                float low = 9.0f, high = -9.0f;
+                for (size_t i = 0; i < now.size(); ++i)
+                {
+                    farthest = std::max({ farthest, box[0].x() - now[i].x(), now[i].x() - box[2].x(), box[0].y() - now[i].y(), now[i].y() - box[2].y() });
+                    low = std::min(low, now[i].y());
+                    high = std::max(high, now[i].y());
+                    way += 33.0f * (now[i] - before[letter][i]).norm() / (now.size() * count * pSteps);
+                }
+                height += (high - low) / (count * pSteps);
+            }
+        }
+        CHECK(farthest < 0.04f);
+        return std::make_pair(height, way);
+    };
+    const auto fade = [&](int pFrom, int pTo)
+    {
+        const int steps = static_cast<int>(33 * scene.fadeTime(pTo));
+        for (int step = 1; step <= steps; ++step)
+        {
+            scene.applyState(pFrom, pTo, static_cast<float>(step) / steps);
+            run(1);
+        }
+    };
+
+    const auto large = run(330);
+    CHECK(large.first > 0.15f); // they fill their boxes
+    CHECK(large.second > 0.1f);
+    CHECK(points(7)[0].y() > 1.2f);
+    CHECK(scene.segmentAlpha(Scene::segmentName(7, 3), 0) == 1.0f);
+    CHECK(scene.segmentAlpha(Scene::segmentName(6, 3), 0) == 0.0f);
+
+    fade(0, 1);
+    CHECK(points(7)[0].y() < 0.65f); // the box took the letter with it
+    fade(1, 2);
+    CHECK(scene.segmentAlpha(Scene::segmentName(6, 3), 2) == 1.0f);
+    fade(2, 3);
+    const auto small = run(330);
+    CHECK(small.first < 0.06f);
+    CHECK(small.second > 0.01f);
+
+    fade(3, 4);
+    CHECK(scene.widthScale(4) == 0.0f);
+    fade(4, 0);
+    run(99);
+    CHECK(points(7)[0].y() > 1.2f);
+    CHECK(run(200).first > 0.15f);
 }
 
 TEST_CASE("poles keep their length while they change their movement")

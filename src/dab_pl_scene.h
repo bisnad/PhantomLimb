@@ -42,6 +42,9 @@ public:
     /// How visible a body segment is, between 0 (not drawn) and 1. Scenes without states have only state 0.
     virtual float segmentAlpha(const std::string& pSegmentName, int pState) const { return 1.0f; }
 
+    /// How wide the body segments are drawn, compared with other scenes.
+    virtual float widthScale(int pState) const { return 1.0f; }
+
     // The states of a scene follow each other during a performance. They change the settings of creatures and boundaries.
 
     virtual int stateCount() const { return 0; } ///< 0: the scene has no states
