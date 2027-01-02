@@ -394,4 +394,3 @@ scenes, fades between their states, and brings back the previous settings afterw
 - `hairSim.json`, which contained the settings of the strings and the hair, is lost. Springs, boundaries and gravity use the
   values of the control patches, which replaced the ones of this file. The strings have the step size and the damping of
   `ultrastiffNoSwim.json`, as in an older version.
-- The textures `segmentTexture_2_2.jpg` and following are not loaded.

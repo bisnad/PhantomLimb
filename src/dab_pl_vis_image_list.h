@@ -29,7 +29,7 @@ public:
 
     int selectedIndex() const { return mSelectedIndex; } ///< -1 if the list is empty
     void select(int pIndex); ///< does nothing if the index is invalid
-    /// File names are relative to data/textures. Keeps the current images if none of the new ones can be loaded.
+    /// File names are relative to data/textures. Images that are already loaded are not read again. Keeps the current images if none of the new ones can be loaded.
     void applySettings(const ImageSettings& pSettings);
     ImageSettings settings() const;
 

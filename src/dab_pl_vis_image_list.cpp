@@ -3,6 +3,8 @@
 
 #include "dab_pl_vis_image_list.h"
 
+#include <algorithm>
+
 using namespace dab;
 using namespace dab::pl;
 
@@ -57,12 +59,24 @@ ImageList::applySettings(const ImageSettings& pSettings)
     for (size_t iI = 0; iI < pSettings.mFileNames.size(); ++iI)
     {
         const std::string fileName = sFolder + pSettings.mFileNames[iI];
+        const bool selected = static_cast<int>(iI) == pSettings.mSelectedIndex;
+
+        // settings are applied for each changed value, so images that are already loaded are not read again
+        const auto loaded = std::find(mFileNames.begin(), mFileNames.end(), fileName);
+        if (loaded != mFileNames.end())
+        {
+            images.mFileNames.push_back(fileName);
+            images.mTextures.push_back(mTextures[loaded - mFileNames.begin()]);
+            if (images.mSelectedIndex < 0 || selected) images.mSelectedIndex = images.size() - 1;
+            continue;
+        }
+
         if (!ofFile::doesFileExist(fileName))
         {
             ofLogNotice("ImageList") << fileName << " is missing";
             continue;
         }
-        if (images.add(fileName) && static_cast<int>(iI) == pSettings.mSelectedIndex) images.select(images.size() - 1);
+        if (images.add(fileName) && selected) images.select(images.size() - 1);
     }
 
     if (images.size() > 0) *this = images;
