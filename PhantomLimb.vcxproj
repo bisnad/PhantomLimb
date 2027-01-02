@@ -233,6 +233,9 @@
     <ClCompile Include="src\dab_pl_osc_signature.cpp" />
     <ClCompile Include="src\dab_pl_osc_message.cpp" />
     <ClCompile Include="src\dab_pl_vis_skeleton_renderer.cpp" />
+    <ClCompile Include="src\dab_pl_vis_camera.cpp" />
+    <ClCompile Include="src\dab_pl_vis_ground_renderer.cpp" />
+    <ClCompile Include="src\dab_pl_vis_manager.cpp" />
     <ClCompile Include="src\dab_pl_skeleton_tracker.cpp" />
     <ClCompile Include="src\dab_pl_sim_skeleton_attachment.cpp" />
     <ClCompile Include="src\dab_pl_sim_skeleton.cpp" />
@@ -361,6 +364,9 @@
     <ClInclude Include="src\dab_pl_osc_signature.h" />
     <ClInclude Include="src\dab_pl_osc_message.h" />
     <ClInclude Include="src\dab_pl_vis_skeleton_renderer.h" />
+    <ClInclude Include="src\dab_pl_vis_camera.h" />
+    <ClInclude Include="src\dab_pl_vis_ground_renderer.h" />
+    <ClInclude Include="src\dab_pl_vis_manager.h" />
     <ClInclude Include="src\dab_pl_skeleton_tracker.h" />
     <ClInclude Include="src\dab_pl_sim_skeleton_attachment.h" />
     <ClInclude Include="src\dab_pl_sim_skeleton.h" />

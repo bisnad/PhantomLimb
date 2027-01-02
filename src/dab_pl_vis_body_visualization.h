@@ -9,6 +9,7 @@
 #include "dab_pl_vis_visual_body_wing.h"
 #include "dab_pl_vis_visual_boundary.h"
 
+#include <array>
 #include <memory>
 #include <string>
 #include <vector>
@@ -45,6 +46,13 @@ public:
     VisualStyle& defaultSegmentStyle() { return mDefaultSegmentStyle; }
     VisualStyle& defaultWingStyle() { return mDefaultWingStyle; }
 
+    /// The textures of all existing and new segments and wings.
+    bool textureVisible() const { return mDefaultSegmentStyle.mTextureColorScale > 0.0f; }
+    void setTextureVisible(bool pVisible);
+
+    /// The color of the filled regions of new boundaries. Default: black
+    void setDefaultRegionColor(const std::array<float, 4>& pColor) { mDefaultRegionColor = pColor; }
+
     /// In the same order as BodySimulation::bodySegments().
     const std::vector<std::unique_ptr<VisualBodySegment>>& visualBodySegments() const { return mVisualBodySegments; }
     VisualBodySegment* visualBodySegment(const std::string& pSegmentName) const;
@@ -72,6 +80,7 @@ protected:
     CrossSection mCrossSection;
     VisualStyle mDefaultSegmentStyle;
     VisualStyle mDefaultWingStyle;
+    std::array<float, 4> mDefaultRegionColor{ { 0.0f, 0.0f, 0.0f, 1.0f } };
     std::vector<std::unique_ptr<VisualBodySegment>> mVisualBodySegments;
     std::vector<std::unique_ptr<VisualBodyWing>> mVisualBodyWings;
     std::vector<std::unique_ptr<VisualBoundary>> mVisualBoundaries;

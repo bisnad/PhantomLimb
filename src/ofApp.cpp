@@ -24,25 +24,10 @@ void ofApp::setup()
 	ofSetFrameRate(33); // as in the original software
 	ofBackground(0);
 
-	if (!mRenderer.setup()) ofLogError("ofApp") << "shaders or textures are missing in " << ofToDataPath("", true);
-
-	if (!mBoundaryRenderer.setup()) ofLogError("ofApp") << "boundaries can't be drawn";
-	if (!mSkeletonRenderer.setup()) ofLogError("ofApp") << "skeletons can't be drawn";
-	if (!mPostProcessing.setup(ofGetWidth(), ofGetHeight())) ofLogError("ofApp") << "the glow and focus effects are not available";
-	updateGlow();
-	mPostProcessing.focus().mDistance = 0.9f;
-	mPostProcessing.focus().mFalloff = 0.4f;
-
-	mCamera.setNearClip(0.01f);
-	mCamera.setFarClip(100.0f);
-	mCamera.setPosition(0.0f, 0.65f, 0.85f);
-	mCamera.lookAt(glm::vec3(0.0f, 0.05f, 0.0f));
+	mVisualization.setup(ofGetWidth(), ofGetHeight());
 
 	createCreature();
 	createBoundary();
-	BodyVisualization::get().update();
-	applyTexture();
-	applyRegion();
 	setupScenes();
 	startNetwork();
 	selectFitness(0);
@@ -57,7 +42,7 @@ void ofApp::startNetwork()
 		ofLogWarning("ofApp") << error;
 	});
 	mComManager.controlListener().setDataFolder(ofToDataPath("", true));
-	mComManager.controlListener().setRenderFunctions([this] { return gatherSettings(); }, [this](const RenderSettings& settings) { applySettings(settings); });
+	mComManager.controlListener().setRenderFunctions([this] { return mVisualization.gatherSettings(); }, [this](const RenderSettings& settings) { mVisualization.applySettings(settings); });
 
 	try
 	{
@@ -94,14 +79,6 @@ void ofApp::createCreature()
 
 	SpringSimulation3D::get().setGravity(Vectorf<3>::Zero());
 
-	BodyVisualization& visualization = BodyVisualization::get();
-	visualization.defaultSegmentStyle().mColor = { { 0.6f, 0.85f, 1.0f, 1.0f } };
-	visualization.defaultSegmentStyle().mTextureScale = Vectorf<2>(0.05f, 1.0f / 6.0f);
-	visualization.defaultSegmentStyle().mTextureAlphaScale = 0.0f;
-	visualization.defaultWingStyle().mColor = { { 0.3f, 0.5f, 1.0f, 0.5f } };
-	visualization.defaultWingStyle().mTextureAlphaScale = 0.0f;
-	visualization.defaultWingStyle().mTextureScale = Vectorf<2>(1.0f / 8.0f, 1.0f / 64.0f);
-
 	// its activity increases slowly until it fires
 	new Neuron("pulse", 0.0f, 0.0f, 1.0f, 0.012f, 0.0f, 1.0f, 1.0f, 1);
 
@@ -134,7 +111,7 @@ void ofApp::createCreature()
 		}
 	}
 
-	for (int aI = 0; aI < armCount; ++aI) visualization.addWing({ arms[aI], arms[(aI + 1) % armCount] });
+	for (int aI = 0; aI < armCount; ++aI) BodyVisualization::get().addWing({ arms[aI], arms[(aI + 1) % armCount] });
 }
 
 //--------------------------------------------------------------
@@ -168,7 +145,7 @@ void ofApp::createSkeletonCreatures()
 	BodySimulation& simulation = BodySimulation::get();
 	if (simulation.skeletons().empty()) simulation.addSkeletons(1);
 	mSkeletonMoves = true;
-	mShowSkeleton = true;
+	mVisualization.skeletonRenderer().setVisible(true);
 	moveSkeleton();
 
 	const SkeletonJoint joints[][2] = {
@@ -185,8 +162,7 @@ void ofApp::createSkeletonCreatures()
 		new SkeletonAttachment(name + "_attachment", name, 0, 0, joints[sI][0], joints[sI][1], 0.0f);
 	}
 
-	mCamera.setPosition(0.0f, 0.0f, 1.1f);
-	mCamera.lookAt(glm::vec3(0.0f, 0.0f, 0.0f));
+	mVisualization.camera().showFront(1.1f);
 }
 
 //--------------------------------------------------------------
@@ -253,7 +229,7 @@ void ofApp::setupScenes()
 {
 	SceneManager& manager = SceneManager::get();
 	manager.setFiles(ofToDataPath("", true), [this] { return sceneFiles(); });
-	manager.setRenderFunctions([this] { return gatherSettings(); }, [this](const RenderSettings& settings) { applySettings(settings); });
+	manager.setRenderFunctions([this] { return mVisualization.gatherSettings(); }, [this](const RenderSettings& settings) { mVisualization.applySettings(settings); });
 	manager.setChangeFunction([this](SceneManager::Change change) { onSceneChange(change); });
 	manager.setErrorFunction([](const std::string& error) { ofLogError("ofApp") << error; });
 
@@ -294,14 +270,11 @@ void ofApp::onSceneChange(SceneManager::Change change)
 	{
 		mSkeletonMoves = false;
 		mMessage.clear();
-		mCamera.setFov(60.0f);
-		mCamera.setTarget(glm::vec3(0.0f, 0.0f, 0.0f));
-		mCamera.setPosition(0.0f, 0.65f, 0.85f);
-		mCamera.lookAt(glm::vec3(0.0f, 0.05f, 0.0f));
+		mVisualization.camera().showDefault();
 	}
 	else if (change == SceneManager::Change::Opened)
 	{
-		showScene(*scene);
+		mVisualization.camera().showScene(*scene);
 		mOutlineTime = 0.0f;
 		mSkeletonMoves = scene->usesSkeletons() && mOutlinesMove && !mComManager.skeletonsReceived();
 		if (mSkeletonMoves) mSkeletonTime = 0.0f;
@@ -315,59 +288,6 @@ void ofApp::onSceneChange(SceneManager::Change change)
 		const int state = SceneManager::get().state();
 		mMessage = "scene: " + scene->name() + ", state " + ofToString(state + 1) + ": " + scene->stateName(state);
 	}
-}
-
-//--------------------------------------------------------------
-void ofApp::showScene(const Scene& scene)
-{
-	const SceneSettings::View* view = scene.view();
-	if (view == nullptr)
-	{
-		showStage();
-		return;
-	}
-
-	const glm::vec3 target(view->mTarget.x(), view->mTarget.y(), view->mTarget.z());
-	mCamera.setFov(view->mFieldOfView);
-	mCamera.setTarget(target);
-	mCamera.setPosition(view->mPosition.x(), view->mPosition.y(), view->mPosition.z());
-	mCamera.lookAt(target, glm::vec3(0.0f, 1.0f, 0.0f));
-	if (!view->mFollow.empty()) mFollowedPosition = Creature(view->mFollow).center();
-}
-
-//--------------------------------------------------------------
-void ofApp::followCreature()
-{
-	const Scene* scene = SceneManager::get().scene();
-	if (scene == nullptr || scene->view() == nullptr) return;
-	const std::string& name = scene->view()->mFollow;
-	if (name.empty() || BodySimulation::get().bodySegment(name) == nullptr) return;
-
-	const Vectorf<3> position = Creature(name).center();
-	const glm::vec3 movement(position.x() - mFollowedPosition.x(), 0.0f, position.z() - mFollowedPosition.z());
-	mFollowedPosition = position;
-	// the camera controls the position itself while a mouse button is pressed
-	if (!std::isfinite(glm::length(movement)) || ofGetMousePressed()) return;
-
-	const glm::quat orientation = mCamera.getOrientationQuat();
-	mCamera.setTarget(mCamera.getTarget().getPosition() + movement);
-	mCamera.setPosition(mCamera.getPosition() + movement);
-	mCamera.setOrientation(orientation);
-}
-
-//--------------------------------------------------------------
-void ofApp::showStage()
-{
-	// the whole stage is visible in windows of any shape
-	const glm::vec3 center(0.5f * Scene::width(), 0.5f * Scene::height(), 0.0f);
-	const float aspect = static_cast<float>(ofGetWidth()) / std::max(1, ofGetHeight());
-	const float height = std::max(Scene::height(), Scene::width() / aspect);
-	mCamera.setFov(2.0f); // from far away, so that it looks flat, as in the original software
-	const float distance = 0.5f * height / std::tan(0.5f * ofDegToRad(mCamera.getFov()));
-	mCamera.setTarget(center);
-	// the original view: x points to the right and y downwards
-	mCamera.setPosition(center - glm::vec3(0.0f, 0.0f, distance));
-	mCamera.lookAt(center, glm::vec3(0.0f, -1.0f, 0.0f));
 }
 
 //--------------------------------------------------------------
@@ -398,33 +318,13 @@ void ofApp::moveOutlines()
 }
 
 //--------------------------------------------------------------
-RenderSettings ofApp::gatherSettings() const
-{
-	RenderSettings settings;
-	mRenderer.gatherSettings(settings);
-	mPostProcessing.gatherSettings(settings);
-	settings.mShowSkeletons = mShowSkeleton;
-	settings.mShowBoundaries = mShowBoundaries;
-	return settings;
-}
-
-//--------------------------------------------------------------
-void ofApp::applySettings(const RenderSettings& settings)
-{
-	mRenderer.applySettings(settings);
-	mPostProcessing.applySettings(settings);
-	mShowSkeleton = settings.mShowSkeletons;
-	mShowBoundaries = settings.mShowBoundaries;
-}
-
-//--------------------------------------------------------------
 void ofApp::saveAll()
 {
 	try
 	{
 		ofDirectory::createDirectory("saved", true, true);
 		SerializeTools::get().saveSimulation(ofToDataPath("saved/simulation.json"));
-		SerializeTools::get().saveVisualization(ofToDataPath("saved/visualization.json"), gatherSettings());
+		SerializeTools::get().saveVisualization(ofToDataPath("saved/visualization.json"), mVisualization.gatherSettings());
 		mMessage = "saved";
 	}
 	catch (const SerializeException& exception)
@@ -454,9 +354,10 @@ void ofApp::openFile(const std::string& fileName)
 		{
 			RenderSettings settings = tools.deserializeVisualization(text);
 			// not part of these files
-			settings.mLight = gatherSettings().mLight;
-			settings.mShowBoundaries = mShowBoundaries;
-			applySettings(settings);
+			const RenderSettings current = mVisualization.gatherSettings();
+			settings.mLight = current.mLight;
+			settings.mShowBoundaries = current.mShowBoundaries;
+			mVisualization.applySettings(settings);
 		}
 		else if (text.find("\"GeneDescriptions\"") != std::string::npos)
 		{
@@ -491,12 +392,10 @@ void ofApp::openFile(const std::string& fileName)
 			tools.deserializeCreature(text, "creature0", Vectorf<3>::Zero(), Vectorf<3>::Zero(), 1.0f);
 			BodySimulation::get().addBoundaryAssignment("box");
 
-			mCamera.setTarget(glm::vec3(0.0f, 0.0f, 0.0f));
 			// look at the creature from the front
 			Eigen::AlignedBox3f box;
 			for (const MassPointData& point : creature.mMassPoints) box.extend(point.mPosition);
-			mCamera.setPosition(0.0f, 0.0f, std::max(0.05f, box.isEmpty() ? 0.0f : box.diagonal().norm()) * 1.2f);
-			mCamera.lookAt(glm::vec3(0.0f, 0.0f, 0.0f));
+			mVisualization.camera().showFront(std::max(0.05f, box.isEmpty() ? 0.0f : box.diagonal().norm()) * 1.2f);
 		}
 		mMessage = "loaded " + ofFilePath::getFileName(fileName) + note;
 	}
@@ -567,9 +466,7 @@ void ofApp::openBody()
 	BodySegment::configureSpringType(SpringType::Directed);
 
 	BodySimulation::get().addBoundaryAssignment("box");
-	mCamera.setTarget(glm::vec3(0.0f, 0.0f, 0.0f));
-	mCamera.setPosition(0.0f, 0.0f, 1.0f);
-	mCamera.lookAt(glm::vec3(0.0f, 0.0f, 0.0f));
+	mVisualization.camera().showFront(1.0f);
 	mMessage = "this body with " + std::string(mBodySpringType == SpringType::Angled ? "angled" : "directed") + " springs has no neural network yet. Press v to let it evolve.";
 }
 
@@ -697,21 +594,7 @@ void ofApp::update()
 		while (mFastEvolution && evolution.active() && ofGetElapsedTimef() - startTime < 0.02f); // leaves time for drawing
 		mComManager.send();
 	}
-	followCreature();
-
-	BodyVisualization::get().update();
-	mRenderer.update(BodyVisualization::get());
-}
-
-//--------------------------------------------------------------
-void ofApp::applyTexture()
-{
-	BodyVisualization& visualization = BodyVisualization::get();
-	const float textureColorScale = mShowTexture ? 1.0f : 0.0f;
-	visualization.defaultSegmentStyle().mTextureColorScale = textureColorScale;
-	visualization.defaultWingStyle().mTextureColorScale = textureColorScale;
-	for (const auto& segment : visualization.visualBodySegments()) segment->style().mTextureColorScale = textureColorScale;
-	for (const auto& wing : visualization.visualBodyWings()) wing->style().mTextureColorScale = textureColorScale;
+	mVisualization.update();
 }
 
 //--------------------------------------------------------------
@@ -745,82 +628,11 @@ void ofApp::applyGravity()
 }
 
 //--------------------------------------------------------------
-void ofApp::drawGround() const
-{
-	const Boundary* box = BodySimulation::get().boundary("box");
-	if (box != nullptr && box->rubs())
-	{
-		// the floor of the box
-		const Vectorf<2>& min = box->collisionContour().min();
-		const Vectorf<2>& max = box->collisionContour().max();
-		const int count = 20;
-		ofSetColor(70);
-		for (int i = 0; i <= count; ++i)
-		{
-			const float x = ofLerp(min.x(), max.x(), i / static_cast<float>(count));
-			const float z = ofLerp(box->minDepth(), box->maxDepth(), i / static_cast<float>(count));
-			ofDrawLine(glm::vec3(x, min.y(), box->minDepth()), glm::vec3(x, min.y(), box->maxDepth()));
-			ofDrawLine(glm::vec3(min.x(), min.y(), z), glm::vec3(max.x(), min.y(), z));
-		}
-	}
-
-	const Ground& ground = SpringSimulation3D::get().ground();
-	if (!ground.active()) return;
-
-	const Eigen::Matrix3f rotation = Eigen::Quaternionf::FromTwoVectors(Vectorf<3>::UnitY(), ground.normal()).toRotationMatrix();
-	const auto corner = [&](float x, float z)
-	{
-		const Vectorf<3> position = ground.normal() * ground.height() + rotation * Vectorf<3>(x, 0.0f, z);
-		return glm::vec3(position.x(), position.y(), position.z());
-	};
-
-	const int lineCount = 20; // on each side of the middle
-	const float distance = 0.1f;
-	const float size = lineCount * distance;
-	ofSetColor(70);
-	for (int i = -lineCount; i <= lineCount; ++i)
-	{
-		ofDrawLine(corner(i * distance, -size), corner(i * distance, size));
-		ofDrawLine(corner(-size, i * distance), corner(size, i * distance));
-	}
-}
-
-//--------------------------------------------------------------
-void ofApp::applyRegion()
-{
-	VisualBoundary* box = BodyVisualization::get().visualBoundary("box");
-	if (box != nullptr)
-	{
-		box->setRegionVisible(mShowRegion);
-		box->setRegionColor({ { 0.3f, 0.0f, 0.3f, 0.5f } });
-	}
-}
-
-//--------------------------------------------------------------
 void ofApp::draw()
 {
-	// without this, the camera doesn't react to the mouse
-	mCamera.begin();
-	mCamera.end();
+	mVisualization.draw();
 
-	mPostProcessing.render(mRenderer, mCamera);
-	mPostProcessing.draw(0.0f, 0.0f, ofGetWidth(), ofGetHeight());
-
-	// boundaries are drawn on top of the creatures
-	mCamera.begin();
-	drawGround();
-	mBoundaryRenderer.renderRegions(BodyVisualization::get());
-	if (mShowBoundaries) mBoundaryRenderer.renderLines(BodyVisualization::get());
-	if (mShowSkeleton) mSkeletonRenderer.render(BodySimulation::get());
-	for (const PointAttraction* attraction : BodySimulation::get().pointAttractions())
-	{
-		const Vectorf<3>& position = attraction->position();
-		ofSetColor(255, 128, 0);
-		ofDrawSphere(position.x(), position.y(), position.z(), 0.008f);
-	}
-	mCamera.end();
-
-	const FocusSettings& focus = mPostProcessing.focus();
+	const FocusSettings& focus = mVisualization.postProcessing().focus();
 	ofSetColor(160);
 	ofDrawBitmapString("s: surface   l: long lines   c: cross lines   t: texture   +/-: line width   space: pause", 20, 30);
 	ofDrawBitmapString("g: glow   f: focus " + std::string(focus.mEnabled ? "on" : "off") + "   up/down: focal plane at " + ofToString(focus.mDistance, 2) + "   left/right: blur " + ofToString(focus.mMaxBlur, 0), 20, 50);
@@ -832,46 +644,24 @@ void ofApp::draw()
 }
 
 //--------------------------------------------------------------
-void ofApp::updateGlow()
-{
-	GlowSettings& glow = mPostProcessing.glow();
-	glow.mSurfaceScale = mShowSurface ? 1.2f : 0.0f;
-	glow.mLongWireScale = mShowLongLines ? 1.0f : 0.0f;
-	glow.mTransWireScale = mShowCrossLines ? 1.0f : 0.0f;
-	glow.mLineWidthScale = mLineWidth;
-
-	const float glowScale = mShowGlow ? 1.5f : 0.0f;
-	glow.mBlurSurfaceScale = glow.mSurfaceScale * glowScale;
-	glow.mBlurLongWireScale = glow.mLongWireScale * glowScale;
-	glow.mBlurTransWireScale = glow.mTransWireScale * glowScale;
-	glow.mBlurLineWidthScale = mLineWidth * 2.0f;
-	glow.mBlurRadius = 6;
-	glow.mBlurPasses = 2;
-}
-
-//--------------------------------------------------------------
 void ofApp::windowResized(int w, int h)
 {
-	mPostProcessing.resize(w, h);
+	mVisualization.resize(w, h);
 }
 
 //--------------------------------------------------------------
 void ofApp::keyPressed(int key)
 {
-	FocusSettings& focus = mPostProcessing.focus();
+	PostProcessing& effects = mVisualization.postProcessing();
 
-	if (key == 's') mShowSurface = !mShowSurface;
-	else if (key == 'l') mShowLongLines = !mShowLongLines;
-	else if (key == 'c') mShowCrossLines = !mShowCrossLines;
-	else if (key == 't')
-	{
-		mShowTexture = !mShowTexture;
-		applyTexture();
-	}
-	else if (key == '+') mLineWidth = std::min(mLineWidth + 1.0f, 20.0f);
-	else if (key == '-') mLineWidth = std::max(mLineWidth - 1.0f, 1.0f);
+	if (key == 's') effects.toggleLayer(PostProcessing::Surface);
+	else if (key == 'l') effects.toggleLayer(PostProcessing::LongWire);
+	else if (key == 'c') effects.toggleLayer(PostProcessing::TransWire);
+	else if (key == 't') BodyVisualization::get().setTextureVisible(!BodyVisualization::get().textureVisible());
+	else if (key == '+') effects.changeLineWidth(1.0f);
+	else if (key == '-') effects.changeLineWidth(-1.0f);
 	else if (key == ' ') mPaused = !mPaused;
-	else if (key == 'g') mShowGlow = !mShowGlow;
+	else if (key == 'g') effects.toggleGlow();
 	else if (key == 'b')
 	{
 		Boundary* box = BodySimulation::get().boundary("box");
@@ -936,19 +726,16 @@ void ofApp::keyPressed(int key)
 			mMessage = exception.what();
 		}
 	}
-	else if (key == 'j') mShowSkeleton = !mShowSkeleton;
+	else if (key == 'j') mVisualization.skeletonRenderer().setVisible(!mVisualization.skeletonRenderer().visible());
 	else if (key == 'r')
 	{
-		mShowRegion = !mShowRegion;
-		applyRegion();
+		VisualBoundary* box = BodyVisualization::get().visualBoundary("box");
+		if (box != nullptr) box->setRegionVisible(!box->regionVisible());
 	}
 	else if (key == 'a') toggleAttraction();
-	else if (key == 'f') focus.mEnabled = !focus.mEnabled;
-	else if (key == OF_KEY_UP) focus.mDistance += 0.05f;
-	else if (key == OF_KEY_DOWN) focus.mDistance = std::max(focus.mDistance - 0.05f, 0.05f);
-	else if (key == OF_KEY_RIGHT) focus.mMaxBlur = std::min(focus.mMaxBlur + 2.0f, 40.0f);
-	else if (key == OF_KEY_LEFT) focus.mMaxBlur = std::max(focus.mMaxBlur - 2.0f, 0.0f);
-
-	// otherwise, the settings of a loaded file are kept
-	if (std::string("slcg+-").find(static_cast<char>(key)) != std::string::npos && key < 128) updateGlow();
+	else if (key == 'f') effects.toggleFocus();
+	else if (key == OF_KEY_UP) effects.changeFocusDistance(0.05f);
+	else if (key == OF_KEY_DOWN) effects.changeFocusDistance(-0.05f);
+	else if (key == OF_KEY_RIGHT) effects.changeFocusBlur(2.0f);
+	else if (key == OF_KEY_LEFT) effects.changeFocusBlur(-2.0f);
 }

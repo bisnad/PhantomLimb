@@ -5,10 +5,7 @@
 #include "dab_pl_scene_manager.h"
 #include "dab_pl_sim_boundary.h"
 #include "dab_pl_sim_spring_simulation.h"
-#include "dab_pl_vis_body_renderer.h"
-#include "dab_pl_vis_boundary_renderer.h"
-#include "dab_pl_vis_post_processing.h"
-#include "dab_pl_vis_skeleton_renderer.h"
+#include "dab_pl_vis_manager.h"
 
 /// Shows a simple creature. The mouse turns and zooms the camera.
 class ofApp : public ofBaseApp
@@ -38,49 +35,26 @@ class ofApp : public ofBaseApp
 		void setupScenes();
 		void openNextScene();
 		void onSceneChange(dab::pl::SceneManager::Change change); ///< camera, demonstration and message
-		void showScene(const dab::pl::Scene& scene); ///< camera
-		void showStage(); ///< camera for scenes without a view of their own
-		void followCreature(); ///< moves the camera along, if the scene wants this
 		void moveOutlines(); ///< instead of tracked persons
 		void toggleEvolution(); ///< evolves the network of the first creature
 		void selectFitness(int index); ///< what creatures evolve for
 		std::string evolutionText() const;
 		void startNetwork(); ///< receives commands and skeletons, and sends the state of creatures
-		dab::pl::RenderSettings gatherSettings() const;
-		void applySettings(const dab::pl::RenderSettings& settings);
 		void toggleGround(); ///< together with gravity
 		void applyGravity(); ///< the same acceleration in both media
-		void drawGround() const;
 		bool boxHasFriction() const; ///< creatures can stand on it
-		void applyTexture(); ///< to all creatures, and those that are added later
-		void applyRegion();
-		void updateGlow(); ///< applies the values that can be changed with the keyboard
 
 		dab::pl::ComManager mComManager;
-		dab::pl::BodyRenderer mRenderer;
-		dab::pl::BoundaryRenderer mBoundaryRenderer;
-		dab::pl::SkeletonRenderer mSkeletonRenderer;
-		dab::pl::PostProcessing mPostProcessing;
-		ofEasyCam mCamera;
+		dab::pl::VisualizationManager mVisualization;
 		bool mPaused = false;
-		bool mShowSurface = true;
-		bool mShowLongLines = false;
-		bool mShowCrossLines = true;
-		bool mShowTexture = false;
-		bool mShowGlow = true;
-		bool mShowRegion = false;
-		bool mShowSkeleton = true;
-		bool mShowBoundaries = true;
 		bool mSkeletonMoves = false;
 		float mSkeletonTime = 0.0f;
-		float mLineWidth = 1.0f;
 		int mCreatureIndex = -1;
 		int mBodyIndex = -1;
 
 		// scenes
 		bool mOutlinesMove = true;
 		float mOutlineTime = 0.0f;
-		dab::pl::Vectorf<3> mFollowedPosition = dab::pl::Vectorf<3>::Zero(); ///< of the creature that the camera follows
 		dab::pl::SpringType mBodySpringType = dab::pl::SpringType::Directed;
 		int mFitnessIndex = 0;
 		bool mFastEvolution = true; ///< as fast as possible, instead of real time

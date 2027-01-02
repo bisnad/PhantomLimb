@@ -18,6 +18,8 @@ SkeletonRenderer::setup()
 void
 SkeletonRenderer::render(const BodySimulation& pSimulation)
 {
+    if (!mVisible) return;
+
     std::vector<glm::vec3> points;
     for (const auto& skeleton : pSimulation.skeletons())
     {

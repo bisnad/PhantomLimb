@@ -20,6 +20,9 @@ class BodyRenderer;
 class PostProcessing
 {
 public:
+    /// Parts of the creatures.
+    enum LayerType { Surface, LongWire, TransWire, LayerCount };
+
     /// Loads the shaders. Needs an OpenGL context, so call it in ofApp::setup().
     bool setup(int pWidth, int pHeight);
 
@@ -29,6 +32,15 @@ public:
     GlowSettings& glow() { return mGlow; }
     FocusSettings& focus() { return mFocus; }
     void setBackground(const ofFloatColor& pColor) { mBackground = pColor; }
+
+    /// For simple controls such as keys. They replace all glow settings, including those of a file.
+    void toggleLayer(LayerType pType);
+    void toggleGlow();
+    void changeLineWidth(float pChange); ///< 1 to 20 pixels
+
+    void toggleFocus() { mFocus.mEnabled = !mFocus.mEnabled; }
+    void changeFocusDistance(float pChange);
+    void changeFocusBlur(float pChange);
 
     /// Glow, focus and background.
     void applySettings(const RenderSettings& pSettings);
@@ -49,8 +61,6 @@ protected:
         ofFbo mBlurred;
     };
 
-    enum LayerType { Surface, LongWire, TransWire, LayerCount };
-
     static void allocate(ofFbo& pFbo, int pWidth, int pHeight, int pFormat, int pFilter, int pSampleCount, bool pDepth);
     static void renderBodies(BodyRenderer& pRenderer, LayerType pType, float pLineWidthScale, bool pDepth);
 
@@ -61,12 +71,19 @@ protected:
     void applyFocus();
     void fillScreen() const;
 
+    void updateGlow(); ///< after a simple control was used
+
     float sharpScale(int pType) const;
     float blurScale(int pType) const;
 
     GlowSettings mGlow;
     FocusSettings mFocus;
     ofFloatColor mBackground = ofFloatColor(0.0f, 0.0f, 0.0f);
+
+    // simple controls
+    bool mLayerVisible[LayerCount] = { true, false, true };
+    bool mGlowVisible = true;
+    float mLineWidth = 1.0f;
 
     int mWidth = 0;
     int mHeight = 0;

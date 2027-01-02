@@ -22,11 +22,15 @@ public:
 
     void render(const BodySimulation& pSimulation);
 
+    bool visible() const { return mVisible; } ///< default: true
+    void setVisible(bool pVisible) { mVisible = pVisible; }
+
     /// The original software used black lines on a bright background.
     void setColor(const ofFloatColor& pColor) { mColor = pColor; }
     void setLineWidth(float pLineWidth) { mLineWidth = pLineWidth; } ///< in pixels
 
 protected:
+    bool mVisible = true;
     ofShader mShader;
     ofVbo mLines;
     ofFloatColor mColor = ofFloatColor(1.0f, 1.0f, 1.0f, 0.5f);

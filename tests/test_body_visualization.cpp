@@ -540,4 +540,41 @@ TEST_CASE("follows the boundaries of the simulation")
     CHECK(visualization.visualBoundaries().empty());
 }
 
+TEST_CASE("textures can be shown and hidden, and new boundaries have the default color of regions")
+{
+    Scene scene;
+    BodyVisualization& visualization = BodyVisualization::get();
+    BodySimulation& simulation = BodySimulation::get();
+    const VisualStyle segmentStyle = visualization.defaultSegmentStyle();
+    const VisualStyle wingStyle = visualization.defaultWingStyle();
+
+    new BodySegment("before", Vectorf<3>(0, 0, 0), Vectorf<3>(1, 0, 0), 1.0f, 1.0f);
+    visualization.update();
+    visualization.setTextureVisible(false);
+    new BodySegment("after", Vectorf<3>(0, 1, 0), Vectorf<3>(1, 0, 0), 1.0f, 1.0f);
+    visualization.update();
+    CHECK(!visualization.textureVisible());
+    for (const auto& segment : visualization.visualBodySegments()) CHECK(segment->style().mTextureColorScale == 0.0f);
+    visualization.setTextureVisible(true);
+    CHECK(visualization.textureVisible());
+    for (const auto& segment : visualization.visualBodySegments()) CHECK(segment->style().mTextureColorScale == 1.0f);
+    CHECK(visualization.defaultWingStyle().mTextureColorScale == 1.0f);
+
+    const std::array<float, 4> black{ { 0.0f, 0.0f, 0.0f, 1.0f } };
+    const std::array<float, 4> red{ { 1.0f, 0.0f, 0.0f, 0.5f } };
+    const std::vector<Vectorf<2>> square{ { 0.0f, 0.0f }, { 1.0f, 0.0f }, { 1.0f, 1.0f }, { 0.0f, 1.0f } };
+    simulation.addBoundary(Boundary("first", square));
+    visualization.update();
+    visualization.setDefaultRegionColor(red);
+    simulation.addBoundary(Boundary("second", square));
+    visualization.update();
+    CHECK(visualization.visualBoundary("first")->regionColor() == black);
+    CHECK(visualization.visualBoundary("second")->regionColor() == red);
+
+    simulation.removeBoundaries();
+    visualization.setDefaultRegionColor(black);
+    visualization.defaultSegmentStyle() = segmentStyle;
+    visualization.defaultWingStyle() = wingStyle;
+}
+
 } // TEST_SUITE

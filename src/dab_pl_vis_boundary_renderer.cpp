@@ -19,7 +19,7 @@ BoundaryRenderer::setup()
 void
 BoundaryRenderer::renderLines(const BodyVisualization& pVisualization)
 {
-    if (!mLineShader.isLoaded()) return;
+    if (!mLinesVisible || !mLineShader.isLoaded()) return;
 
     const ofRectangle viewport = ofGetNativeViewport();
     mLineShader.begin();

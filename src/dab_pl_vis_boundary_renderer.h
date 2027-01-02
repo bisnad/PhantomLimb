@@ -29,6 +29,9 @@ public:
     /// Fills the boundaries with a visible region. The first boundary is drawn last, as in the original software.
     void renderRegions(const BodyVisualization& pVisualization);
 
+    bool linesVisible() const { return mLinesVisible; } ///< default: true
+    void setLinesVisible(bool pVisible) { mLinesVisible = pVisible; }
+
     void setCollisionColor(const ofFloatColor& pColor) { mCollisionColor = pColor; }
     void setRepulsionColor(const ofFloatColor& pColor) { mRepulsionColor = pColor; }
     void setLineWidth(float pLineWidth) { mLineWidth = pLineWidth; } ///< in pixels
@@ -36,6 +39,7 @@ public:
 protected:
     void renderLines(const std::vector<Vectorf<3>>& pLines, const ofFloatColor& pColor);
 
+    bool mLinesVisible = true;
     ofShader mLineShader;
     ofShader mRegionShader;
     ofVbo mLines;

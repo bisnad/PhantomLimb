@@ -22,6 +22,16 @@ BodyVisualization::update()
 }
 
 void
+BodyVisualization::setTextureVisible(bool pVisible)
+{
+    const float scale = pVisible ? 1.0f : 0.0f;
+    mDefaultSegmentStyle.mTextureColorScale = scale;
+    mDefaultWingStyle.mTextureColorScale = scale;
+    for (const auto& segment : mVisualBodySegments) segment->style().mTextureColorScale = scale;
+    for (const auto& wing : mVisualBodyWings) wing->style().mTextureColorScale = scale;
+}
+
+void
 BodyVisualization::updateSegments()
 {
     std::map<int, std::unique_ptr<VisualBodySegment>> oldSegments;
@@ -85,7 +95,11 @@ BodyVisualization::updateBoundaries()
     for (const Boundary* boundary : BodySimulation::get().boundaries())
     {
         std::unique_ptr<VisualBoundary> visualBoundary = std::move(oldBoundaries[boundary->name()]);
-        if (visualBoundary == nullptr) visualBoundary.reset(new VisualBoundary(boundary->name()));
+        if (visualBoundary == nullptr)
+        {
+            visualBoundary.reset(new VisualBoundary(boundary->name()));
+            visualBoundary->setRegionColor(mDefaultRegionColor);
+        }
 
         visualBoundary->update(*boundary);
         mVisualBoundaries.push_back(std::move(visualBoundary));

@@ -29,6 +29,7 @@ PostProcessing::setup(int pWidth, int pHeight)
     mScreen.setVertexData(vertices, 3, GL_STATIC_DRAW);
 
     resize(pWidth, pHeight);
+    updateGlow();
 
     return mReady;
 }
@@ -72,6 +73,56 @@ PostProcessing::resize(int pWidth, int pHeight)
     allocate(mMixed, mWidth, mHeight, GL_RGBA8, GL_LINEAR, 0, false);
     allocate(mDepth, mWidth, mHeight, GL_R32F, GL_NEAREST, 0, true);
     allocate(mFocused, mWidth, mHeight, GL_RGBA8, GL_LINEAR, 0, false);
+}
+
+void
+PostProcessing::toggleLayer(LayerType pType)
+{
+    mLayerVisible[pType] = !mLayerVisible[pType];
+    updateGlow();
+}
+
+void
+PostProcessing::toggleGlow()
+{
+    mGlowVisible = !mGlowVisible;
+    updateGlow();
+}
+
+void
+PostProcessing::changeLineWidth(float pChange)
+{
+    mLineWidth = std::min(std::max(mLineWidth + pChange, 1.0f), 20.0f);
+    updateGlow();
+}
+
+void
+PostProcessing::changeFocusDistance(float pChange)
+{
+    mFocus.mDistance = std::max(mFocus.mDistance + pChange, 0.05f);
+}
+
+void
+PostProcessing::changeFocusBlur(float pChange)
+{
+    mFocus.mMaxBlur = std::min(std::max(mFocus.mMaxBlur + pChange, 0.0f), 40.0f);
+}
+
+void
+PostProcessing::updateGlow()
+{
+    mGlow.mSurfaceScale = mLayerVisible[Surface] ? 1.2f : 0.0f;
+    mGlow.mLongWireScale = mLayerVisible[LongWire] ? 1.0f : 0.0f;
+    mGlow.mTransWireScale = mLayerVisible[TransWire] ? 1.0f : 0.0f;
+    mGlow.mLineWidthScale = mLineWidth;
+
+    const float glowScale = mGlowVisible ? 1.5f : 0.0f;
+    mGlow.mBlurSurfaceScale = mGlow.mSurfaceScale * glowScale;
+    mGlow.mBlurLongWireScale = mGlow.mLongWireScale * glowScale;
+    mGlow.mBlurTransWireScale = mGlow.mTransWireScale * glowScale;
+    mGlow.mBlurLineWidthScale = mLineWidth * 2.0f;
+    mGlow.mBlurRadius = 6;
+    mGlow.mBlurPasses = 2;
 }
 
 void
