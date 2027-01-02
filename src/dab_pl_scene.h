@@ -1,0 +1,62 @@
+/** \file dab_pl_scene.h
+*/
+
+#pragma once
+
+#include "dab_pl_sim_boundary.h"
+
+#include <memory>
+#include <string>
+#include <vector>
+
+namespace dab
+{
+
+namespace pl
+{
+
+/// A simulation for the stage, which was a separate program in the original software.
+///
+/// All scenes use the same stage: a front half with x from 0 to 1, and a back half from 1 to 2. Both are 1.6 high.
+/// As in an image, y = 0 is at the top, and y points downwards.
+/// They also share these objects:
+///
+/// - four skeletons for tracked persons
+/// - the boundaries "trackBoundary0" to "trackBoundary9" for the outlines of tracked persons. 0 to 4 belong to the front,
+///   5 to 9 to the back. They are empty and switched off until a tracker sets them.
+/// - "boundary0" around the whole stage, "boundary1" around the front half, "boundary2" around the back half
+///
+/// The names of creatures start with "creature0_", "creature1_" and so on.
+class Scene
+{
+public:
+    virtual ~Scene() = default;
+
+    virtual std::string name() const = 0;
+
+    /// Adds everything to the simulation, and replaces the settings of the simulation. Remove the existing creatures
+    /// first. Throws a SerializeException if a file is missing. In this case, a part of the scene can exist already.
+    void build(const std::string& pDataFolder) const;
+
+    static float width() { return 2.0f; }
+    static float height() { return 1.6f; }
+
+    static std::string trackBoundaryName(int pIndex) { return "trackBoundary" + std::to_string(pIndex); }
+    static std::string segmentName(int pCreatureIndex, int pSegmentIndex);
+
+    /// All scenes that were adapted so far.
+    static std::vector<std::unique_ptr<Scene>> all();
+
+protected:
+    virtual void buildScene(const std::string& pDataFolder) const = 0;
+
+    /// An outer boundary as high as the stage that has no effect yet.
+    static Boundary stageBoundary(const std::string& pName, float pMinX, float pMaxX);
+
+    /// pObstacles: creatures stay outside of the outlines. Otherwise, they stay inside.
+    static void addTrackBoundaries(bool pObstacles);
+};
+
+} // namespace pl
+
+} // namespace dab

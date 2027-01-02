@@ -1,0 +1,38 @@
+{
+  "SimulationSettings": {
+    "SpringStepSize": 0.05000000074505806,
+    "SpringStepCount": 50
+  },
+  "NeuralNetwork": {
+    "Neurons": [],
+    "Connections": []
+  },
+  "SpringSystem": {
+    "Settings": {
+      "Gravity": [
+        0.0,
+        -0.00002999999494757503,
+        0.0
+      ],
+      "ViscosityScale": 0.0,
+      "Damping": 0.10000000149011612,
+      "PropulsionScale": 0.0
+    },
+    "Springs": [],
+    "MassPoints": []
+  },
+  "Boundaries": [],
+  "MotorNeurons": [],
+  "BodyNodes": [],
+  "SensorNeurons": [],
+  "BodySegmentSystem": {
+    "PointMass": 0.10000000149011612,
+    "SpringLengthStiffness": 0.30000001192092896,
+    "SpringLength": 0.05000000074505806,
+    "SpringDirStiffness": 0.30000001192092896,
+    "SpringDamping": 0.30000001192092896,
+    "Width": 0.0,
+    "BodySegments": []
+  },
+  "SkeletonAttachments": []
+}

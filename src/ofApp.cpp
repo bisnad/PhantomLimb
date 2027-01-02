@@ -240,6 +240,115 @@ void ofApp::removeCreatures()
 		else BodySimulation::get().removeBoundary("box");
 		mWalkerOpen = false;
 	}
+
+	closeScene();
+}
+
+//--------------------------------------------------------------
+void ofApp::openNextScene()
+{
+	if (mScenes.empty()) mScenes = Scene::all();
+	mSceneIndex = (mSceneIndex + 1) % static_cast<int>(mScenes.size());
+	const Scene& scene = *mScenes[mSceneIndex];
+
+	removeCreatures();
+	SerializeTools& tools = SerializeTools::get();
+	try
+	{
+		mPreviousSimulation = tools.serializeSimulation();
+		mPreviousVisualization = tools.serializeVisualization(gatherSettings());
+		mSceneOpen = true;
+		BodySimulation::get().removeBoundaries();
+		BodyVisualization::get().defaultSegmentStyle().mWidthScale = 6.0f; // the segments of the original creatures are thin
+		scene.build(ofToDataPath("scenes", true));
+
+		// the look of all original scenes
+		BodyVisualization::get().update(); // creates the visual segments
+		RenderSettings settings = tools.restoreVisualization(ofToDataPath("visualizations/visSave.json", true));
+		settings.mLight = gatherSettings().mLight; // not part of these files
+		settings.mShowBoundaries = mShowBoundaries;
+		applySettings(settings);
+
+		// the file contains only the first 16 creatures, and the others look the same
+		const auto& segments = BodyVisualization::get().visualBodySegments();
+		for (size_t i = 1; i < segments.size(); ++i) segments[i]->style() = segments[0]->style();
+
+		mOutlineTime = 0.0f;
+		showStage();
+		mMessage = "scene: " + scene.name() + ". Outlines of persons move through it until you press y. They can also be set with OSC commands.";
+	}
+	catch (const std::runtime_error& exception)
+	{
+		removeCreatures();
+		mMessage = "scene " + scene.name() + ": " + exception.what();
+		ofLogError("ofApp") << mMessage;
+	}
+}
+
+//--------------------------------------------------------------
+void ofApp::closeScene()
+{
+	if (!mSceneOpen) return;
+	mSceneOpen = false;
+	mMessage.clear();
+
+	BodySimulation::get().removeBoundaries();
+	try
+	{
+		SerializeTools::get().deserializeSimulation(mPreviousSimulation);
+		RenderSettings settings = SerializeTools::get().deserializeVisualization(mPreviousVisualization);
+		settings.mLight = gatherSettings().mLight; // not part of these files
+		settings.mShowBoundaries = mShowBoundaries;
+		applySettings(settings);
+	}
+	catch (const std::runtime_error& exception)
+	{
+		ofLogError("ofApp") << "the settings before the scene can't be restored: " << exception.what();
+	}
+
+	mCamera.setFov(60.0f);
+	mCamera.setTarget(glm::vec3(0.0f, 0.0f, 0.0f));
+	mCamera.setPosition(0.0f, 0.65f, 0.85f);
+	mCamera.lookAt(glm::vec3(0.0f, 0.05f, 0.0f));
+}
+
+//--------------------------------------------------------------
+void ofApp::showStage()
+{
+	// the whole stage is visible in windows of any shape
+	const glm::vec3 center(0.5f * Scene::width(), 0.5f * Scene::height(), 0.0f);
+	const float aspect = static_cast<float>(ofGetWidth()) / std::max(1, ofGetHeight());
+	const float height = std::max(Scene::height(), Scene::width() / aspect);
+	mCamera.setFov(2.0f); // from far away, so that it looks flat, as in the original software
+	const float distance = 0.5f * height / std::tan(0.5f * ofDegToRad(mCamera.getFov()));
+	mCamera.setTarget(center);
+	// the original view: x points to the right and y downwards
+	mCamera.setPosition(center - glm::vec3(0.0f, 0.0f, distance));
+	mCamera.lookAt(center, glm::vec3(0.0f, -1.0f, 0.0f));
+}
+
+//--------------------------------------------------------------
+void ofApp::moveOutlines()
+{
+	if (!mSceneOpen || !mOutlinesMove) return;
+	mOutlineTime += 1.0f / 33.0f;
+
+	// one person in each half of the stage, who walks from side to side
+	for (int half = 0; half < 2; ++half)
+	{
+		Boundary* boundary = BodySimulation::get().boundary(Scene::trackBoundaryName(5 * half));
+		if (boundary == nullptr) continue;
+
+		const float x = half + 0.5f - 0.6f * std::cos(mOutlineTime * (half == 0 ? 0.4f : 0.3f));
+		std::vector<Vectorf<2>> vertices;
+		for (int i = 0; i < 24; ++i)
+		{
+			const float angle = TWO_PI * i / 24;
+			vertices.push_back(Vectorf<2>(x + 0.1f * std::cos(angle), 0.6f + 0.55f * std::sin(angle)));
+		}
+		boundary->setVertices(vertices);
+		boundary->setActive(true);
+	}
 }
 
 //--------------------------------------------------------------
@@ -587,6 +696,7 @@ void ofApp::update()
 		do
 		{
 			if (mSkeletonMoves) moveSkeleton();
+			moveOutlines();
 			BodySimulation::get().update();
 			evolution.update();
 		}
@@ -721,7 +831,7 @@ void ofApp::draw()
 	ofDrawBitmapString("s: surface   l: long lines   c: cross lines   t: texture   +/-: line width   space: pause", 20, 30);
 	ofDrawBitmapString("g: glow   f: focus " + std::string(focus.mEnabled ? "on" : "off") + "   up/down: focal plane at " + ofToString(focus.mDistance, 2) + "   left/right: blur " + ofToString(focus.mMaxBlur, 0), 20, 50);
 	ofDrawBitmapString("b: boundary   r: filled region   a: attraction   o: medium (" + std::string(SpringSimulation3D::get().medium() == Medium::Physical ? "physical" : "original") + ")   h: ground and gravity " + (SpringSimulation3D::get().ground().active() ? "on" : "off"), 20, 70);
-	ofDrawBitmapString("w: save   e: load   n: next creature   k: skeleton   j: show/hide skeleton   or drop a file on the window", 20, 90);
+	ofDrawBitmapString("w: save   e: load   n: next creature   d: next scene   k: skeleton   j: show/hide skeleton   or drop a file on the window", 20, 90);
 	ofDrawBitmapString(mNetworkMessage, 20, 110);
 	ofDrawBitmapString(mMessage, 20, 140);
 	ofDrawBitmapString(evolutionText(), 20, 170);
@@ -780,6 +890,16 @@ void ofApp::keyPressed(int key)
 	else if (key == 'k') createSkeletonCreatures();
 	else if (key == 'v') toggleEvolution();
 	else if (key == 'z') openNextBody();
+	else if (key == 'd') openNextScene();
+	else if (key == 'y')
+	{
+		mOutlinesMove = !mOutlinesMove;
+		for (int i = 0; i < 10 && mSceneOpen && !mOutlinesMove; ++i)
+		{
+			Boundary* boundary = BodySimulation::get().boundary(Scene::trackBoundaryName(i));
+			if (boundary != nullptr) boundary->setActive(false);
+		}
+	}
 	else if (key == 'u' && mBodyIndex == 3) mMessage = "this body always has angled springs";
 	else if (key == 'u' && mBodyIndex >= 0 && !EvolutionManager::get().active())
 	{

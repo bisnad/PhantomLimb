@@ -2,6 +2,7 @@
 
 #include "ofMain.h"
 #include "dab_pl_com_manager.h"
+#include "dab_pl_scene.h"
 #include "dab_pl_sim_boundary.h"
 #include "dab_pl_sim_spring_simulation.h"
 #include "dab_pl_vis_body_renderer.h"
@@ -35,6 +36,10 @@ class ofApp : public ofBaseApp
 		void openNextBody(); ///< a body without a network, for the evolution, or the walker
 		void openWalker(); ///< six legs on the ground, with a simple gait
 		void followWalker(); ///< moves the camera along
+		void openNextScene(); ///< simulations for the stage
+		void closeScene(); ///< brings back the previous settings and look
+		void showStage(); ///< camera
+		void moveOutlines(); ///< instead of tracked persons
 		void toggleEvolution(); ///< evolves the network of the first creature
 		void selectFitness(int index); ///< what creatures evolve for
 		std::string evolutionText() const;
@@ -69,6 +74,15 @@ class ofApp : public ofBaseApp
 		float mLineWidth = 1.0f;
 		int mCreatureIndex = -1;
 		int mBodyIndex = -1;
+
+		// scenes
+		std::vector<std::unique_ptr<dab::pl::Scene>> mScenes;
+		int mSceneIndex = -1;
+		bool mSceneOpen = false;
+		std::string mPreviousSimulation; ///< the settings and boundaries before the scene was opened
+		std::string mPreviousVisualization;
+		bool mOutlinesMove = true;
+		float mOutlineTime = 0.0f;
 
 		// the medium and ground before the walker was opened
 		bool mWalkerOpen = false;
