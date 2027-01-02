@@ -25,7 +25,9 @@
 #include "dab_pl_sim_spring_simulation.h"
 #include "dab_pl_vis_body_visualization.h"
 
+#include <algorithm>
 #include <cstdio>
+#include <fstream>
 #include <map>
 #include <set>
 #include <sstream>
@@ -67,6 +69,74 @@ connection(const Neuron* pNeuron1, const Neuron* pNeuron2)
 
     FAIL("the neurons are not connected");
     return nullptr;
+}
+
+std::vector<std::string>
+split(const std::string& pText, const std::string& pSeparator)
+{
+    std::vector<std::string> parts;
+    size_t start = 0;
+    for (size_t end = pText.find(pSeparator); end != std::string::npos; end = pText.find(pSeparator, start))
+    {
+        parts.push_back(pText.substr(start, end - start));
+        start = end + pSeparator.size();
+    }
+    parts.push_back(pText.substr(start));
+    return parts;
+}
+
+/// Adds numbers such as "1." or "1", or texts.
+void
+addValues(const std::string& pText, const std::string& pSeparator, bool pInteger, OscMessage& pMessage)
+{
+    for (const std::string& word : split(pText, pSeparator))
+    {
+        if (word.find_first_not_of("-.0123456789") != std::string::npos) pMessage.mValues.push_back(word);
+        else if (pInteger) pMessage.mValues.push_back(std::stoi(word));
+        else pMessage.mValues.push_back(std::stof(word));
+    }
+}
+
+/// Creates the message that the Max patch sends at the beginning. See the explanations in commands.txt.
+OscMessage
+createMessage(const std::string& pAddress, const std::string& pParameters, bool pOptional)
+{
+    OscMessage message(pAddress);
+    for (std::string parameter : split(pParameters, ";"))
+    {
+        parameter.erase(0, parameter.find_first_not_of(' '));
+        if (parameter.empty()) continue;
+        if (parameter == "0")
+        {
+            message.mValues.push_back(0.0f);
+            continue;
+        }
+        if (parameter[0] == '?')
+        {
+            if (!pOptional) continue;
+            parameter.erase(0, 1);
+        }
+
+        const char type = parameter[0];
+        if (type == 'm')
+        {
+            message.mValues.push_back(parameter.substr(2, parameter.find_first_of(", ") - 2));
+            continue;
+        }
+
+        std::string value = parameter.substr(parameter.find('=') + 1);
+        value = value.substr(0, std::min(value.find(" ~"), value.find(" (")));
+        if (type == 's' || type == 'p') message.mValues.push_back(value);
+        else if (type == 'l') addValues(value, " ", false, message);
+        else if (type == 'L')
+        {
+            message.mValues.push_back("[");
+            addValues(value, " ", false, message);
+            message.mValues.push_back("]");
+        }
+        else addValues(value, ",", type != 'f', message);
+    }
+    return message;
 }
 
 /// Two creatures with two springs each.
@@ -1163,5 +1233,52 @@ TEST_SUITE("ControlListener")
             if (i % 50 == 0) visualization.update();
         }
         CHECK(executedCount > 5000);
+    }
+
+    TEST_CASE_FIXTURE(ControlWorld, "the table of commands for the Max patch contains all commands with the right values")
+    {
+        std::ifstream file;
+        for (const std::string folder : { "", "../", "../../", "../../../", "../../../../" }) // the tests can run in different folders
+        {
+            file.open(folder + "max/generator/commands.txt");
+            if (file.is_open()) break;
+            file.clear();
+        }
+        REQUIRE(file.is_open());
+
+        listener.setConfigFolder("a folder that does not exist"); // so that nothing is saved
+
+        std::set<std::string> addresses;
+        std::string line;
+        while (std::getline(file, line))
+        {
+            if (!line.empty() && line.back() == '\r') line.pop_back();
+            if (line.empty() || line[0] != '/') continue;
+
+            const std::vector<std::string> columns = split(line, " |");
+            REQUIRE_MESSAGE(columns.size() == 4, line);
+            addresses.insert(columns[0]);
+
+            for (const bool optional : { true, false })
+            {
+                // the objects don't exist, so most commands are refused, but not because of their values
+                std::string error;
+                try
+                {
+                    listener.execute(createMessage(columns[0], columns[2], optional));
+                }
+                catch (const std::exception& exception)
+                {
+                    error = exception.what();
+                }
+                CHECK_MESSAGE(error.find("wrong values") == std::string::npos, error);
+                CHECK_MESSAGE(error.find("unknown command") == std::string::npos, error);
+                CHECK_MESSAGE(error.find("supported") == std::string::npos, error);
+            }
+        }
+
+        const std::vector<std::string> names = listener.commandNames();
+        CHECK(addresses.size() == names.size());
+        for (const std::string& name : names) CHECK_MESSAGE(addresses.count(name) == 1, name);
     }
 }

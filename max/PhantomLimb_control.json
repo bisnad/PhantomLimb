@@ -1,0 +1,1900 @@
+{
+ "pattrstorage" : {
+  "name" : "PhantomLimb_control",
+  "slots" : {
+   "1" : {
+    "data" : {
+     "Boundaries::AddBoundaryAssignment_boundary" : [
+      "box"
+     ],
+     "Boundaries::AddBoundaryAssignment_v2_boundary" : [
+      "box"
+     ],
+     "Boundaries::AddBoundaryAssignment_v2_segment" : [
+      "arm"
+     ],
+     "Boundaries::AddBoundary_name" : [
+      "box"
+     ],
+     "Boundaries::AddBoundary_outer" : [
+      1
+     ],
+     "Boundaries::AddBoundary_points" : [
+      "0. 0. 1. 0. 1. 1. 0. 1."
+     ],
+     "Boundaries::RemoveBoundaryAssignment_v2_boundary" : [
+      "box"
+     ],
+     "Boundaries::RemoveBoundaryAssignment_v3_boundary" : [
+      "box"
+     ],
+     "Boundaries::RemoveBoundaryAssignment_v3_segment" : [
+      "arm"
+     ],
+     "Boundaries::RemoveBoundary_boundary" : [
+      "box"
+     ],
+     "Boundaries::SetBoundaryActive_active" : [
+      1
+     ],
+     "Boundaries::SetBoundaryActive_auto" : [
+      0
+     ],
+     "Boundaries::SetBoundaryActive_boundary" : [
+      "box"
+     ],
+     "Boundaries::SetBoundaryCollisionActive_active" : [
+      1
+     ],
+     "Boundaries::SetBoundaryCollisionActive_auto" : [
+      0
+     ],
+     "Boundaries::SetBoundaryCollisionActive_boundary" : [
+      "box"
+     ],
+     "Boundaries::SetBoundaryContour_boundary" : [
+      "box"
+     ],
+     "Boundaries::SetBoundaryContour_points" : [
+      "0. 0. 1. 0. 1. 1. 0. 1."
+     ],
+     "Boundaries::SetBoundaryDepth_auto" : [
+      0
+     ],
+     "Boundaries::SetBoundaryDepth_boundary" : [
+      "box"
+     ],
+     "Boundaries::SetBoundaryDepth_minimum_and_maximum1" : [
+      0
+     ],
+     "Boundaries::SetBoundaryDepth_minimum_and_maximum2" : [
+      1
+     ],
+     "Boundaries::SetBoundaryFriction_auto" : [
+      0
+     ],
+     "Boundaries::SetBoundaryFriction_boundary" : [
+      "box"
+     ],
+     "Boundaries::SetBoundaryFriction_friction" : [
+      0
+     ],
+     "Boundaries::SetBoundaryOuter_auto" : [
+      0
+     ],
+     "Boundaries::SetBoundaryOuter_boundary" : [
+      "box"
+     ],
+     "Boundaries::SetBoundaryOuter_outer" : [
+      1
+     ],
+     "Boundaries::SetBoundaryRegionColor_auto" : [
+      0
+     ],
+     "Boundaries::SetBoundaryRegionColor_red_green_blue_alpha1" : [
+      0.2
+     ],
+     "Boundaries::SetBoundaryRegionColor_red_green_blue_alpha2" : [
+      0.2
+     ],
+     "Boundaries::SetBoundaryRegionColor_red_green_blue_alpha3" : [
+      0.2
+     ],
+     "Boundaries::SetBoundaryRegionColor_red_green_blue_alpha4" : [
+      1
+     ],
+     "Boundaries::SetBoundaryRegionColor_v2_auto" : [
+      0
+     ],
+     "Boundaries::SetBoundaryRegionColor_v2_boundary" : [
+      "box"
+     ],
+     "Boundaries::SetBoundaryRegionColor_v2_red_green_blue_alpha1" : [
+      0.2
+     ],
+     "Boundaries::SetBoundaryRegionColor_v2_red_green_blue_alpha2" : [
+      0.2
+     ],
+     "Boundaries::SetBoundaryRegionColor_v2_red_green_blue_alpha3" : [
+      0.2
+     ],
+     "Boundaries::SetBoundaryRegionColor_v2_red_green_blue_alpha4" : [
+      1
+     ],
+     "Boundaries::SetBoundaryRegionVisibility_auto" : [
+      0
+     ],
+     "Boundaries::SetBoundaryRegionVisibility_v2_auto" : [
+      0
+     ],
+     "Boundaries::SetBoundaryRegionVisibility_v2_boundary" : [
+      "box"
+     ],
+     "Boundaries::SetBoundaryRegionVisibility_v2_visible" : [
+      1
+     ],
+     "Boundaries::SetBoundaryRegionVisibility_visible" : [
+      1
+     ],
+     "Boundaries::SetBoundaryRepulsionActive_active" : [
+      0
+     ],
+     "Boundaries::SetBoundaryRepulsionActive_auto" : [
+      0
+     ],
+     "Boundaries::SetBoundaryRepulsionActive_boundary" : [
+      "box"
+     ],
+     "Boundaries::SetBoundaryRepulsionAmount_amount" : [
+      0.001
+     ],
+     "Boundaries::SetBoundaryRepulsionAmount_auto" : [
+      0
+     ],
+     "Boundaries::SetBoundaryRepulsionAmount_boundary" : [
+      "box"
+     ],
+     "Boundaries::SetBoundaryRepulsionDistance_auto" : [
+      0
+     ],
+     "Boundaries::SetBoundaryRepulsionDistance_boundary" : [
+      "box"
+     ],
+     "Boundaries::SetBoundaryRepulsionDistance_distance" : [
+      0.1
+     ],
+     "Boundaries::SetBoundaryWrapActive_active" : [
+      0
+     ],
+     "Boundaries::SetBoundaryWrapActive_auto" : [
+      0
+     ],
+     "Boundaries::SetBoundaryWrapActive_boundary" : [
+      "box"
+     ],
+     "Configure::ConfigureBodySegmentPointMass_auto" : [
+      0
+     ],
+     "Configure::ConfigureBodySegmentPointMass_mass" : [
+      0.1
+     ],
+     "Configure::ConfigureBodySegmentPointMass_segment" : [
+      "arm"
+     ],
+     "Configure::ConfigureBodySegmentProperties_damping" : [
+      0.3
+     ],
+     "Configure::ConfigureBodySegmentProperties_direction_stiffness" : [
+      0.1
+     ],
+     "Configure::ConfigureBodySegmentProperties_length" : [
+      0.05
+     ],
+     "Configure::ConfigureBodySegmentProperties_length_stiffness" : [
+      0.9
+     ],
+     "Configure::ConfigureBodySegmentProperties_mass" : [
+      0.1
+     ],
+     "Configure::ConfigureBodySegmentProperties_segment" : [
+      "arm"
+     ],
+     "Configure::ConfigureBodySegmentProperties_width" : [
+      1
+     ],
+     "Configure::ConfigureBodySegmentSpringDamping_auto" : [
+      0
+     ],
+     "Configure::ConfigureBodySegmentSpringDamping_damping" : [
+      0.3
+     ],
+     "Configure::ConfigureBodySegmentSpringDamping_segment" : [
+      "arm"
+     ],
+     "Configure::ConfigureBodySegmentSpringDirStiffness_auto" : [
+      0
+     ],
+     "Configure::ConfigureBodySegmentSpringDirStiffness_segment" : [
+      "arm"
+     ],
+     "Configure::ConfigureBodySegmentSpringDirStiffness_stiffness" : [
+      0.1
+     ],
+     "Configure::ConfigureBodySegmentSpringLengthStiffness_auto" : [
+      0
+     ],
+     "Configure::ConfigureBodySegmentSpringLengthStiffness_segment" : [
+      "arm"
+     ],
+     "Configure::ConfigureBodySegmentSpringLengthStiffness_stiffness" : [
+      0.9
+     ],
+     "Configure::ConfigureBodySegmentSpringLength_auto" : [
+      0
+     ],
+     "Configure::ConfigureBodySegmentSpringLength_length" : [
+      0.05
+     ],
+     "Configure::ConfigureBodySegmentSpringLength_segment" : [
+      "arm"
+     ],
+     "Configure::ConfigureBodySegmentSpringTwistStiffness_auto" : [
+      0
+     ],
+     "Configure::ConfigureBodySegmentSpringTwistStiffness_segment" : [
+      "arm"
+     ],
+     "Configure::ConfigureBodySegmentSpringTwistStiffness_stiffness" : [
+      0.1
+     ],
+     "Configure::ConfigureBodySegmentSpringType_segment" : [
+      "arm"
+     ],
+     "Configure::ConfigureBodySegmentSpringType_type" : [
+      0
+     ],
+     "Configure::ConfigureBodySegmentWidth_auto" : [
+      0
+     ],
+     "Configure::ConfigureBodySegmentWidth_segment" : [
+      "arm"
+     ],
+     "Configure::ConfigureBodySegmentWidth_width" : [
+      1
+     ],
+     "Look::BlurLrLongWireScale_auto" : [
+      1
+     ],
+     "Look::BlurLrLongWireScale_brightness" : [
+      0
+     ],
+     "Look::BlurLrSurfaceScale_auto" : [
+      1
+     ],
+     "Look::BlurLrSurfaceScale_brightness" : [
+      1
+     ],
+     "Look::BlurLrTransWireScale_auto" : [
+      1
+     ],
+     "Look::BlurLrTransWireScale_brightness" : [
+      1
+     ],
+     "Look::FinalScale_auto" : [
+      1
+     ],
+     "Look::FinalScale_brightness" : [
+      1
+     ],
+     "Look::HRLineWidthScale_auto" : [
+      1
+     ],
+     "Look::HRLineWidthScale_width" : [
+      1
+     ],
+     "Look::HrLongWireScale_auto" : [
+      1
+     ],
+     "Look::HrLongWireScale_brightness" : [
+      0
+     ],
+     "Look::HrSurfaceScale_auto" : [
+      1
+     ],
+     "Look::HrSurfaceScale_brightness" : [
+      1
+     ],
+     "Look::HrTransWireScale_auto" : [
+      1
+     ],
+     "Look::HrTransWireScale_brightness" : [
+      1
+     ],
+     "Look::LRLineWidthScale_auto" : [
+      1
+     ],
+     "Look::LRLineWidthScale_width" : [
+      1
+     ],
+     "Look::SegmentLineWidth_auto" : [
+      1
+     ],
+     "Look::SegmentLineWidth_width" : [
+      1
+     ],
+     "Look::SetBGColor_auto" : [
+      1
+     ],
+     "Look::SetBGColor_red_green_blue_alpha1" : [
+      0
+     ],
+     "Look::SetBGColor_red_green_blue_alpha2" : [
+      0
+     ],
+     "Look::SetBGColor_red_green_blue_alpha3" : [
+      0
+     ],
+     "Look::SetBGColor_red_green_blue_alpha4" : [
+      1
+     ],
+     "Look::SetLightAmbientScale_ambient" : [
+      0.2
+     ],
+     "Look::SetLightAmbientScale_auto" : [
+      1
+     ],
+     "Look::SetLightDiffuseScale_auto" : [
+      1
+     ],
+     "Look::SetLightDiffuseScale_diffuse" : [
+      0.5
+     ],
+     "Look::SetLightPos_auto" : [
+      1
+     ],
+     "Look::SetLightPos_position1" : [
+      1
+     ],
+     "Look::SetLightPos_position2" : [
+      1
+     ],
+     "Look::SetLightPos_position3" : [
+      0
+     ],
+     "Look::SetLightSpecularPow_auto" : [
+      1
+     ],
+     "Look::SetLightSpecularPow_power" : [
+      20
+     ],
+     "Look::SetLightSpecularScale_auto" : [
+      1
+     ],
+     "Look::SetLightSpecularScale_specular" : [
+      0.5
+     ],
+     "Look::SetSegmentImageIndex_auto" : [
+      0
+     ],
+     "Look::SetSegmentImageIndex_image" : [
+      0
+     ],
+     "Look::SetWingImageIndex_auto" : [
+      0
+     ],
+     "Look::SetWingImageIndex_image" : [
+      0
+     ],
+     "Look::WingLineWidth_auto" : [
+      1
+     ],
+     "Look::WingLineWidth_width" : [
+      0.1
+     ],
+     "Motors::CreateAngleMotor_maximum_angles1" : [
+      0.5
+     ],
+     "Motors::CreateAngleMotor_maximum_angles2" : [
+      0
+     ],
+     "Motors::CreateAngleMotor_maximum_angles3" : [
+      0
+     ],
+     "Motors::CreateAngleMotor_minimum_angles1" : [
+      -0.5
+     ],
+     "Motors::CreateAngleMotor_minimum_angles2" : [
+      0
+     ],
+     "Motors::CreateAngleMotor_minimum_angles3" : [
+      0
+     ],
+     "Motors::CreateAngleMotor_name" : [
+      "motor1"
+     ],
+     "Motors::CreateAngleMotor_neuron" : [
+      "neuron0"
+     ],
+     "Motors::CreateAngleMotor_segment" : [
+      "arm"
+     ],
+     "Motors::CreateAngleMotor_spring" : [
+      0
+     ],
+     "Motors::CreateDirMotor_maximum_direction1" : [
+      1
+     ],
+     "Motors::CreateDirMotor_maximum_direction2" : [
+      1
+     ],
+     "Motors::CreateDirMotor_maximum_direction3" : [
+      0
+     ],
+     "Motors::CreateDirMotor_minimum_direction1" : [
+      -1
+     ],
+     "Motors::CreateDirMotor_minimum_direction2" : [
+      1
+     ],
+     "Motors::CreateDirMotor_minimum_direction3" : [
+      0
+     ],
+     "Motors::CreateDirMotor_name" : [
+      "motor0"
+     ],
+     "Motors::CreateDirMotor_neuron" : [
+      "neuron0"
+     ],
+     "Motors::CreateDirMotor_segment" : [
+      "arm"
+     ],
+     "Motors::CreateDirMotor_spring" : [
+      0
+     ],
+     "Motors::CreateLengthMotor_maximum_length" : [
+      0.07
+     ],
+     "Motors::CreateLengthMotor_minimum_length" : [
+      0.03
+     ],
+     "Motors::CreateLengthMotor_name" : [
+      "motor2"
+     ],
+     "Motors::CreateLengthMotor_neuron" : [
+      "neuron0"
+     ],
+     "Motors::CreateLengthMotor_segment" : [
+      "arm"
+     ],
+     "Motors::CreateLengthMotor_spring" : [
+      0
+     ],
+     "Motors::RemoveMotor_motor" : [
+      "motor0"
+     ],
+     "Motors::SetMotorAngle_auto" : [
+      0
+     ],
+     "Motors::SetMotorAngle_maximum_angles1" : [
+      0.5
+     ],
+     "Motors::SetMotorAngle_maximum_angles2" : [
+      0
+     ],
+     "Motors::SetMotorAngle_maximum_angles3" : [
+      0
+     ],
+     "Motors::SetMotorAngle_minimum_angles1" : [
+      -0.5
+     ],
+     "Motors::SetMotorAngle_minimum_angles2" : [
+      0
+     ],
+     "Motors::SetMotorAngle_minimum_angles3" : [
+      0
+     ],
+     "Motors::SetMotorAngle_motor" : [
+      "motor1"
+     ],
+     "Motors::SetMotorDir_auto" : [
+      0
+     ],
+     "Motors::SetMotorDir_maximum_direction1" : [
+      1
+     ],
+     "Motors::SetMotorDir_maximum_direction2" : [
+      1
+     ],
+     "Motors::SetMotorDir_maximum_direction3" : [
+      0
+     ],
+     "Motors::SetMotorDir_minimum_direction1" : [
+      -1
+     ],
+     "Motors::SetMotorDir_minimum_direction2" : [
+      1
+     ],
+     "Motors::SetMotorDir_minimum_direction3" : [
+      0
+     ],
+     "Motors::SetMotorDir_motor" : [
+      "motor0"
+     ],
+     "Motors::SetMotorEffectScale_auto" : [
+      0
+     ],
+     "Motors::SetMotorEffectScale_motor" : [
+      "motor0"
+     ],
+     "Motors::SetMotorEffectScale_scale" : [
+      1
+     ],
+     "Motors::SetMotorLength_auto" : [
+      0
+     ],
+     "Motors::SetMotorLength_maximum_length" : [
+      0.07
+     ],
+     "Motors::SetMotorLength_minimum_length" : [
+      0.03
+     ],
+     "Motors::SetMotorLength_motor" : [
+      "motor2"
+     ],
+     "Movement::AddPointAttraction_force" : [
+      0.001
+     ],
+     "Movement::AddPointAttraction_mass_point" : [
+      1
+     ],
+     "Movement::AddPointAttraction_name" : [
+      "attraction0"
+     ],
+     "Movement::AddPointAttraction_position1" : [
+      0.5
+     ],
+     "Movement::AddPointAttraction_position2" : [
+      0.5
+     ],
+     "Movement::AddPointAttraction_position3" : [
+      0.5
+     ],
+     "Movement::AddPointAttraction_segment" : [
+      "arm"
+     ],
+     "Movement::ChangePointAttraction_attraction" : [
+      "attraction0"
+     ],
+     "Movement::ChangePointAttraction_auto" : [
+      0
+     ],
+     "Movement::ChangePointAttraction_force" : [
+      0.001
+     ],
+     "Movement::ChangePointAttraction_position1" : [
+      0.5
+     ],
+     "Movement::ChangePointAttraction_position2" : [
+      0.5
+     ],
+     "Movement::ChangePointAttraction_position3" : [
+      0.5
+     ],
+     "Movement::ChangePointPosition_mass_point" : [
+      0
+     ],
+     "Movement::ChangePointPosition_offset1" : [
+      0.1
+     ],
+     "Movement::ChangePointPosition_offset2" : [
+      0
+     ],
+     "Movement::ChangePointPosition_offset3" : [
+      0
+     ],
+     "Movement::ChangePointPosition_segment" : [
+      "arm"
+     ],
+     "Movement::RemovePointAttraction_attraction" : [
+      "attraction0"
+     ],
+     "Movement::SetBodySegmentAttraction_force" : [
+      0.001
+     ],
+     "Movement::SetBodySegmentAttraction_mass_point" : [
+      1
+     ],
+     "Movement::SetBodySegmentAttraction_position1" : [
+      0.5
+     ],
+     "Movement::SetBodySegmentAttraction_position2" : [
+      0.5
+     ],
+     "Movement::SetBodySegmentAttraction_position3" : [
+      0.5
+     ],
+     "Movement::SetBodySegmentAttraction_segment" : [
+      "arm"
+     ],
+     "Movement::SetBodySegmentDirection_auto" : [
+      0
+     ],
+     "Movement::SetBodySegmentDirection_direction1" : [
+      0
+     ],
+     "Movement::SetBodySegmentDirection_direction2" : [
+      1
+     ],
+     "Movement::SetBodySegmentDirection_direction3" : [
+      0
+     ],
+     "Movement::SetBodySegmentDirection_segment" : [
+      "arm"
+     ],
+     "Movement::SetBodySegmentPosition_auto" : [
+      0
+     ],
+     "Movement::SetBodySegmentPosition_center1" : [
+      0.5
+     ],
+     "Movement::SetBodySegmentPosition_center2" : [
+      0.5
+     ],
+     "Movement::SetBodySegmentPosition_center3" : [
+      0.5
+     ],
+     "Movement::SetBodySegmentPosition_segment" : [
+      "arm"
+     ],
+     "Movement::SetPointPosition_auto" : [
+      0
+     ],
+     "Movement::SetPointPosition_mass_point" : [
+      0
+     ],
+     "Movement::SetPointPosition_position1" : [
+      0.5
+     ],
+     "Movement::SetPointPosition_position2" : [
+      0.5
+     ],
+     "Movement::SetPointPosition_position3" : [
+      0.5
+     ],
+     "Movement::SetPointPosition_segment" : [
+      "arm"
+     ],
+     "Neurons::AddNeuronActivity_activity" : [
+      0.1
+     ],
+     "Neurons::AddNeuronActivity_neuron" : [
+      "neuron0"
+     ],
+     "Neurons::ConnectNeurons_delay" : [
+      1
+     ],
+     "Neurons::ConnectNeurons_from_neuron" : [
+      "neuron0"
+     ],
+     "Neurons::ConnectNeurons_scale" : [
+      1
+     ],
+     "Neurons::ConnectNeurons_to_neuron" : [
+      "neuron1"
+     ],
+     "Neurons::CreateNeuron_activity" : [
+      0
+     ],
+     "Neurons::CreateNeuron_decay" : [
+      0
+     ],
+     "Neurons::CreateNeuron_fire_decay" : [
+      1
+     ],
+     "Neurons::CreateNeuron_fire_threshold" : [
+      1
+     ],
+     "Neurons::CreateNeuron_gain" : [
+      0.1
+     ],
+     "Neurons::CreateNeuron_maximum" : [
+      1
+     ],
+     "Neurons::CreateNeuron_minimum" : [
+      0
+     ],
+     "Neurons::CreateNeuron_refractory_period" : [
+      0
+     ],
+     "Neurons::CreateNeuron_v2_activity" : [
+      0
+     ],
+     "Neurons::CreateNeuron_v2_decay" : [
+      0
+     ],
+     "Neurons::CreateNeuron_v2_fire_decay" : [
+      1
+     ],
+     "Neurons::CreateNeuron_v2_fire_threshold" : [
+      1
+     ],
+     "Neurons::CreateNeuron_v2_gain" : [
+      0.1
+     ],
+     "Neurons::CreateNeuron_v2_maximum" : [
+      1
+     ],
+     "Neurons::CreateNeuron_v2_minimum" : [
+      0
+     ],
+     "Neurons::CreateNeuron_v2_name" : [
+      "neuron0"
+     ],
+     "Neurons::CreateNeuron_v2_refractory_period" : [
+      0
+     ],
+     "Neurons::DisconnectNeurons_from_neuron" : [
+      "neuron0"
+     ],
+     "Neurons::DisconnectNeurons_to_neuron" : [
+      "neuron1"
+     ],
+     "Neurons::RemoveNeuron_neuron" : [
+      "neuron0"
+     ],
+     "Neurons::SetNeuralConnectionDelay_auto" : [
+      0
+     ],
+     "Neurons::SetNeuralConnectionDelay_delay" : [
+      1
+     ],
+     "Neurons::SetNeuralConnectionDelay_from_neuron" : [
+      "neuron0"
+     ],
+     "Neurons::SetNeuralConnectionDelay_to_neuron" : [
+      "neuron1"
+     ],
+     "Neurons::SetNeuralConnectionScale_auto" : [
+      0
+     ],
+     "Neurons::SetNeuralConnectionScale_from_neuron" : [
+      "neuron0"
+     ],
+     "Neurons::SetNeuralConnectionScale_scale" : [
+      1
+     ],
+     "Neurons::SetNeuralConnectionScale_to_neuron" : [
+      "neuron1"
+     ],
+     "Neurons::SetNeuronActivity_activity" : [
+      0.5
+     ],
+     "Neurons::SetNeuronActivity_auto" : [
+      0
+     ],
+     "Neurons::SetNeuronActivity_neuron" : [
+      "neuron0"
+     ],
+     "Neurons::SetNeuronDecay_auto" : [
+      0
+     ],
+     "Neurons::SetNeuronDecay_decay" : [
+      0
+     ],
+     "Neurons::SetNeuronDecay_neuron" : [
+      "neuron0"
+     ],
+     "Neurons::SetNeuronFireDecay_auto" : [
+      0
+     ],
+     "Neurons::SetNeuronFireDecay_decay" : [
+      1
+     ],
+     "Neurons::SetNeuronFireDecay_neuron" : [
+      "neuron0"
+     ],
+     "Neurons::SetNeuronFireThreshold_auto" : [
+      0
+     ],
+     "Neurons::SetNeuronFireThreshold_neuron" : [
+      "neuron0"
+     ],
+     "Neurons::SetNeuronFireThreshold_threshold" : [
+      1
+     ],
+     "Neurons::SetNeuronGain_auto" : [
+      0
+     ],
+     "Neurons::SetNeuronGain_gain" : [
+      0.1
+     ],
+     "Neurons::SetNeuronGain_neuron" : [
+      "neuron0"
+     ],
+     "Neurons::SetNeuronMaxActivity_auto" : [
+      0
+     ],
+     "Neurons::SetNeuronMaxActivity_maximum" : [
+      1
+     ],
+     "Neurons::SetNeuronMaxActivity_neuron" : [
+      "neuron0"
+     ],
+     "Neurons::SetNeuronMinActivity_auto" : [
+      0
+     ],
+     "Neurons::SetNeuronMinActivity_minimum" : [
+      0
+     ],
+     "Neurons::SetNeuronMinActivity_neuron" : [
+      "neuron0"
+     ],
+     "Neurons::SetNeuronRefractoryPeriod_auto" : [
+      0
+     ],
+     "Neurons::SetNeuronRefractoryPeriod_neuron" : [
+      "neuron0"
+     ],
+     "Neurons::SetNeuronRefractoryPeriod_steps" : [
+      0
+     ],
+     "Scenes::ApplyCreatureSettings_creature" : [
+      "creature0"
+     ],
+     "Scenes::ApplyCreatureSettings_mix" : [
+      1
+     ],
+     "Scenes::ApplyCreatureSettings_settings" : [
+      "soft"
+     ],
+     "Scenes::ApplyCreatureSettings_v2_auto" : [
+      0
+     ],
+     "Scenes::ApplyCreatureSettings_v2_creature" : [
+      "creature0"
+     ],
+     "Scenes::ApplyCreatureSettings_v2_mix" : [
+      0.5
+     ],
+     "Scenes::ApplyCreatureSettings_v2_settings_1" : [
+      "soft"
+     ],
+     "Scenes::ApplyCreatureSettings_v2_settings_2" : [
+      "stiff"
+     ],
+     "Scenes::RestoreCreature_direction1" : [
+      0
+     ],
+     "Scenes::RestoreCreature_direction2" : [
+      1
+     ],
+     "Scenes::RestoreCreature_direction3" : [
+      0
+     ],
+     "Scenes::RestoreCreature_file" : [
+      "creatures/angled_worm.json"
+     ],
+     "Scenes::RestoreCreature_name" : [
+      "creature0"
+     ],
+     "Scenes::RestoreCreature_position1" : [
+      0.5
+     ],
+     "Scenes::RestoreCreature_position2" : [
+      0.5
+     ],
+     "Scenes::RestoreCreature_position3" : [
+      0.5
+     ],
+     "Scenes::RestoreCreature_scale" : [
+      1
+     ],
+     "Scenes::RestoreSimulation_file" : [
+      "my_simulation.json"
+     ],
+     "Scenes::RestoreVisualization_file" : [
+      "my_look.json"
+     ],
+     "Scenes::SaveCreature_file" : [
+      "my_creature.json"
+     ],
+     "Scenes::SaveCreature_segment" : [
+      "arm"
+     ],
+     "Scenes::SaveSceneState_fade_time" : [
+      2
+     ],
+     "Scenes::SaveSceneState_state" : [
+      "my_state"
+     ],
+     "Scenes::SaveSceneState_v2_fade_time" : [
+      2
+     ],
+     "Scenes::SaveSceneState_v2_scene" : [
+      "my_scene"
+     ],
+     "Scenes::SaveSceneState_v2_state" : [
+      "my_state"
+     ],
+     "Scenes::SaveScene_scene" : [
+      "my_scene"
+     ],
+     "Scenes::SaveSimulation_file" : [
+      "my_simulation.json"
+     ],
+     "Scenes::SaveVisualization_file" : [
+      "my_look.json"
+     ],
+     "Scenes::SelectSceneState_state" : [
+      "floating"
+     ],
+     "Scenes::SelectSceneState_v2_scene" : [
+      "pole_dance"
+     ],
+     "Scenes::SelectSceneState_v2_state" : [
+      "swinging"
+     ],
+     "Scenes::SelectScene_scene" : [
+      "strings"
+     ],
+     "Scenes::StoreCreatureData_creature" : [
+      "creature0"
+     ],
+     "Scenes::StoreCreatureSettings_file" : [
+      "creatures/angled_worm.json"
+     ],
+     "Scenes::StoreCreatureSettings_settings" : [
+      "soft"
+     ],
+     "Segments::AddBodySegmentDir_change1" : [
+      0.1
+     ],
+     "Segments::AddBodySegmentDir_change2" : [
+      0
+     ],
+     "Segments::AddBodySegmentDir_change3" : [
+      0
+     ],
+     "Segments::AddBodySegmentDir_segment" : [
+      "arm"
+     ],
+     "Segments::AddBodySegmentDir_spring" : [
+      -1
+     ],
+     "Segments::SetBodySegmentDir_auto" : [
+      0
+     ],
+     "Segments::SetBodySegmentDir_direction1" : [
+      0
+     ],
+     "Segments::SetBodySegmentDir_direction2" : [
+      1
+     ],
+     "Segments::SetBodySegmentDir_direction3" : [
+      0
+     ],
+     "Segments::SetBodySegmentDir_segment" : [
+      "arm"
+     ],
+     "Segments::SetBodySegmentDir_spring" : [
+      -1
+     ],
+     "Segments::SetBodySegmentPointMass_auto" : [
+      0
+     ],
+     "Segments::SetBodySegmentPointMass_mass" : [
+      0.1
+     ],
+     "Segments::SetBodySegmentPointMass_mass_point" : [
+      -1
+     ],
+     "Segments::SetBodySegmentPointMass_segment" : [
+      "arm"
+     ],
+     "Segments::SetBodySegmentSpringDamping_auto" : [
+      0
+     ],
+     "Segments::SetBodySegmentSpringDamping_damping" : [
+      0.3
+     ],
+     "Segments::SetBodySegmentSpringDamping_segment" : [
+      "arm"
+     ],
+     "Segments::SetBodySegmentSpringDamping_spring" : [
+      -1
+     ],
+     "Segments::SetBodySegmentSpringDirStiffness_auto" : [
+      0
+     ],
+     "Segments::SetBodySegmentSpringDirStiffness_segment" : [
+      "arm"
+     ],
+     "Segments::SetBodySegmentSpringDirStiffness_spring" : [
+      -1
+     ],
+     "Segments::SetBodySegmentSpringDirStiffness_stiffness" : [
+      0.1
+     ],
+     "Segments::SetBodySegmentSpringDir_auto" : [
+      0
+     ],
+     "Segments::SetBodySegmentSpringDir_direction1" : [
+      0
+     ],
+     "Segments::SetBodySegmentSpringDir_direction2" : [
+      1
+     ],
+     "Segments::SetBodySegmentSpringDir_direction3" : [
+      0
+     ],
+     "Segments::SetBodySegmentSpringDir_segment" : [
+      "arm"
+     ],
+     "Segments::SetBodySegmentSpringDir_spring" : [
+      -1
+     ],
+     "Segments::SetBodySegmentSpringLengthStiffness_auto" : [
+      0
+     ],
+     "Segments::SetBodySegmentSpringLengthStiffness_segment" : [
+      "arm"
+     ],
+     "Segments::SetBodySegmentSpringLengthStiffness_spring" : [
+      -1
+     ],
+     "Segments::SetBodySegmentSpringLengthStiffness_stiffness" : [
+      0.9
+     ],
+     "Segments::SetBodySegmentSpringLength_auto" : [
+      0
+     ],
+     "Segments::SetBodySegmentSpringLength_length" : [
+      0.05
+     ],
+     "Segments::SetBodySegmentSpringLength_segment" : [
+      "arm"
+     ],
+     "Segments::SetBodySegmentSpringLength_spring" : [
+      -1
+     ],
+     "Segments::SetBodySegmentSpringTwistStiffness_auto" : [
+      0
+     ],
+     "Segments::SetBodySegmentSpringTwistStiffness_segment" : [
+      "arm"
+     ],
+     "Segments::SetBodySegmentSpringTwistStiffness_spring" : [
+      -1
+     ],
+     "Segments::SetBodySegmentSpringTwistStiffness_stiffness" : [
+      0.1
+     ],
+     "Segments::SetBodySegmentSpringType_segment" : [
+      "arm"
+     ],
+     "Segments::SetBodySegmentSpringType_spring" : [
+      -1
+     ],
+     "Segments::SetBodySegmentSpringType_type" : [
+      0
+     ],
+     "Segments::SetBodySegmentWidth_auto" : [
+      0
+     ],
+     "Segments::SetBodySegmentWidth_mass_point" : [
+      -1
+     ],
+     "Segments::SetBodySegmentWidth_segment" : [
+      "arm"
+     ],
+     "Segments::SetBodySegmentWidth_v2_segment" : [
+      "arm"
+     ],
+     "Segments::SetBodySegmentWidth_v2_widths" : [
+      "1. 2. 1."
+     ],
+     "Segments::SetBodySegmentWidth_width" : [
+      1
+     ],
+     "Senders::DeregisterBodySegment_segment" : [
+      "arm"
+     ],
+     "Senders::DeregisterBodySegment_sender" : [
+      0
+     ],
+     "Senders::DeregisterCollisions_boundary" : [
+      "box"
+     ],
+     "Senders::DeregisterCollisions_segment" : [
+      "arm"
+     ],
+     "Senders::DeregisterCollisions_sender" : [
+      0
+     ],
+     "Senders::DeregisterNeuron_neuron" : [
+      "neuron0"
+     ],
+     "Senders::DeregisterNeuron_sender" : [
+      0
+     ],
+     "Senders::DeregisterRepulsions_boundary" : [
+      "box"
+     ],
+     "Senders::DeregisterRepulsions_segment" : [
+      "arm"
+     ],
+     "Senders::DeregisterRepulsions_sender" : [
+      0
+     ],
+     "Senders::RegisterBodySegment_segment" : [
+      "arm"
+     ],
+     "Senders::RegisterBodySegment_sender" : [
+      0
+     ],
+     "Senders::RegisterCollisions_boundary" : [
+      "box"
+     ],
+     "Senders::RegisterCollisions_segment" : [
+      "arm"
+     ],
+     "Senders::RegisterCollisions_sender" : [
+      0
+     ],
+     "Senders::RegisterNeuron_neuron" : [
+      "neuron0"
+     ],
+     "Senders::RegisterNeuron_sender" : [
+      0
+     ],
+     "Senders::RegisterRepulsions_boundary" : [
+      "box"
+     ],
+     "Senders::RegisterRepulsions_segment" : [
+      "arm"
+     ],
+     "Senders::RegisterRepulsions_sender" : [
+      0
+     ],
+     "Sensors::CreateAngleSensor_maximum_angles1" : [
+      0.5
+     ],
+     "Sensors::CreateAngleSensor_maximum_angles2" : [
+      0
+     ],
+     "Sensors::CreateAngleSensor_maximum_angles3" : [
+      0
+     ],
+     "Sensors::CreateAngleSensor_minimum_angles1" : [
+      -0.5
+     ],
+     "Sensors::CreateAngleSensor_minimum_angles2" : [
+      0
+     ],
+     "Sensors::CreateAngleSensor_minimum_angles3" : [
+      0
+     ],
+     "Sensors::CreateAngleSensor_name" : [
+      "sensor1"
+     ],
+     "Sensors::CreateAngleSensor_neuron" : [
+      "neuron0"
+     ],
+     "Sensors::CreateAngleSensor_segment" : [
+      "arm"
+     ],
+     "Sensors::CreateAngleSensor_spring" : [
+      0
+     ],
+     "Sensors::CreateDirSensor_maximum_direction1" : [
+      0.2
+     ],
+     "Sensors::CreateDirSensor_maximum_direction2" : [
+      0.2
+     ],
+     "Sensors::CreateDirSensor_maximum_direction3" : [
+      0
+     ],
+     "Sensors::CreateDirSensor_minimum_direction1" : [
+      -0.2
+     ],
+     "Sensors::CreateDirSensor_minimum_direction2" : [
+      -0.2
+     ],
+     "Sensors::CreateDirSensor_minimum_direction3" : [
+      0
+     ],
+     "Sensors::CreateDirSensor_name" : [
+      "sensor0"
+     ],
+     "Sensors::CreateDirSensor_neuron" : [
+      "neuron0"
+     ],
+     "Sensors::CreateDirSensor_segment" : [
+      "arm"
+     ],
+     "Sensors::CreateDirSensor_spring" : [
+      0
+     ],
+     "Sensors::CreateLengthSensor_maximum_length" : [
+      0.02
+     ],
+     "Sensors::CreateLengthSensor_minimum_length" : [
+      -0.02
+     ],
+     "Sensors::CreateLengthSensor_name" : [
+      "sensor2"
+     ],
+     "Sensors::CreateLengthSensor_neuron" : [
+      "neuron0"
+     ],
+     "Sensors::CreateLengthSensor_segment" : [
+      "arm"
+     ],
+     "Sensors::CreateLengthSensor_spring" : [
+      0
+     ],
+     "Sensors::CreateTouchSensor_maximum_touch" : [
+      1
+     ],
+     "Sensors::CreateTouchSensor_minimum_touch" : [
+      0
+     ],
+     "Sensors::CreateTouchSensor_name" : [
+      "sensor3"
+     ],
+     "Sensors::CreateTouchSensor_neuron" : [
+      "neuron0"
+     ],
+     "Sensors::CreateTouchSensor_segment" : [
+      "arm"
+     ],
+     "Sensors::CreateTouchSensor_spring" : [
+      0
+     ],
+     "Sensors::RemoveSensor_sensor" : [
+      "sensor0"
+     ],
+     "Sensors::SetSensorAngle_auto" : [
+      0
+     ],
+     "Sensors::SetSensorAngle_maximum_angles1" : [
+      0.5
+     ],
+     "Sensors::SetSensorAngle_maximum_angles2" : [
+      0
+     ],
+     "Sensors::SetSensorAngle_maximum_angles3" : [
+      0
+     ],
+     "Sensors::SetSensorAngle_minimum_angles1" : [
+      -0.5
+     ],
+     "Sensors::SetSensorAngle_minimum_angles2" : [
+      0
+     ],
+     "Sensors::SetSensorAngle_minimum_angles3" : [
+      0
+     ],
+     "Sensors::SetSensorAngle_sensor" : [
+      "sensor1"
+     ],
+     "Sensors::SetSensorDir_auto" : [
+      0
+     ],
+     "Sensors::SetSensorDir_maximum_direction1" : [
+      0.2
+     ],
+     "Sensors::SetSensorDir_maximum_direction2" : [
+      0.2
+     ],
+     "Sensors::SetSensorDir_maximum_direction3" : [
+      0
+     ],
+     "Sensors::SetSensorDir_minimum_direction1" : [
+      -0.2
+     ],
+     "Sensors::SetSensorDir_minimum_direction2" : [
+      -0.2
+     ],
+     "Sensors::SetSensorDir_minimum_direction3" : [
+      0
+     ],
+     "Sensors::SetSensorDir_sensor" : [
+      "sensor0"
+     ],
+     "Sensors::SetSensorLength_auto" : [
+      0
+     ],
+     "Sensors::SetSensorLength_maximum_length" : [
+      0.02
+     ],
+     "Sensors::SetSensorLength_minimum_length" : [
+      -0.02
+     ],
+     "Sensors::SetSensorLength_sensor" : [
+      "sensor2"
+     ],
+     "Sensors::SetSensorTouch_auto" : [
+      0
+     ],
+     "Sensors::SetSensorTouch_maximum_touch" : [
+      1
+     ],
+     "Sensors::SetSensorTouch_minimum_touch" : [
+      0
+     ],
+     "Sensors::SetSensorTouch_sensor" : [
+      "sensor3"
+     ],
+     "Simulation::RemoveCreature_name" : [
+      "creature0"
+     ],
+     "Simulation::SetDamping_auto" : [
+      1
+     ],
+     "Simulation::SetDamping_damping" : [
+      0.1
+     ],
+     "Simulation::SetGravity_auto" : [
+      1
+     ],
+     "Simulation::SetGravity_gravity1" : [
+      0
+     ],
+     "Simulation::SetGravity_gravity2" : [
+      0
+     ],
+     "Simulation::SetGravity_gravity3" : [
+      0
+     ],
+     "Simulation::SetGroundActive_active" : [
+      0
+     ],
+     "Simulation::SetGroundActive_auto" : [
+      1
+     ],
+     "Simulation::SetGroundFriction_auto" : [
+      1
+     ],
+     "Simulation::SetGroundFriction_friction" : [
+      0.8
+     ],
+     "Simulation::SetGroundHeight_auto" : [
+      1
+     ],
+     "Simulation::SetGroundHeight_height" : [
+      0
+     ],
+     "Simulation::SetGroundNormal_auto" : [
+      1
+     ],
+     "Simulation::SetGroundNormal_normal1" : [
+      0
+     ],
+     "Simulation::SetGroundNormal_normal2" : [
+      1
+     ],
+     "Simulation::SetGroundNormal_normal3" : [
+      0
+     ],
+     "Simulation::SetMediumDragRatio_auto" : [
+      1
+     ],
+     "Simulation::SetMediumDragRatio_ratio" : [
+      2
+     ],
+     "Simulation::SetMediumDrag_auto" : [
+      1
+     ],
+     "Simulation::SetMediumDrag_drag" : [
+      3
+     ],
+     "Simulation::SetMedium_auto" : [
+      1
+     ],
+     "Simulation::SetMedium_medium" : [
+      0
+     ],
+     "Simulation::SetPropulsionScale_auto" : [
+      1
+     ],
+     "Simulation::SetPropulsionScale_propulsion" : [
+      0.02
+     ],
+     "Simulation::SetSpringSimStepCount_auto" : [
+      1
+     ],
+     "Simulation::SetSpringSimStepCount_steps" : [
+      50
+     ],
+     "Simulation::SetSpringSimStepSize_auto" : [
+      1
+     ],
+     "Simulation::SetSpringSimStepSize_step_size" : [
+      0.05
+     ],
+     "Simulation::SetViscosityScale_auto" : [
+      1
+     ],
+     "Simulation::SetViscosityScale_viscosity" : [
+      0.02
+     ],
+     "Skeletons::AddSkeletonAttachment_joint" : [
+      "Head"
+     ],
+     "Skeletons::AddSkeletonAttachment_mass_point" : [
+      0
+     ],
+     "Skeletons::AddSkeletonAttachment_name" : [
+      "attachment0"
+     ],
+     "Skeletons::AddSkeletonAttachment_segment" : [
+      "arm"
+     ],
+     "Skeletons::AddSkeletonAttachment_skeleton" : [
+      0
+     ],
+     "Skeletons::AddSkeletonAttachment_v2_joint_1" : [
+      "LeftShoulder"
+     ],
+     "Skeletons::AddSkeletonAttachment_v2_joint_2" : [
+      "LeftElbow"
+     ],
+     "Skeletons::AddSkeletonAttachment_v2_mirrored" : [
+      0
+     ],
+     "Skeletons::AddSkeletonAttachment_v2_name" : [
+      "attachment1"
+     ],
+     "Skeletons::AddSkeletonAttachment_v2_offset" : [
+      0
+     ],
+     "Skeletons::AddSkeletonAttachment_v2_segment" : [
+      "arm"
+     ],
+     "Skeletons::AddSkeletonAttachment_v2_skeleton" : [
+      0
+     ],
+     "Skeletons::AddSkeletonAttachment_v2_spring" : [
+      0
+     ],
+     "Skeletons::RemoveSkeletonAttachment_attachment" : [
+      "attachment0"
+     ],
+     "Skeletons::SetSkeletonAttachmentOffset_attachment" : [
+      "attachment1"
+     ],
+     "Skeletons::SetSkeletonAttachmentOffset_auto" : [
+      0
+     ],
+     "Skeletons::SetSkeletonAttachmentOffset_offset" : [
+      0
+     ],
+     "Skeletons::SetSkeletonFormat_format" : [
+      "Kinect"
+     ],
+     "Skeletons::SetSkeletonFormat_tracker" : [
+      0
+     ],
+     "Skeletons::SetSkeletonTrackerActive_active" : [
+      1
+     ],
+     "Skeletons::SetSkeletonTrackerActive_auto" : [
+      0
+     ],
+     "Skeletons::SetSkeletonTrackerActive_tracker" : [
+      0
+     ],
+     "Skeletons::SetSkeletonTrackerPositionOffset_auto" : [
+      0
+     ],
+     "Skeletons::SetSkeletonTrackerPositionOffset_offset1" : [
+      0
+     ],
+     "Skeletons::SetSkeletonTrackerPositionOffset_offset2" : [
+      0
+     ],
+     "Skeletons::SetSkeletonTrackerPositionOffset_offset3" : [
+      0
+     ],
+     "Skeletons::SetSkeletonTrackerPositionOffset_tracker" : [
+      0
+     ],
+     "Skeletons::SetSkeletonTrackerPositionScale_auto" : [
+      0
+     ],
+     "Skeletons::SetSkeletonTrackerPositionScale_scale1" : [
+      1
+     ],
+     "Skeletons::SetSkeletonTrackerPositionScale_scale2" : [
+      1
+     ],
+     "Skeletons::SetSkeletonTrackerPositionScale_scale3" : [
+      1
+     ],
+     "Skeletons::SetSkeletonTrackerPositionScale_tracker" : [
+      0
+     ],
+     "Skeletons::SetSkeletonXYFlipped_auto" : [
+      0
+     ],
+     "Skeletons::SetSkeletonXYFlipped_flipped" : [
+      0
+     ],
+     "Skeletons::SetSkeletonXYFlipped_tracker" : [
+      0
+     ],
+     "Structure::AddBodySegment_direction1" : [
+      0
+     ],
+     "Structure::AddBodySegment_direction2" : [
+      0.05
+     ],
+     "Structure::AddBodySegment_direction3" : [
+      0
+     ],
+     "Structure::AddBodySegment_fixed" : [
+      1
+     ],
+     "Structure::AddBodySegment_position1" : [
+      0.5
+     ],
+     "Structure::AddBodySegment_position2" : [
+      0.5
+     ],
+     "Structure::AddBodySegment_position3" : [
+      0.5
+     ],
+     "Structure::AddBodySegment_v2_direction1" : [
+      0
+     ],
+     "Structure::AddBodySegment_v2_direction2" : [
+      0.05
+     ],
+     "Structure::AddBodySegment_v2_direction3" : [
+      0
+     ],
+     "Structure::AddBodySegment_v2_fixed" : [
+      1
+     ],
+     "Structure::AddBodySegment_v2_name" : [
+      "arm"
+     ],
+     "Structure::AddBodySegment_v2_position1" : [
+      0.5
+     ],
+     "Structure::AddBodySegment_v2_position2" : [
+      0.5
+     ],
+     "Structure::AddBodySegment_v2_position3" : [
+      0.5
+     ],
+     "Structure::AddBodySegment_v2_width" : [
+      1
+     ],
+     "Structure::AddBodySegment_v3_direction1" : [
+      0.05
+     ],
+     "Structure::AddBodySegment_v3_direction2" : [
+      0
+     ],
+     "Structure::AddBodySegment_v3_direction3" : [
+      0
+     ],
+     "Structure::AddBodySegment_v3_mass_point" : [
+      -1
+     ],
+     "Structure::AddBodySegment_v3_name" : [
+      "hand"
+     ],
+     "Structure::AddBodySegment_v3_previous_segment" : [
+      "arm"
+     ],
+     "Structure::AddBodySegment_v3_width" : [
+      1
+     ],
+     "Structure::AddBodySegment_v4_direction1" : [
+      -0.05
+     ],
+     "Structure::AddBodySegment_v4_direction2" : [
+      0
+     ],
+     "Structure::AddBodySegment_v4_direction3" : [
+      0
+     ],
+     "Structure::AddBodySegment_v4_mass_point" : [
+      -1
+     ],
+     "Structure::AddBodySegment_v4_name" : [
+      "finger"
+     ],
+     "Structure::AddBodySegment_v4_previous_segment" : [
+      "arm"
+     ],
+     "Structure::AddBodySegment_v4_width" : [
+      1
+     ],
+     "Structure::AddBodySegment_v4_width_at_the_root" : [
+      1
+     ],
+     "Structure::AddBodySegment_width" : [
+      1
+     ],
+     "Structure::AppendBodySegments_other_segment" : [
+      "broken_arm"
+     ],
+     "Structure::AppendBodySegments_segment" : [
+      "arm"
+     ],
+     "Structure::AttachBodySegments_mass_point" : [
+      -1
+     ],
+     "Structure::AttachBodySegments_other_segment" : [
+      "hand"
+     ],
+     "Structure::AttachBodySegments_segment" : [
+      "arm"
+     ],
+     "Structure::ChangeBodySegment_dampings" : [
+      "0.3"
+     ],
+     "Structure::ChangeBodySegment_direction_stiffnesses" : [
+      "0.1"
+     ],
+     "Structure::ChangeBodySegment_directions" : [
+      "0. 1. 0."
+     ],
+     "Structure::ChangeBodySegment_length_stiffnesses" : [
+      "0.9"
+     ],
+     "Structure::ChangeBodySegment_lengths" : [
+      "0.05"
+     ],
+     "Structure::ChangeBodySegment_masses" : [
+      "0.1 0.1"
+     ],
+     "Structure::ChangeBodySegment_segment" : [
+      "arm"
+     ],
+     "Structure::ChangeBodySegment_widths" : [
+      "1. 1."
+     ],
+     "Structure::DetachBodySegments_segment" : [
+      "arm"
+     ],
+     "Structure::DetachBodySegments_v2_other_segment" : [
+      "hand"
+     ],
+     "Structure::DetachBodySegments_v2_segment" : [
+      "arm"
+     ],
+     "Structure::ExtendBodySegment_direction1" : [
+      0
+     ],
+     "Structure::ExtendBodySegment_direction2" : [
+      0.05
+     ],
+     "Structure::ExtendBodySegment_direction3" : [
+      0
+     ],
+     "Structure::ExtendBodySegment_segment" : [
+      "arm"
+     ],
+     "Structure::ExtendBodySegment_v2_direction1" : [
+      0
+     ],
+     "Structure::ExtendBodySegment_v2_direction2" : [
+      0.05
+     ],
+     "Structure::ExtendBodySegment_v2_direction3" : [
+      0
+     ],
+     "Structure::ExtendBodySegment_v2_previous_width" : [
+      -1
+     ],
+     "Structure::ExtendBodySegment_v2_segment" : [
+      "arm"
+     ],
+     "Structure::ExtendBodySegment_v2_width" : [
+      1
+     ],
+     "Structure::ExtendBodySegment_v3_damping" : [
+      0.3
+     ],
+     "Structure::ExtendBodySegment_v3_direction1" : [
+      0
+     ],
+     "Structure::ExtendBodySegment_v3_direction2" : [
+      0.05
+     ],
+     "Structure::ExtendBodySegment_v3_direction3" : [
+      0
+     ],
+     "Structure::ExtendBodySegment_v3_direction_stiffness" : [
+      0.1
+     ],
+     "Structure::ExtendBodySegment_v3_length_stiffness" : [
+      0.9
+     ],
+     "Structure::ExtendBodySegment_v3_mass" : [
+      0.1
+     ],
+     "Structure::ExtendBodySegment_v3_previous_width" : [
+      -1
+     ],
+     "Structure::ExtendBodySegment_v3_segment" : [
+      "arm"
+     ],
+     "Structure::ExtendBodySegment_v3_width" : [
+      1
+     ],
+     "Structure::FractureBodySegment_mass_point" : [
+      1
+     ],
+     "Structure::FractureBodySegment_new_name" : [
+      "broken_arm"
+     ],
+     "Structure::FractureBodySegment_segment" : [
+      "arm"
+     ],
+     "Structure::RemoveBodySegment_segment" : [
+      "arm"
+     ],
+     "Structure::ShrinkBodySegment_segment" : [
+      "arm"
+     ],
+     "Structure::ShrinkBodySegment_springs" : [
+      1
+     ],
+     "Styles::AddWing_segments" : [
+      "arm hand"
+     ],
+     "Styles::RemoveWing_segments" : [
+      "arm hand"
+     ],
+     "Styles::SegmentColor_auto" : [
+      0
+     ],
+     "Styles::SegmentColor_red_green_blue_alpha1" : [
+      1
+     ],
+     "Styles::SegmentColor_red_green_blue_alpha2" : [
+      1
+     ],
+     "Styles::SegmentColor_red_green_blue_alpha3" : [
+      1
+     ],
+     "Styles::SegmentColor_red_green_blue_alpha4" : [
+      1
+     ],
+     "Styles::SegmentColor_segment" : [
+      "-1"
+     ],
+     "Styles::SegmentTextureAlphaScale_auto" : [
+      0
+     ],
+     "Styles::SegmentTextureAlphaScale_scale" : [
+      1
+     ],
+     "Styles::SegmentTextureAlphaScale_segment" : [
+      "-1"
+     ],
+     "Styles::SegmentTextureColorScale_auto" : [
+      0
+     ],
+     "Styles::SegmentTextureColorScale_scale" : [
+      1
+     ],
+     "Styles::SegmentTextureColorScale_segment" : [
+      "-1"
+     ],
+     "Styles::SegmentTextureOffset_auto" : [
+      0
+     ],
+     "Styles::SegmentTextureOffset_offset1" : [
+      0
+     ],
+     "Styles::SegmentTextureOffset_offset2" : [
+      0
+     ],
+     "Styles::SegmentTextureOffset_segment" : [
+      "-1"
+     ],
+     "Styles::SegmentTextureScale_auto" : [
+      0
+     ],
+     "Styles::SegmentTextureScale_scale1" : [
+      1
+     ],
+     "Styles::SegmentTextureScale_scale2" : [
+      1
+     ],
+     "Styles::SegmentTextureScale_segment" : [
+      "-1"
+     ],
+     "Styles::SegmentTwistStripeScale_auto" : [
+      0
+     ],
+     "Styles::SegmentTwistStripeScale_scale" : [
+      0.8
+     ],
+     "Styles::SegmentTwistStripeScale_segment" : [
+      "-1"
+     ],
+     "Styles::SegmentWidthScale_auto" : [
+      0
+     ],
+     "Styles::SegmentWidthScale_scale" : [
+      1
+     ],
+     "Styles::SegmentWidthScale_segment" : [
+      "-1"
+     ],
+     "Styles::WingColor_auto" : [
+      0
+     ],
+     "Styles::WingColor_red_green_blue_alpha1" : [
+      1
+     ],
+     "Styles::WingColor_red_green_blue_alpha2" : [
+      1
+     ],
+     "Styles::WingColor_red_green_blue_alpha3" : [
+      1
+     ],
+     "Styles::WingColor_red_green_blue_alpha4" : [
+      1
+     ],
+     "Styles::WingColor_wing" : [
+      "-1"
+     ],
+     "Styles::WingTextureAlphaScale_auto" : [
+      0
+     ],
+     "Styles::WingTextureAlphaScale_scale" : [
+      1
+     ],
+     "Styles::WingTextureAlphaScale_wing" : [
+      "-1"
+     ],
+     "Styles::WingTextureColorScale_auto" : [
+      0
+     ],
+     "Styles::WingTextureColorScale_scale" : [
+      1
+     ],
+     "Styles::WingTextureColorScale_wing" : [
+      "-1"
+     ],
+     "Styles::WingTextureOffset_auto" : [
+      0
+     ],
+     "Styles::WingTextureOffset_offset1" : [
+      0
+     ],
+     "Styles::WingTextureOffset_offset2" : [
+      0
+     ],
+     "Styles::WingTextureOffset_wing" : [
+      "-1"
+     ],
+     "Styles::WingTextureScale_auto" : [
+      0
+     ],
+     "Styles::WingTextureScale_scale1" : [
+      1
+     ],
+     "Styles::WingTextureScale_scale2" : [
+      1
+     ],
+     "Styles::WingTextureScale_wing" : [
+      "-1"
+     ]
+    },
+    "id" : 1,
+    "name" : "defaults"
+   }
+  }
+ }
+}

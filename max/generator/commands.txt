@@ -1,0 +1,221 @@
+# All commands of PhantomLimb, for the Max patch and for the tables in docs/osc_commands.md. See generate.pl.
+#
+# == tab of the patch | section of the documentation | table in this section
+# address | auto | parameters | explanation
+#
+# auto: a = has an "auto" switch, A = the switch is on at the beginning, - = only sent with the button
+# parameters, separated by ";": type name=default ~minimum,maximum (explanation)
+#   t text or integer (object), s text, i integer, b 0 or 1, f f2 f3 f4 numbers, l one or more values, L the same in brackets,
+#   m:a,b menu, p:list text with suggestions, 0 duration, which must be zero, ? at the beginning: can be left out
+
+== Scenes | Scenes | 1
+/SelectScene | - | p:scenes scene=strings | Opens a scene in its first state. If it is open already, it starts again with the current content of its file
+/SelectSceneState | - | s state=floating | Changes the current scene to one of its states, within the `FadeTime` of the state
+/SelectSceneState | - | p:scenes scene=pole_dance; s state=swinging | Opens the scene if it is not open yet, and then changes it to this state
+/NewScene | - | | Removes everything, and restores the settings from the start of the app. Then, a new scene can be built
+/SaveScene | - | s scene=my_scene | Saves what is there at the moment as a new scene, which becomes the current one
+/SaveSceneState | - | s state=my_state; ?f fade time=2 (seconds, default: 0) | Saves what is there at the moment as a state of the current scene
+/SaveSceneState | - | s scene=my_scene; s state=my_state; ?f fade time=2 (seconds, default: 0) | Saves what is there at the moment as a state of a scene that exists already
+
+== Scenes | Files | 1
+/SaveSimulation | - | s file=my_simulation.json | Saves all creatures, neurons, boundaries and settings of the simulation in `configs/saved`
+/RestoreSimulation | - | s file=my_simulation.json | Replaces the simulation by the one in the file
+/SaveVisualization | - | s file=my_look.json | Saves the appearance: colors, line widths, glow, light and wings
+/RestoreVisualization | - | s file=my_look.json | Restores the appearance from a file, without the light
+/SaveCreature | - | s segment=arm (any segment of the creature); s file=my_creature.json | Saves a whole creature with its neurons, motors and sensors
+/RestoreCreature | - | s name=creature0 (beginning of the names of its segments and neurons); f3 position=0.5,0.5,0.5; f3 direction=0,1,0; ?f scale=1 (size, default: 1); p:creatures file=creatures/angled_worm.json | Adds a creature from a file
+/StoreCreatureSettings | - | s settings=soft (name for the values); p:creatures file=creatures/angled_worm.json | Reads the values of a creature file, such as stiffnesses and neurons, and keeps them under a name
+/ApplyCreatureSettings | - | s settings=soft; s creature=creature0; ?f mix=1 ~0,1 (0: no change, 1: completely, default: 1) | Transfers stored values to a creature with the same body
+/ApplyCreatureSettings | a | s settings 1=soft; s settings 2=stiff; s creature=creature0; f mix=0.5 ~0,1 (0: the first settings, 1: the second ones) | Gives a creature a mixture of two stored settings
+/StoreCreatureData | - | s creature=creature0 | Has no effect, and is not necessary any more. The original software needed it
+
+== Simulation | Simulation | 1
+/SetSpringSimStepSize | A | f step size=0.05 ~0,0.1 | Duration of a simulation step. Larger: faster movements, but the simulation can become unstable
+/SetSpringSimStepCount | A | i steps=50 ~0,200 (0 to 1000) | Number of simulation steps in each frame. Larger: faster movements, but more computing time. 0: everything stands still
+/SetGravity | A | f3 gravity=0,0,0 | Direction and strength of the gravity. In the scenes on the stage, positive y is down. With the ground plane, whose normal points along positive y, gravity needs a negative y, such as -0.001
+/SetMedium | A | m:Original,Physical medium | How the water slows down and propels creatures: as in the original software, or physically more correct, see [evolution.md](evolution.md#medium)
+/SetDamping | A | f damping=0.1 ~0,1 | How much all movements are slowed down (only for the original medium)
+/SetViscosityScale | A | f viscosity=0.02 ~0,0.2 | Viscosity of the water (only for the original medium)
+/SetPropulsionScale | A | f propulsion=0.02 ~0,0.2 | How strongly body movements propel a creature (only for the original medium)
+/SetMediumDrag | A | f drag=3 ~0,10 (not negative) | Resistance of the water along the body (only for the physical medium)
+/SetMediumDragRatio | A | f ratio=2 ~0,10 (not negative) | How much larger the resistance across the body is (only for the physical medium)
+/SetGroundActive | A | b active=0 | Switches the ground plane on or off, see [evolution.md](evolution.md#ground)
+/SetGroundHeight | A | f height=0 ~-1,2 | Distance of the ground plane from the origin, along its normal
+/SetGroundNormal | A | f3 normal=0,1,0 (not zero) | Direction that points upwards, away from the ground. Can make a slope
+/SetGroundFriction | A | f friction=0.8 ~0,2 (not negative) | How well creatures can push themselves off the ground. 0: ice, 1: rubber
+/ClearSimulation | - | | Removes all creatures, neurons, motors, sensors and boundaries
+/RemoveCreature | - | s name=creature0 (regular expression without `_reg_`) | Removes all segments and neurons whose names contain this text
+
+== Segments | Body segments | 1
+/SetBodySegmentSpringLength | a | t segment=arm; i spring=-1; f length=0.05 ~0,0.2 | Rest length of a spring
+/SetBodySegmentSpringLengthStiffness | a | t segment=arm; i spring=-1; f stiffness=0.9 ~0,1 | How strongly a spring returns to its rest length
+/SetBodySegmentSpringDirStiffness | a | t segment=arm; i spring=-1; f stiffness=0.1 ~0,1 | How strongly a spring returns to its rest direction. Small: soft, large: stiff
+/SetBodySegmentSpringDamping | a | t segment=arm; i spring=-1; f damping=0.3 ~0,1 | How much oscillations of a spring are reduced
+/SetBodySegmentSpringTwistStiffness | a | t segment=arm; i spring=-1; f stiffness=0.1 ~0,1 | How strongly a spring resists twisting (only for an AngleSpring)
+/SetBodySegmentSpringType | - | t segment=arm; i spring=-1; m:DirSpring,AngleSpring type | Type of a spring: with a rest direction (DirSpring), or with two rest angles and a twist (AngleSpring)
+/SetBodySegmentPointMass | a | t segment=arm; i mass point=-1; f mass=0.1 ~0,1 | Mass of a mass point. Releases it if it was fixed
+/SetBodySegmentWidth | a | t segment=arm; i mass point=-1; f width=1 ~0,10 | Width of a segment at a mass point
+/SetBodySegmentWidth | - | t segment=arm; l f* widths=1. 2. 1. | Widths of the mass points, from the root to the tip. If there are fewer values than points, the last one is repeated
+/SetBodySegmentDir | a | t segment=arm; i spring=-1; f3 direction=0,1,0 | Rest direction of a spring, relative to the previous one
+/SetBodySegmentSpringDir | a | t segment=arm; i spring=-1; f3 direction=0,1,0 | The same as /SetBodySegmentDir
+/AddBodySegmentDir | - | t segment=arm; i spring=-1; f3 change=0.1,0,0 | Adds something to the rest direction of a spring
+
+== Configure | Body segments | 2
+/ConfigureBodySegmentPointMass | a | t segment=arm; f mass=0.1 ~0,1 | Mass of the mass points that are added later
+/ConfigureBodySegmentSpringLength | a | t segment=arm; f length=0.05 ~0,0.2 | Rest length of the springs that are added later
+/ConfigureBodySegmentSpringLengthStiffness | a | t segment=arm; f stiffness=0.9 ~0,1 | Length stiffness of the springs that are added later
+/ConfigureBodySegmentSpringDirStiffness | a | t segment=arm; f stiffness=0.1 ~0,1 | Direction stiffness of the springs that are added later
+/ConfigureBodySegmentSpringDamping | a | t segment=arm; f damping=0.3 ~0,1 | Damping of the springs that are added later
+/ConfigureBodySegmentWidth | a | t segment=arm; f width=1 ~0,10 | Width of what is added later
+/ConfigureBodySegmentSpringTwistStiffness | a | t segment=arm; f stiffness=0.1 ~0,1 | Twist stiffness of the springs that are added later
+/ConfigureBodySegmentSpringType | - | t segment=arm; m:DirSpring,AngleSpring type | Type of the springs that are added later
+/ConfigureBodySegmentProperties | - | t segment=arm; f mass=0.1; f length=0.05; f length stiffness=0.9; f direction stiffness=0.1; f damping=0.3; f width=1 | All these values for what is added later, in one message
+
+== Structure | Body segments | 3
+/AddBodySegment | - | f3 position=0.5,0.5,0.5 (of the root); f3 direction=0,0.05,0 (also sets the length of the first spring); b fixed=1 (1: the root can't move); f width=1; 0 | Creates a body segment with one spring, and gives it a name such as segment0
+/AddBodySegment | - | s name=arm (must be new); f3 position=0.5,0.5,0.5 (of the root); f3 direction=0,0.05,0 (also sets the length of the first spring); b fixed=1 (1: the root can't move); f width=1; 0 | Creates a body segment with one spring
+/AddBodySegment | - | s name=hand (must be new); f3 direction=0.05,0,0 (relative to the previous segment); f width=1; s previous segment=arm; i mass point=-1 (-1: tip); 0 | Creates a body segment that grows out of another one
+/AddBodySegment | - | s name=finger (must be new); s previous segment=arm; i mass point=-1 (-1: tip); f3 direction=-0.05,0,0; f width=1; f width at the root=1; 0 | The same, with a separate width at the root
+/ExtendBodySegment | - | t segment=arm; f3 direction=0,0.05,0; 0 | Adds a spring at the tip of a segment. The direction is relative to the last spring, and its length is the length of the new spring
+/ExtendBodySegment | - | t segment=arm; f3 direction=0,0.05,0; f width=1 (at the new tip); f previous width=-1 (at the previous tip, negative: keep); 0 | The same, with widths
+/ExtendBodySegment | - | t segment=arm; f3 direction=0,0.05,0; f width=1; f previous width=-1 (negative: keep); f mass=0.1; f length stiffness=0.9; f direction stiffness=0.1; f damping=0.3; 0 | The same, with all properties of the new spring
+/ShrinkBodySegment | - | t segment=arm; ?i springs=1 (default: 1); 0 | Removes springs at the tip. If none are left, the whole segment is removed
+/RemoveBodySegment | - | t segment=arm | Removes body segments
+/FractureBodySegment | - | s segment=arm; i mass point=1 (not the first or last one); s new name=broken_arm | Breaks a segment into two at a mass point
+/AppendBodySegments | - | t segment=arm; t other segment=broken_arm | Moves the other segment to the tip of the first one, and makes them a single segment
+/AttachBodySegments | - | t segment=arm; t other segment=hand; ?i mass point=-1 (of the first segment, -1 or left out: tip) | Attaches the root of the other segment to the first one
+/DetachBodySegments | - | t segment=arm | Detaches a segment from all others
+/DetachBodySegments | - | t segment=arm; t other segment=hand | Detaches two segments from each other
+/ChangeBodySegment | - | t segment=arm; L masses=0.1 0.1; L lengths=0.05; L directions=0. 1. 0. (three numbers for each spring); L widths=1. 1.; L length stiffnesses=0.9; L direction stiffnesses=0.1; L dampings=0.3 | Gives a segment a new shape. There must be one more mass and width than springs
+
+== Movement | Movement | 1
+/SetBodySegmentPosition | a | t segment=arm; f3 center=0.5,0.5,0.5 | Moves segments. Several segments are moved together
+/SetBodySegmentDirection | a | t segment=arm; f3 direction=0,1,0 (not zero) | Turns segments around their center
+/SetPointPosition | a | t segment=arm; i mass point=0; f3 position=0.5,0.5,0.5 | Moves a mass point to a position
+/ChangePointPosition | - | t segment=arm; i mass point=0; f3 offset=0.1,0,0 | Moves a mass point by an offset
+/SetBodySegmentAttraction | - | t segment=arm; i mass point=1; f3 position=0.5,0.5,0.5; f force=0.001 | Pulls a mass point towards a position, for one simulation step only. A negative force pushes it away
+/AddPointAttraction | - | s name=attraction0; s segment=arm; i mass point=1; f3 position=0.5,0.5,0.5; f force=0.001 | Pulls a mass point towards a position, until the attraction is removed. Replaces an attraction with the same name
+/ChangePointAttraction | a | t attraction=attraction0; f3 position=0.5,0.5,0.5; f force=0.001 ~-0.01,0.01 | Changes position and force of an attraction
+/RemovePointAttraction | - | t attraction=attraction0 | Removes an attraction
+
+== Neurons | Neurons | 1
+/CreateNeuron | - | f activity=0; f minimum=0; f maximum=1; f gain=0.1; f decay=0; f fire threshold=1; f fire decay=1; i refractory period=0 (steps) | Creates a neuron, and gives it a name such as neuron0. The values are explained below
+/CreateNeuron | - | s name=neuron0 (must be new); f activity=0; f minimum=0; f maximum=1; f gain=0.1; f decay=0; f fire threshold=1; f fire decay=1; i refractory period=0 (steps) | Creates a neuron
+/RemoveNeuron | - | t neuron=neuron0 | Removes a neuron, and also the motor and sensor with the same name
+/SetNeuronActivity | a | t neuron=neuron0; f activity=0.5 ~-1,1 | Current activity
+/AddNeuronActivity | - | t neuron=neuron0; f activity=0.1 | Adds something to the current activity
+/SetNeuronMinActivity | a | t neuron=neuron0; f minimum=0 ~-2,2 | Lower limit of the activity
+/SetNeuronMaxActivity | a | t neuron=neuron0; f maximum=1 ~-2,2 | Upper limit of the activity
+/SetNeuronGain | a | t neuron=neuron0; f gain=0.1 ~0,1 | Activity that is added in each step
+/SetNeuronDecay | a | t neuron=neuron0; f decay=0 ~0,1 | Activity that is subtracted in each step
+/SetNeuronFireThreshold | a | t neuron=neuron0; f threshold=1 ~-2,2 | Activity at which the neuron fires, and sends its activity to its connections
+/SetNeuronFireDecay | a | t neuron=neuron0; f decay=1 ~0,2 | Activity that the neuron loses when it fires
+/SetNeuronRefractoryPeriod | a | t neuron=neuron0; i steps=0 ~0,100 (0 to 1000000) | Steps after firing in which the neuron can't fire again
+/ConnectNeurons | - | t from neuron=neuron0; t to neuron=neuron1; f scale=1; i delay=1 (steps) | Connects neurons. With patterns, all of the first are connected with all of the second ones
+/DisconnectNeurons | - | t from neuron=neuron0; t to neuron=neuron1 | Removes the connections between neurons
+/SetNeuralConnectionScale | a | t from neuron=neuron0; t to neuron=neuron1; f scale=1 ~-2,2 | Strength of a connection. Negative: reduces the activity of the second neuron
+/SetNeuralConnectionDelay | a | t from neuron=neuron0; t to neuron=neuron1; i delay=1 ~0,100 (0 to 1000000) | Number of steps until a signal arrives
+
+== Motors | Motors and sensors | 1
+/CreateDirMotor | - | s name=motor0 (must be new); s neuron=neuron0; s segment=arm; i spring=0; f3 minimum direction=-1,1,0; f3 maximum direction=1,1,0 | A neuron controls the rest direction of a spring
+/CreateAngleMotor | - | s name=motor1 (must be new); s neuron=neuron0; s segment=arm; i spring=0; f3 minimum angles=-0.5,0,0; f3 maximum angles=0.5,0,0 (angle 1, angle 2 and twist in radians) | A neuron controls the rest angles of a spring (only for an AngleSpring)
+/CreateLengthMotor | - | s name=motor2 (must be new); s neuron=neuron0; s segment=arm; i spring=0; f minimum length=0.03; f maximum length=0.07 | A neuron controls the rest length of a spring
+/RemoveMotor | - | t motor=motor0 | Removes motors
+/SetMotorDir | a | t motor=motor0; f3 minimum direction=-1,1,0; f3 maximum direction=1,1,0 | Directions for the neural activities 0 and 1
+/SetMotorAngle | a | t motor=motor1; f3 minimum angles=-0.5,0,0; f3 maximum angles=0.5,0,0 (radians) | Angles for the neural activities 0 and 1
+/SetMotorLength | a | t motor=motor2; f minimum length=0.03; f maximum length=0.07 | Lengths for the neural activities 0 and 1
+/SetMotorEffectScale | a | t motor=motor0; f scale=1 ~0,1 | How fast the motor is. 0: it does nothing, 1: it reaches its new value in one step
+
+== Sensors | Motors and sensors | 2
+/CreateDirSensor | - | s name=sensor0 (must be new); s neuron=neuron0; s segment=arm; i spring=0; f3 minimum direction=-0.2,-0.2,0; f3 maximum direction=0.2,0.2,0 | A neuron feels how much the direction of a spring differs from its rest direction. Components with equal minimum and maximum are ignored
+/CreateAngleSensor | - | s name=sensor1 (must be new); s neuron=neuron0; s segment=arm; i spring=0; f3 minimum angles=-0.5,0,0; f3 maximum angles=0.5,0,0 (angle 1, angle 2 and twist in radians) | A neuron feels how much the angles of a spring differ from its rest angles (only for an AngleSpring)
+/CreateLengthSensor | - | s name=sensor2 (must be new); s neuron=neuron0; s segment=arm; i spring=0; f minimum length=-0.02; f maximum length=0.02 | A neuron feels how much shorter than its rest length a spring is (negative: longer)
+/CreateTouchSensor | - | s name=sensor3 (must be new); s neuron=neuron0; s segment=arm; i spring=0; ?f minimum touch=0 (default: 0); ?f maximum touch=1 (default: 1) | A neuron feels how long the end of a spring touches the ground or a boundary in each frame, see [evolution.md](evolution.md#touch-sensors)
+/RemoveSensor | - | t sensor=sensor0 | Removes sensors
+/SetSensorDir | a | t sensor=sensor0; f3 minimum direction=-0.2,-0.2,0; f3 maximum direction=0.2,0.2,0 | Differences that correspond to the lowest and highest neural activity
+/SetSensorAngle | a | t sensor=sensor1; f3 minimum angles=-0.5,0,0; f3 maximum angles=0.5,0,0 (radians) | Differences that correspond to the lowest and highest neural activity
+/SetSensorLength | a | t sensor=sensor2; f minimum length=-0.02; f maximum length=0.02 | Differences that correspond to the lowest and highest neural activity
+/SetSensorTouch | a | t sensor=sensor3; f minimum touch=0; f maximum touch=1 (0: not at all, 1: during the whole frame) | Durations of touch that correspond to the lowest and highest neural activity. If the minimum is larger, the sensor is active while nothing is touched
+
+== Boundaries | Boundaries | 1
+/AddBoundary | - | s name=box; l f2* points=0. 0. 1. 0. 1. 1. 0. 1. (x and y of each point); ?b outer=1 (1: creatures stay inside, 0: outside) | Creates a boundary. If one with this name exists, it gets the new points
+/RemoveBoundary | - | t boundary=box | Removes boundaries
+/SetBoundaryContour | - | t boundary=box; l f2* points=0. 0. 1. 0. 1. 1. 0. 1. (x and y of each point) | Changes the points of a boundary
+/SetBoundaryDepth | a | t boundary=box; f2 minimum and maximum=0,1 | Extent of a boundary along z
+/SetBoundaryOuter | a | t boundary=box; b outer=1 (1: creatures stay inside, 0: outside) | On which side of the boundary creatures stay
+/SetBoundaryActive | a | t boundary=box; b active=1 | Switches a boundary on or off
+/SetBoundaryCollisionActive | a | t boundary=box; b active=1 | Whether creatures collide with the boundary
+/SetBoundaryRepulsionActive | a | t boundary=box; b active=0 | Whether the boundary pushes creatures away from a distance
+/SetBoundaryWrapActive | a | t boundary=box; b active=0 | Whether creatures that leave on one side come back on the other side. Only works without collisions
+/SetBoundaryRepulsionDistance | a | t boundary=box; f distance=0.1 ~0,1 | Distance at which the repulsion begins
+/SetBoundaryRepulsionAmount | a | t boundary=box; f amount=0.001 ~0,0.01 | Force of the repulsion at the boundary. It decreases to zero at the repulsion distance
+/SetBoundaryFriction | a | t boundary=box; f friction=0 ~0,2 | 0: collisions as in the original software. Larger: a solid surface on which creatures can walk, see [evolution.md](evolution.md#boxes-with-friction)
+/AddBoundaryAssignment | - | s boundary=box | The boundary affects all segments, also those that are added later
+/AddBoundaryAssignment | - | t segment=arm; s boundary=box | The boundary affects these segments
+/RemoveBoundaryAssignment | - | | Boundaries don't affect anything any more
+/RemoveBoundaryAssignment | - | s boundary=box | The boundary doesn't affect any segments any more
+/RemoveBoundaryAssignment | - | t segment=arm; s boundary=box | The boundary doesn't affect these segments any more
+/SetBoundaryRegionColor | a | f4 red green blue alpha=0.2,0.2,0.2,1 | Color of the area of all boundaries
+/SetBoundaryRegionColor | a | t boundary=box; f4 red green blue alpha=0.2,0.2,0.2,1 | Color of the area of a boundary
+/SetBoundaryRegionVisibility | a | b visible=1 | Shows or hides the areas of all boundaries
+/SetBoundaryRegionVisibility | a | t boundary=box; b visible=1 | Shows or hides the area of a boundary
+
+== Skeletons | Skeletons | 1
+/SetSkeletonFormat | - | i tracker=0; p:formats format=Kinect (`Kinect`, `Mediapipe`, `XSensLive`, or another file) | Names and order of the joints that the tracker sends
+/SetSkeletonTrackerActive | a | i tracker=0; b active=1 | Shows or hides the skeletons of a tracker
+/SetSkeletonTrackerPositionOffset | a | i tracker=0; f3 offset=0,0,0 | Moves the skeletons, after scaling
+/SetSkeletonTrackerPositionScale | a | i tracker=0; f3 scale=1,1,1 | Scales the skeletons. Negative values mirror them
+/SetSkeletonXYFlipped | a | i tracker=0; b flipped=0 | Exchanges x and y
+/AddSkeletonAttachment | - | s name=attachment0; s segment=arm; i mass point=0; i skeleton=0; p:joints joint=Head | A mass point follows a joint of a skeleton
+/AddSkeletonAttachment | - | s name=attachment1; s segment=arm; i spring=0; i skeleton=0; p:joints joint 1=LeftShoulder; p:joints joint 2=LeftElbow; f offset=0 (distance between joint 2 and the spring); b mirrored=0 (1: the spring is turned around) | A spring extends the bone between two joints
+/SetSkeletonAttachmentOffset | a | t attachment=attachment1; f offset=0 ~0,0.5 | Changes the distance between joint 2 and the spring
+/RemoveSkeletonAttachment | - | t attachment=attachment0 | Removes attachments
+
+== Senders | What the app sends | 1
+/RegisterBodySegment | - | m:BodySender,CollisionSender sender; t segment=arm | Sends `/name` with x, y, z of each mass point of these segments
+/DeregisterBodySegment | - | m:BodySender,CollisionSender sender; t segment=arm | Stops sending them
+/RegisterNeuron | - | m:BodySender,CollisionSender sender; t neuron=neuron0 | Sends `/name` with the activity of these neurons
+/DeregisterNeuron | - | m:BodySender,CollisionSender sender; t neuron=neuron0 | Stops sending them
+/RegisterCollisions | - | m:CollisionSender,BodySender sender; t segment=arm; s boundary=box | Sends `/Collision` with segment, mass point, boundary and position when these segments touch the boundary
+/DeregisterCollisions | - | ?m:CollisionSender,BodySender sender; t segment=arm; s boundary=box | Stops sending them
+/RegisterRepulsions | - | m:CollisionSender,BodySender sender; t segment=arm; s boundary=box | Sends `/Repulsion` with segment, mass point, boundary, position and force
+/DeregisterRepulsions | - | ?m:CollisionSender,BodySender sender; t segment=arm; s boundary=box | Stops sending them
+
+== Look | Appearance | 1
+/HrSurfaceScale | A | f brightness=1 ~0,4 | Surfaces in the sharp picture
+/HrTransWireScale | A | f brightness=1 ~0,4 | Lines across the body in the sharp picture
+/HrLongWireScale | A | f brightness=0 ~0,4 | Lines along the body in the sharp picture
+/HRLineWidthScale | A | f width=1 ~0,10 | Width of the lines in the sharp picture
+/BlurLrSurfaceScale | A | f brightness=1 ~0,4 | Surfaces in the glow
+/BlurLrTransWireScale | A | f brightness=1 ~0,4 | Lines across the body in the glow
+/BlurLrLongWireScale | A | f brightness=0 ~0,4 | Lines along the body in the glow
+/LRLineWidthScale | A | f width=1 ~0,10 | Width of the lines in the glow
+/FinalScale | A | f brightness=1 ~0,4 | Brightness of the whole picture, including the background
+/SegmentLineWidth | A | f width=1 ~0,5 | Width of the lines of body segments
+/WingLineWidth | A | f width=0.1 ~0,5 | Width of the lines of wings
+/SetBGColor | A | f4 red green blue alpha=0,0,0,1 | Color of the background. Alpha has no effect
+/SetLightPos | A | f3 position=1,1,0 | Position of the light, relative to the camera
+/SetLightDiffuseScale | A | f diffuse=0.5 ~0,2 | Strength of the light on surfaces that face it
+/SetLightAmbientScale | A | f ambient=0.2 ~0,2 | Strength of the light that is everywhere
+/SetLightSpecularScale | A | f specular=0.5 ~0,2 | Strength of the highlights
+/SetLightSpecularPow | A | f power=20 ~1,100 | Size of the highlights. Larger: smaller highlights
+/SetSegmentImageIndex | a | i image=0 (0: the first one) | Selects the texture of body segments
+/SetWingImageIndex | a | i image=0 (0: the first one) | Selects the texture of wings
+/ToggleRenderBoundaries | - | | Shows or hides the lines of the boundaries
+/ToggleRenderSkeletons | - | | Shows or hides the skeletons
+
+== Styles | Appearance | 2
+/SegmentColor | a | f4 red green blue alpha=1,1,1,1; t segment=-1 | Color of body segments
+/SegmentTextureOffset | a | f2 offset=0,0; t segment=-1 | Where the texture begins
+/SegmentTextureScale | a | f2 scale=1,1; t segment=-1 | How quickly the texture changes along and across the segment
+/SegmentTextureColorScale | a | f scale=1 ~0,1; t segment=-1 | Influence of the texture on the color. 0: none, 1: full
+/SegmentTextureAlphaScale | a | f scale=1 ~0,1; t segment=-1 | Influence of the texture on the transparency. 0: none, 1: full
+/SegmentWidthScale | a | f scale=1 ~0,10; t segment=-1 | Width with which segments are drawn
+/SegmentTwistStripeScale | a | f scale=0.8 ~0,1; t segment=-1 | Visibility of the stripes that show the twist of AngleSprings. 0: none, 1: full
+/AddWing | - | l s* segments=arm hand (at least two) | Creates a wing, a surface between these segments
+/RemoveWing | - | l s* segments=arm hand | Removes the wing between these segments
+/WingColor | a | f4 red green blue alpha=1,1,1,1; w wing=-1 | Color of wings
+/WingTextureOffset | a | f2 offset=0,0; w wing=-1 | Where the texture begins
+/WingTextureScale | a | f2 scale=1,1; w wing=-1 | How quickly the texture changes
+/WingTextureColorScale | a | f scale=1 ~0,1; w wing=-1 | Influence of the texture on the color. 0: none, 1: full
+/WingTextureAlphaScale | a | f scale=1 ~0,1; w wing=-1 | Influence of the texture on the transparency. 0: none, 1: full
