@@ -19,18 +19,11 @@ public:
     std::string name() const override { return "letters"; }
     bool usesOutlines() const override { return false; }
 
-    int stateCount() const override;
-    std::string stateName(int pState) const override;
-    float fadeTime(int pState) const override;
-    void applyState(int pFromState, int pToState, float pMix) const override;
-    float segmentAlpha(const std::string& pSegmentName, int pState) const override;
-    float widthScale(int pState) const override;
-
-    static int letterCount() { return 8; }
     static std::string boxName(int pLetter) { return "boundary" + std::to_string(3 + pLetter); }
 
 protected:
-    void buildScene(const std::string& pDataFolder) override;
+    Vectorf<3> creaturePosition(int pCreatureIndex) const override;
+    void buildScene() override;
 };
 
 } // namespace pl

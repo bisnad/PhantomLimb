@@ -19,17 +19,15 @@ public:
     std::string name() const override { return "humanoid"; }
     bool usesOutlines() const override { return false; }
     bool usesSkeletons() const override { return true; }
-
-    int stateCount() const override;
-    std::string stateName(int pState) const override;
-    float fadeTime(int pState) const override;
     void applyState(int pFromState, int pToState, float pMix) const override;
 
-    static int attachmentCount(); ///< points of the creature that follow a joint
-    static std::string attachmentName(int pIndex);
-
 protected:
-    void buildScene(const std::string& pDataFolder) override;
+    std::vector<SceneSettings::SpecialKey> specialKeys() const override;
+
+    float growTime() const; ///< seconds until the whole creature is grown
+    void setLengths(float pGrowTime) const;
+
+    void buildScene() override;
 };
 
 } // namespace pl

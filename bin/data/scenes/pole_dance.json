@@ -1,0 +1,37 @@
+{
+  "SimulationFile": "simulations/ultrastiffNoSwim.json",
+
+  "OutlinesAreObstacles": true,
+  "Boundaries": [
+    { "Name": "boundary0", "Area": [ 0.0, 0.0, 2.0, 1.6 ], "CollisionActive": true },
+    { "Name": "boundary1", "Area": [ 0.0, 0.0, 1.0, 1.6 ], "CollisionActive": true },
+    { "Name": "boundary2", "Area": [ 1.0, 0.0, 2.0, 1.6 ], "CollisionActive": true },
+    { "Name": "trackBoundary*", "RepulsionActive": true }
+  ],
+
+  "Creatures": [
+    { "File": "creatures/poles/pole.json", "Count": 8, "Position": [ -0.25, 0.55 ], "Direction": [ 0.0, 1.0, 0.0 ] }
+  ],
+  "CreatureSettings": {
+    "settings1": "creatures/poles/Generation1_Phenotype7_Handpicked.json",
+    "settings2": "creatures/poles/Generation0_Phenotype9_Handpicked.json",
+    "settings3": "creatures/poles/Generation100_Phenotype7.json",
+    "settings4": "creatures/poles/Generation64_Phenotype16.json"
+  },
+  "Segments": [
+    { "Name": "*", "SpringLengthStiffness": 1.0, "SpringDirStiffness": 1.0, "SpringDamping": 0.1, "PointMass": 0.06, "MotorMaxLength": 0.001 },
+    { "Name": "*_segment1", "MotorMaxLength": 0.03 }
+  ],
+  "Special": {
+    "StartJoints": [ "LeftElbow", "LeftKnee", "Neck", "LeftShoulder", "RightKnee", "RightElbow", "RightHip", "RightElbow" ],
+    "EndJoints": [ "LeftHand", "RightShoulder", "Head", "RightShoulder", "LeftHip", "RightHand", "LeftElbow", "LeftElbow" ]
+  },
+
+  "States": [
+    { "Name": "still", "CreatureSettings": "settings0" },
+    { "Name": "swinging", "CreatureSettings": "settings1" },
+    { "Name": "lively", "CreatureSettings": "settings2" },
+    { "Name": "trembling", "CreatureSettings": "settings3" },
+    { "Name": "lashing", "CreatureSettings": "settings4" }
+  ]
+}

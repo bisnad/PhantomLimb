@@ -16,7 +16,6 @@ class FlockForksScene : public FlockScene
 {
 public:
     std::string name() const override { return "flock of forks"; }
-    FlockSettings settings() const override;
 };
 
 } // namespace pl

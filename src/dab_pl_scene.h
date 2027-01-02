@@ -3,6 +3,7 @@
 
 #pragma once
 
+#include "dab_pl_scene_settings.h"
 #include "dab_pl_sim_boundary.h"
 
 #include <memory>
@@ -39,24 +40,29 @@ public:
     virtual bool usesOutlines() const { return true; } ///< creatures react to the outlines of persons
     virtual bool usesSkeletons() const { return false; } ///< creatures are attached to persons
 
-    /// How visible a body segment is, between 0 (not drawn) and 1. Scenes without states have only state 0.
-    virtual float segmentAlpha(const std::string& pSegmentName, int pState) const { return 1.0f; }
+    /// How visible a body segment is, between 0 (not drawn) and 1.
+    float segmentAlpha(const std::string& pSegmentName, int pState) const;
 
     /// How wide the body segments are drawn, compared with other scenes.
-    virtual float widthScale(int pState) const { return 1.0f; }
+    float widthScale(int pState) const { return mSettings.states()[pState].mLineWidth; }
 
     // The states of a scene follow each other during a performance. They change the settings of creatures and boundaries.
 
-    virtual int stateCount() const { return 0; } ///< 0: the scene has no states
-    virtual std::string stateName(int pState) const { return ""; }
-    virtual float fadeTime(int pState) const { return 0.0f; } ///< seconds until this state is reached
+    int stateCount() const { return static_cast<int>(mSettings.states().size()); } ///< 0 before build()
+    std::string stateName(int pState) const { return mSettings.states()[pState].mName; }
+    float fadeTime(int pState) const { return mSettings.states()[pState].mFadeTime; } ///< seconds until this state is reached
 
     /// Changes the scene gradually from one state (pMix = 0) to another (pMix = 1).
-    virtual void applyState(int pFromState, int pToState, float pMix) const {}
+    virtual void applyState(int pFromState, int pToState, float pMix) const;
 
-    /// pDataFolder contains the folders "creatures", "simulations" and "scenes".
+    /// The file with the settings of this scene, in the folder "scenes". It is loaded each time the scene is built.
+    std::string fileName() const;
+
+    int creatureCount() const;
+
     /// Adds everything to the simulation, and replaces the settings of the simulation. Remove the existing creatures
-    /// first. Throws a SerializeException if a file is missing. In this case, a part of the scene can exist already.
+    /// first. Throws a SerializeException if a file is missing or not valid. In this case, a part of the scene can exist already.
+    /// pDataFolder contains the folders "creatures", "simulations" and "scenes".
     void build(const std::string& pDataFolder);
 
     static float width() { return 2.0f; }
@@ -72,19 +78,23 @@ public:
     static std::vector<std::unique_ptr<Scene>> all();
 
 protected:
-    virtual void buildScene(const std::string& pDataFolder) = 0;
+    /// Values in the settings file that only this scene knows.
+    virtual std::vector<SceneSettings::SpecialKey> specialKeys() const { return {}; }
 
-    /// An outer boundary as high as the stage that has no effect yet.
-    static Boundary stageBoundary(const std::string& pName, float pMinX, float pMaxX);
+    /// Creates everything else. The settings are loaded, and the boundaries exist.
+    virtual void buildScene() = 0;
 
-    static void addTrackBoundaries(bool pObstacles);
+    /// Where a creature begins if the settings contain no area.
+    virtual Vectorf<3> creaturePosition(int pCreatureIndex) const;
 
-    /// For all length motors of a segment. The rest length of a spring is the maximum multiplied with the activity of the
-    /// motor, which is 0.5 if its neuron gets no input.
-    static void setMaxMotorLength(BodySegment& pSegment, float pMaxLength);
+    /// Adds all creatures in the settings, with the values of the first state. They need at least pSegmentCount segments with
+    /// the names "segment0", "segment1" and so on.
+    void restoreCreatures(int pSegmentCount);
 
     /// Moves the end of each spring to where the spring wants it, beginning at the root. Longer springs are left out.
     static void straighten(const BodySegment& pSegment, float pMaxRestLength = 1e6f);
+
+    SceneSettings mSettings;
 };
 
 } // namespace pl

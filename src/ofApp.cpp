@@ -296,7 +296,7 @@ void ofApp::openNextScene()
 		mMessage = "scene: " + scene.name() + (scene.usesSkeletons()
 			? ". A demo dancer moves until you press y, or until a tracker sends a skeleton. j shows the skeleton."
 			: scene.usesOutlines() ? ". Outlines of persons move through it until you press y, and can be set with OSC." : ".");
-		if (scene.stateCount() > 0) mMessage += " 1 to " + ofToString(scene.stateCount()) + ": states.";
+		if (scene.stateCount() > 1) mMessage += " 1 to " + ofToString(scene.stateCount()) + ": states.";
 	}
 	catch (const std::runtime_error& exception)
 	{

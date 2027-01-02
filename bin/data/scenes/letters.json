@@ -1,0 +1,51 @@
+{
+  "SimulationFile": "simulations/softSim2.json",
+  "Simulation": {
+    "SpringStepSize": 0.02,
+    "SpringStepCount": 5,
+    "Damping": 0.0,
+    "ViscosityScale": 0.1645,
+    "PropulsionScale": 1.0
+  },
+
+  "OutlinesAreObstacles": true,
+  "Boundaries": [
+    { "Name": "boundary0", "Area": [ 0.0, 0.0, 2.0, 1.6 ], "Active": false, "CollisionActive": false, "WrapActive": true },
+    { "Name": "boundary1", "Area": [ 0.0, 0.0, 1.0, 1.6 ], "Active": false, "CollisionActive": false, "WrapActive": true },
+    { "Name": "boundary2", "Area": [ 1.0, 0.0, 2.0, 1.6 ], "Active": false, "CollisionActive": false, "WrapActive": true },
+    { "Name": "boundary3", "Area": [ 1.15, 0.1, 1.25, 0.3 ], "Depth": [ 0.0, 0.02 ] },
+    { "Name": "boundary4", "Area": [ 1.35, 0.1, 1.45, 0.3 ], "Depth": [ 0.0, 0.02 ] },
+    { "Name": "boundary5", "Area": [ 1.55, 0.1, 1.65, 0.3 ], "Depth": [ 0.0, 0.02 ] },
+    { "Name": "boundary6", "Area": [ 1.75, 0.1, 1.85, 0.3 ], "Depth": [ 0.0, 0.02 ] },
+    { "Name": "boundary7", "Area": [ 1.15, 0.4, 1.25, 0.6 ], "Depth": [ 0.0, 0.02 ] },
+    { "Name": "boundary8", "Area": [ 1.35, 0.4, 1.45, 0.6 ], "Depth": [ 0.0, 0.02 ] },
+    { "Name": "boundary9", "Area": [ 1.55, 0.4, 1.65, 0.6 ], "Depth": [ 0.0, 0.02 ] },
+    { "Name": "boundary10", "Area": [ 1.75, 0.4, 1.85, 0.6 ], "Depth": [ 0.0, 0.02 ] }
+  ],
+
+  "Creatures": [
+    { "File": "creatures/stars/Generation48_Phenotype0.json", "Count": 8, "Direction": [ 1.0, 0.0, 0.0 ], "Scale": 0.1 }
+  ],
+  "Segments": [
+    { "Name": "*", "SpringLengthStiffness": 0.6097, "SpringDirStiffness": 0.2637, "MotorMinLength": 0.0, "MotorMaxLength": 0.58 }
+  ],
+
+  "States": [
+    {
+      "Name": "first letter",
+      "FadeTime": 1.0,
+      "LineWidth": 0.3,
+      "Boundaries": [ { "Name": "boundary10", "Area": [ 1.603, 1.283, 1.703, 1.483 ] } ],
+      "Segments": [ { "Name": "*", "Alpha": 0.0 }, { "Name": "creature7_*", "Alpha": 1.0 } ]
+    },
+    {
+      "Name": "letter moves up",
+      "FadeTime": 5.0,
+      "LineWidth": 0.3,
+      "Segments": [ { "Name": "*", "Alpha": 0.0 }, { "Name": "creature7_*", "Alpha": 1.0 } ]
+    },
+    { "Name": "all letters", "FadeTime": 4.0, "LineWidth": 0.3 },
+    { "Name": "small letters", "FadeTime": 20.0, "LineWidth": 0.3, "Segments": [ { "Name": "*", "MotorMaxLength": 0.01 } ] },
+    { "Name": "gone", "FadeTime": 5.0, "LineWidth": 0.0, "Segments": [ { "Name": "*", "MotorMaxLength": 0.01, "Alpha": 0.0 } ] }
+  ]
+}

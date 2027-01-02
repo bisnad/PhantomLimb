@@ -116,8 +116,6 @@
     <ClCompile Include="src\dab_pl_sim_ground.cpp" />
     <ClCompile Include="src\dab_pl_evo_walker_builder.cpp" />
     <ClCompile Include="src\dab_pl_scene_flock.cpp" />
-    <ClCompile Include="src\dab_pl_scene_flock_forks.cpp" />
-    <ClCompile Include="src\dab_pl_scene_flock_poles.cpp" />
     <ClCompile Include="src\dab_pl_scene_hair.cpp" />
     <ClCompile Include="src\dab_pl_scene_hand.cpp" />
     <ClCompile Include="src\dab_pl_scene_humanoid.cpp" />

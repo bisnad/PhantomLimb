@@ -271,27 +271,48 @@ of the control patch (`Scene24_Monster_control_new`, October 2017):
 
 ## Settings files
 
-The values of a scene are in `bin/data/scenes`, for example in `rain.json`. So far, only the rain has such a file. The values of
-the other scenes are still in their classes. The app reads the file each time the scene is opened, so it doesn't have to be
-built or started again after a change.
+The values of each scene are in `bin/data/scenes`, in a file with the name of the scene, such as `pole_dance.json`. The app reads
+it each time the scene is opened, so it doesn't have to be built or started again after a change.
 
 | Part | Content |
 | --- | --- |
 | `SimulationFile` | settings of the simulation, such as `simulations/softSim2.json` |
 | `Simulation` | values that replace those of this file: `SpringStepSize`, `SpringStepCount`, `Gravity`, `Damping`, `ViscosityScale`, `PropulsionScale` |
 | `OutlinesAreObstacles` | `true`: creatures stay outside of the outlines of persons. `false`: inside |
-| `Boundaries` | `Name`, `Area`, `Active`, `CollisionActive`, `RepulsionActive`, `WrapActive`, `RepulsionDistance`, `RepulsionAmount`. `trackBoundary0` to `trackBoundary9` exist in all scenes, and need no `Area` |
-| `Creatures` | `File`, `Count`, `Area` in which they start, `RandomSeed` (another number leads to other places), `Scale`, `MotorMinLength`, `MotorMaxLength`, `SpringLengthStiffness`, `Boundaries` that affect them |
-| `States` | `Name`, `FadeTime` in seconds, and the values of `Simulation` and `Boundaries` that are different in this state |
+| `Boundaries` | `Name`, `Area`, `Depth`, `Active`, `OuterBoundary` (`true`: creatures stay inside), `CollisionActive`, `RepulsionActive`, `WrapActive`, `RepulsionDistance`, `RepulsionAmount`. `trackBoundary0` to `trackBoundary9` exist in all scenes, and need no `Area` |
+| `Creatures` | `File`, `Count`, `Scale`, `Direction`, and where they start: all at a `Position`, on a `Line` from one point to another, or anywhere in an `Area`. Another `RandomSeed` leads to other places in this area |
+| `CreatureSettings` | files of other creatures whose behavior can be used in the states, with a name for each |
+| `Segments` | values for body segments: `SpringLength`, `SpringLengthStiffness`, `SpringDirStiffness`, `SpringDamping`, `PointMass`, `MotorMinLength`, `MotorMaxLength`, `Alpha` (0: not visible), and the `Boundaries` that affect them |
+| `Special` | values that only this scene knows, see below |
+| `States` | `Name`, `FadeTime` in seconds, `LineWidth`, and everything in `Simulation`, `Boundaries`, `Segments`, `Special` and `CreatureSettings` that is different in this state |
 
 - An `Area` is `[ x1, y1, x2, y2 ]`, with the smaller values first. y points downwards.
 - All states begin with the values in the upper part of the file, not with those of the state before.
-- Numbers change gradually during a fade. Something that is switched on is on from its beginning, and something that is switched
-  off is on until its end.
-- Values that are left out keep those of the simulation file, or the defaults of a boundary or creature.
+- Numbers change gradually during a fade. As in the original software, something is switched on at the end of a fade, and switched
+  off at its beginning.
+- Creatures are called `creature0`, `creature1` and so on, and their segments `creature0_segment0`. In the names of segments and
+  boundaries, `*` stands for any text: `*_segment1` is the second segment of all creatures. A list of names is possible, too.
+- If several entries fit to a segment, the last one that contains a value counts.
+- Values that are left out keep those of the simulation file, the creature, or the defaults of a boundary.
 - If there is a mistake, such as an unknown name, the scene isn't opened, and the app shows where it is.
+- `settings0` is the creature of the scene itself if it isn't in `CreatureSettings`. In the pole dance and the humanoid, `Segments`
+  only affect these settings. The other ones bring their own values.
 
-What makes a scene special is still in its class. For the rain, this is the random direction of each triangle.
+Values in `Special`:
+
+| Scene | Values |
+| --- | --- |
+| strings | `PullDown`: how far the lower ends are pulled down in the beginning |
+| hair | `Bend`: how much it can be bent, `RandomSeed`: for other hair, `MoveDown`: from the top to the floor |
+| pole dance | `StartJoints`, `EndJoints`: one for each pole |
+| hand | `Joints`: the lower arm, `Attached`, `FrontOnly`: stays in the front half |
+| humanoid | `SpineLengths`, `ArmLengths`, `LegLengths`: of the springs, `SpineJoints`, `ArmJoints`, `LegJoints`: which the mass points follow (empty: none), `SpineGrowTimes`, `LimbGrowTime`: seconds for each spring (relative to the `FadeTime`), `Grown`, `Attached` |
+| jelly | `Joints`: the bone that the tentacles continue, `Broken`, `Attached` |
+| small strings | `Height`: distance between the ends, `FreeMass`: of the ends when they are released, `Joint`, `Attached`, `PersonActive`: the outline has an effect, `Swims` |
+| flocks | `Target`: where they swim, `StartAngle`: added to this direction, because they don't swim straight |
+
+What happens with these values is in the class of the scene. Some classes need certain creatures, for example poles with three
+segments.
 
 ## Adding a scene
 
@@ -302,8 +323,8 @@ Derive a class from `Scene`, and add it to `Scene::all()`. Its files are in two 
 - `bin/data/simulations`: step size, damping, viscosity, gravity and so on. The files for the scenes contain no creatures. Their
   lists of neurons and segments are empty, but belong to the original format.
 
-The other values are in the settings file, or in the class. New scenes should have a settings file (see `RainScene` and
-`SceneSettings`).
+All other values are in the settings file, which must have the same name as the scene. `buildScene()` adds the creatures with
+`restoreCreatures()`. The simplest example is `MonsterScene`.
 
 ## Differences from the original software
 

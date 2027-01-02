@@ -14,10 +14,13 @@
 #include "dab_pl_scene_rain.h"
 #include "dab_pl_scene_small_strings.h"
 #include "dab_pl_scene_strings.h"
+#include "dab_pl_serialize_tools.h"
 #include "dab_pl_sim_body_segment.h"
 #include "dab_pl_sim_body_simulation.h"
-#include "dab_pl_sim_length_motor.h"
 #include "dab_pl_sim_mass_point.h"
+
+#include <algorithm>
+#include <random>
 
 using namespace dab;
 using namespace dab::pl;
@@ -33,11 +36,44 @@ const int sTrackBoundaryCount = 10;
 void
 Scene::build(const std::string& pDataFolder)
 {
+    mSettings.load(pDataFolder, fileName(), specialKeys());
+
     BodySimulation& simulation = BodySimulation::get();
     const int missingSkeletons = sSkeletonCount - static_cast<int>(simulation.skeletons().size());
     if (missingSkeletons > 0) simulation.addSkeletons(missingSkeletons);
 
-    buildScene(pDataFolder);
+    mSettings.build();
+    buildScene();
+}
+
+std::string
+Scene::fileName() const
+{
+    std::string result = name();
+    std::replace(result.begin(), result.end(), ' ', '_');
+    return result + ".json";
+}
+
+int
+Scene::creatureCount() const
+{
+    int result = 0;
+    for (const SceneSettings::Creatures& creatures : mSettings.creatures()) result += creatures.mCount;
+    return result;
+}
+
+float
+Scene::segmentAlpha(const std::string& pSegmentName, int pState) const
+{
+    const float alpha = mSettings.segmentValue(pSegmentName, SceneSettings::Segments::Alpha, pState);
+    return alpha < 0.0f ? 1.0f : alpha;
+}
+
+void
+Scene::applyState(int pFromState, int pToState, float pMix) const
+{
+    mSettings.applyState(pFromState, pToState, pMix);
+    mSettings.applySegments(pFromState, pToState, pMix);
 }
 
 std::string
@@ -66,23 +102,55 @@ Scene::all()
     return scenes;
 }
 
-Boundary
-Scene::stageBoundary(const std::string& pName, float pMinX, float pMaxX)
+Vectorf<3>
+Scene::creaturePosition(int pCreatureIndex) const
 {
-    Boundary boundary(pName, { Vectorf<2>(pMinX, 0.0f), Vectorf<2>(pMaxX, 0.0f), Vectorf<2>(pMaxX, height()), Vectorf<2>(pMinX, height()) });
-    boundary.setDepth(0.0f, 1.0f);
-    boundary.setCollisionActive(false);
+    int index = pCreatureIndex;
+    for (const SceneSettings::Creatures& creatures : mSettings.creatures())
+    {
+        if (index < creatures.mCount)
+        {
+            const Vectorf<2> position = creatures.mStart + (creatures.mEnd - creatures.mStart) * index / std::max(1, creatures.mCount - 1);
+            return Vectorf<3>(position.x(), position.y(), 0.0f);
+        }
+        index -= creatures.mCount;
+    }
 
-    return boundary;
+    return Vectorf<3>::Zero();
 }
 
 void
-Scene::setMaxMotorLength(BodySegment& pSegment, float pMaxLength)
+Scene::restoreCreatures(int pSegmentCount)
 {
-    for (MotorNeuron* motor : pSegment.motorNeurons())
+    BodySimulation& simulation = BodySimulation::get();
+    int index = 0;
+    for (const SceneSettings::Creatures& creatures : mSettings.creatures())
     {
-        LengthMotor* lengthMotor = dynamic_cast<LengthMotor*>(motor);
-        if (lengthMotor != nullptr) lengthMotor->setMaxLength(pMaxLength);
+        std::mt19937 generator(creatures.mRandomSeed); // the same places each time
+        std::uniform_real_distribution<float> x(creatures.mStart.x(), creatures.mEnd.x()), y(creatures.mStart.y(), creatures.mEnd.y());
+        for (int i = 0; i < creatures.mCount; ++i, ++index)
+        {
+            Vectorf<3> position = Vectorf<3>::Zero();
+            if (creatures.mRandom)
+            {
+                position.x() = x(generator);
+                position.y() = y(generator);
+            }
+            else position = creaturePosition(index);
+            SerializeTools::get().restoreCreature(creatures.mFile, "creature" + std::to_string(index), position, creatures.mDirection, creatures.mScale);
+
+            for (int segmentIndex = 0; segmentIndex < pSegmentCount; ++segmentIndex)
+            {
+                const BodySegment* segment = simulation.bodySegment(segmentName(index, segmentIndex));
+                if (segment == nullptr || segment->springs().empty()) throw SerializeException("the creatures of this scene need " + std::to_string(pSegmentCount) + " segments: " + creatures.mFile);
+            }
+        }
+    }
+
+    mSettings.applySegments(0, 0, 1.0f, true);
+    for (const BodySegment* segment : simulation.bodySegments())
+    {
+        for (const std::string& boundary : mSettings.segmentBoundaries(segment->name())) simulation.addBoundaryAssignment(segment->name(), boundary);
     }
 }
 
@@ -116,10 +184,4 @@ Scene::trackBoundaries(bool pObstacles)
     }
 
     return boundaries;
-}
-
-void
-Scene::addTrackBoundaries(bool pObstacles)
-{
-    for (const Boundary& boundary : trackBoundaries(pObstacles)) BodySimulation::get().addBoundary(boundary);
 }

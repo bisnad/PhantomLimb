@@ -19,14 +19,8 @@ public:
     std::string name() const override { return "monster"; }
     bool usesOutlines() const override { return false; }
 
-    int stateCount() const override;
-    std::string stateName(int pState) const override;
-    float fadeTime(int pState) const override;
-    void applyState(int pFromState, int pToState, float pMix) const override;
-    float widthScale(int pState) const override;
-
 protected:
-    void buildScene(const std::string& pDataFolder) override;
+    void buildScene() override;
 };
 
 } // namespace pl

@@ -1,0 +1,31 @@
+{
+  "SimulationFile": "simulations/softSim2.json",
+  "Simulation": {
+    "SpringStepSize": 0.07,
+    "SpringStepCount": 10,
+    "Damping": 0.0444,
+    "ViscosityScale": 0.0,
+    "PropulsionScale": 0.3863
+  },
+
+  "OutlinesAreObstacles": true,
+  "Boundaries": [
+    { "Name": "boundary0", "Area": [ 0.0, 0.0, 2.0, 1.6 ], "Active": false, "CollisionActive": false, "WrapActive": true },
+    { "Name": "boundary1", "Area": [ 0.0, 0.0, 1.0, 1.6 ], "Active": false, "CollisionActive": false, "WrapActive": true },
+    { "Name": "boundary2", "Area": [ 1.0, 0.0, 2.0, 1.6 ], "Active": false, "CollisionActive": false, "WrapActive": true },
+    { "Name": "boundary3", "Area": [ 2.5, 1.0, 3.1, 2.1 ], "CollisionActive": false, "WrapActive": true }
+  ],
+
+  "Creatures": [
+    { "File": "creatures/forks/Generation44_Phenotype5.json", "Count": 15, "Area": [ 2.5, 1.0, 3.1, 2.1 ], "RandomSeed": 4, "Direction": [ -0.5, -1.0, 0.0 ] }
+  ],
+  "Segments": [
+    { "Name": "*", "Boundaries": [ "boundary0" ] }
+  ],
+  "Special": { "Target": [ 0.0, 0.4 ], "StartAngle": 0.3 },
+
+  "States": [
+    { "Name": "waiting", "FadeTime": 0.0 },
+    { "Name": "released", "FadeTime": 3.0 }
+  ]
+}

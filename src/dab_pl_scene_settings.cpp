@@ -5,7 +5,9 @@
 #include "dab_pl_json_reader.h"
 #include "dab_pl_scene.h"
 #include "dab_pl_serialize_tools.h"
+#include "dab_pl_sim_body_segment.h"
 #include "dab_pl_sim_body_simulation.h"
+#include "dab_pl_sim_length_motor.h"
 #include "dab_pl_sim_spring_simulation.h"
 
 #include <algorithm>
@@ -19,6 +21,9 @@ namespace
 
 using Simulation = SceneSettings::Simulation;
 using State = SceneSettings::State;
+using Segments = SceneSettings::Segments;
+using Special = SceneSettings::Special;
+using SpecialKey = SceneSettings::SpecialKey;
 
 float
 readNumber(const JsonReader& pData, const std::string& pKey, float pDefault, float pMin)
@@ -35,6 +40,11 @@ readArea(const JsonReader& pData)
     const Vectorf<4> area = pData.vector<4>("Area");
     if (area[0] >= area[2] || area[1] >= area[3]) pData.child("Area").fail("must contain the smaller x and y, and then the larger ones");
     return { Vectorf<2>(area[0], area[1]), Vectorf<2>(area[2], area[3]) };
+}
+
+bool hasBoundary(const std::vector<Boundary>& pBoundaries, const std::string& pName)
+{
+    return std::any_of(pBoundaries.begin(), pBoundaries.end(), [&](const Boundary& pBoundary) { return SceneSettings::matches(pName, pBoundary.name()); });
 }
 
 void
@@ -59,61 +69,135 @@ readBoundaries(const JsonReader& pParent, std::vector<Boundary>& pBoundaries, bo
     if (!pParent.has("Boundaries")) return;
     for (const JsonReader& data : pParent.children("Boundaries"))
     {
-        std::vector<std::string> keys = { "Name", "Active", "CollisionActive", "RepulsionActive", "WrapActive", "RepulsionDistance", "RepulsionAmount" };
-        if (pAdd) keys.push_back("Area");
-        data.checkKeys(keys);
+        data.checkKeys({ "Name", "Area", "Depth", "Active", "OuterBoundary", "CollisionActive", "RepulsionActive", "WrapActive", "RepulsionDistance", "RepulsionAmount" });
 
-        const std::string name = data.get<std::string>("Name");
-        auto boundary = std::find_if(pBoundaries.begin(), pBoundaries.end(), [&](const Boundary& pBoundary) { return pBoundary.name() == name; });
-        if (boundary == pBoundaries.end())
+        for (const std::string& name : data.oneOrMore<std::string>("Name"))
         {
-            if (!pAdd) data.child("Name").fail("is not a boundary of this scene: " + name);
-            pBoundaries.push_back(Boundary(name, {}));
-            boundary = pBoundaries.end() - 1;
-            data.child("Area"); // must exist
-        }
+            if (!hasBoundary(pBoundaries, name))
+            {
+                if (!pAdd || name.find('*') != std::string::npos) data.child("Name").fail("is not a boundary of this scene: " + name);
+                data.child("Area"); // must exist
+                pBoundaries.push_back(Boundary(name, {}));
+            }
+            for (Boundary& boundary : pBoundaries)
+            {
+                if (!SceneSettings::matches(name, boundary.name())) continue;
 
-        if (data.has("Area"))
-        {
-            const std::array<Vectorf<2>, 2> area = readArea(data);
-            boundary->setVertices({ area[0], Vectorf<2>(area[1].x(), area[0].y()), area[1], Vectorf<2>(area[0].x(), area[1].y()) });
+                if (data.has("Area"))
+                {
+                    const std::array<Vectorf<2>, 2> area = readArea(data);
+                    boundary.setVertices({ area[0], Vectorf<2>(area[1].x(), area[0].y()), area[1], Vectorf<2>(area[0].x(), area[1].y()) });
+                }
+                if (data.has("Depth"))
+                {
+                    const Vectorf<2> depth = data.vector<2>("Depth");
+                    boundary.setDepth(depth[0], depth[1]);
+                }
+                boundary.setActive(data.get<bool>("Active", boundary.active()));
+                boundary.setOuterBoundary(data.get<bool>("OuterBoundary", boundary.outerBoundary()));
+                boundary.setCollisionActive(data.get<bool>("CollisionActive", boundary.collisionActive()));
+                boundary.setRepulsionActive(data.get<bool>("RepulsionActive", boundary.repulsionActive()));
+                boundary.setWrapActive(data.get<bool>("WrapActive", boundary.wrapActive()));
+                boundary.setRepulsionDistance(readNumber(data, "RepulsionDistance", boundary.repulsionDistance(), 0.0f));
+                boundary.setRepulsionAmount(readNumber(data, "RepulsionAmount", boundary.repulsionAmount(), 0.0f));
+            }
         }
-        boundary->setActive(data.get<bool>("Active", boundary->active()));
-        boundary->setCollisionActive(data.get<bool>("CollisionActive", boundary->collisionActive()));
-        boundary->setRepulsionActive(data.get<bool>("RepulsionActive", boundary->repulsionActive()));
-        boundary->setWrapActive(data.get<bool>("WrapActive", boundary->wrapActive()));
-        boundary->setRepulsionDistance(readNumber(data, "RepulsionDistance", boundary->repulsionDistance(), 0.0f));
-        boundary->setRepulsionAmount(readNumber(data, "RepulsionAmount", boundary->repulsionAmount(), 0.0f));
     }
 }
 
 SceneSettings::Creatures
-readCreatures(const JsonReader& pData, const std::string& pDataFolder, const std::vector<Boundary>& pBoundaries)
+readCreatures(const JsonReader& pData, const std::string& pDataFolder)
 {
-    pData.checkKeys({ "File", "Count", "Area", "RandomSeed", "Scale", "MotorMinLength", "MotorMaxLength", "SpringLengthStiffness", "Boundaries" });
+    pData.checkKeys({ "File", "Count", "Scale", "Direction", "Position", "Line", "Area", "RandomSeed" });
 
     SceneSettings::Creatures creatures;
     creatures.mFile = pDataFolder + "/" + pData.get<std::string>("File");
     creatures.mCount = pData.get<int>("Count", creatures.mCount);
     if (creatures.mCount < 1) pData.child("Count").fail("is too small");
-    const std::array<Vectorf<2>, 2> area = readArea(pData);
-    creatures.mMin = area[0];
-    creatures.mMax = area[1];
-    creatures.mRandomSeed = pData.get<int>("RandomSeed", creatures.mRandomSeed);
-    creatures.mScale = readNumber(pData, "Scale", creatures.mScale, 0.00001f);
-    creatures.mMotorMinLength = readNumber(pData, "MotorMinLength", creatures.mMotorMinLength, 0.0f);
-    creatures.mMotorMaxLength = readNumber(pData, "MotorMaxLength", creatures.mMotorMaxLength, 0.0f);
-    creatures.mSpringLengthStiffness = readNumber(pData, "SpringLengthStiffness", creatures.mSpringLengthStiffness, 0.0f);
-    if (pData.has("Boundaries")) creatures.mBoundaries = pData.list<std::string>("Boundaries");
-    for (const std::string& name : creatures.mBoundaries)
+    creatures.mScale = readNumber(pData, "Scale", creatures.mScale, 0.000001f);
+    if (pData.has("Direction"))
     {
-        if (std::none_of(pBoundaries.begin(), pBoundaries.end(), [&](const Boundary& pBoundary) { return pBoundary.name() == name; }))
-        {
-            pData.child("Boundaries").fail("contains a boundary that is not in this scene: " + name);
-        }
+        creatures.mDirection = pData.vector<3>("Direction").normalized();
+        if (creatures.mDirection.norm() < 0.5f) pData.child("Direction").fail("must not be zero");
+    }
+
+    if (pData.has("Position") + pData.has("Line") + pData.has("Area") > 1) pData.fail("must contain only one of Position, Line and Area");
+    if (pData.has("Position")) creatures.mStart = creatures.mEnd = pData.vector<2>("Position");
+    if (pData.has("Line"))
+    {
+        const Vectorf<4> line = pData.vector<4>("Line");
+        creatures.mStart = Vectorf<2>(line[0], line[1]);
+        creatures.mEnd = Vectorf<2>(line[2], line[3]);
+    }
+    if (pData.has("Area"))
+    {
+        const std::array<Vectorf<2>, 2> area = readArea(pData);
+        creatures.mStart = area[0];
+        creatures.mEnd = area[1];
+        creatures.mRandom = true;
+        creatures.mRandomSeed = pData.get<int>("RandomSeed", creatures.mRandomSeed);
     }
 
     return creatures;
+}
+
+void
+readSegments(const JsonReader& pParent, State& pState, bool pBoundaries)
+{
+    if (!pParent.has("Segments")) return;
+    const std::array<const char*, Segments::ValueCount> names = { "SpringLength", "SpringLengthStiffness", "SpringDirStiffness", "SpringDamping", "PointMass", "MotorMinLength", "MotorMaxLength", "Alpha" };
+    std::vector<std::string> keys(names.begin(), names.end());
+    keys.push_back("Name");
+    if (pBoundaries) keys.push_back("Boundaries");
+
+    for (const JsonReader& data : pParent.children("Segments"))
+    {
+        data.checkKeys(keys);
+        Segments segments;
+        segments.mNames = data.oneOrMore<std::string>("Name");
+        for (int value = 0; value < Segments::ValueCount; ++value) segments.mValues[value] = readNumber(data, names[value], -1.0f, 0.0f);
+
+        segments.mHasBoundaries = data.has("Boundaries");
+        if (segments.mHasBoundaries) segments.mBoundaries = data.list<std::string>("Boundaries");
+        for (const std::string& name : segments.mBoundaries)
+        {
+            const bool exists = std::any_of(pState.mBoundaries.begin(), pState.mBoundaries.end(), [&](const Boundary& pBoundary) { return pBoundary.name() == name; });
+            if (!exists) data.child("Boundaries").fail("contains a boundary that is not in this scene: " + name);
+        }
+        pState.mSegments.push_back(segments);
+    }
+}
+
+void
+readSpecials(const JsonReader& pParent, std::map<std::string, Special>& pSpecials, const std::vector<SpecialKey>& pKeys, bool pComplete)
+{
+    std::vector<std::string> names;
+    for (const SpecialKey& key : pKeys) names.push_back(key.mName);
+    if (!pParent.has("Special"))
+    {
+        if (pComplete && !pKeys.empty()) pParent.child("Special");
+        return;
+    }
+    const JsonReader data = pParent.child("Special");
+    data.checkKeys(names);
+
+    for (const SpecialKey& key : pKeys)
+    {
+        if (!data.has(key.mName))
+        {
+            if (pComplete) data.child(key.mName); // must exist
+            continue;
+        }
+
+        Special special;
+        if (key.mType == SpecialKey::Type::Number) special.mNumbers = data.oneOrMore<float>(key.mName);
+        else if (key.mType == SpecialKey::Type::Switch) special.mNumbers = { data.get<bool>(key.mName) ? 1.0f : 0.0f };
+        else special.mTexts = data.oneOrMore<std::string>(key.mName);
+
+        const int count = static_cast<int>(special.mNumbers.size() + special.mTexts.size());
+        if (key.mCount >= 0 && count != key.mCount) data.child(key.mName).fail("must have " + std::to_string(key.mCount) + (key.mCount == 1 ? " value" : " values"));
+        pSpecials[key.mName] = special;
+    }
 }
 
 /// pGet returns a value of a state, and pSet is called with the value during the fade. Does nothing if all states are equal.
@@ -126,7 +210,7 @@ fade(const std::vector<State>& pStates, int pFrom, int pTo, float pMix, const Ge
 
     const float from = pGet(pStates[pFrom]);
     const float to = pGet(pStates[pTo]);
-    pSet(pMix >= 1.0f ? to : from + (to - from) * pMix);
+    pSet(from + (to - from) * pMix);
 }
 
 /// The same for something that can be on or off.
@@ -137,19 +221,19 @@ change(const std::vector<State>& pStates, int pFrom, int pTo, float pMix, const 
     const bool first = pGet(pStates[0]);
     if (std::all_of(pStates.begin(), pStates.end(), [&](const State& pState) { return pGet(pState) == first; })) return;
 
-    pSet(pGet(pStates[pTo]) || (pMix < 1.0f && pGet(pStates[pFrom])));
+    pSet(pGet(pStates[pTo]) && (pMix >= 1.0f || pGet(pStates[pFrom])));
 }
 
 } // namespace
 
 void
-SceneSettings::load(const std::string& pDataFolder, const std::string& pName)
+SceneSettings::load(const std::string& pDataFolder, const std::string& pName, const std::vector<SpecialKey>& pSpecialKeys)
 {
     const std::string name = "scenes/" + pName;
     const std::string text = SerializeTools::load(pDataFolder + "/" + name);
     try
     {
-        deserialize(text, pDataFolder);
+        deserialize(text, pDataFolder, pSpecialKeys);
     }
     catch (const SerializeException& exception)
     {
@@ -158,11 +242,11 @@ SceneSettings::load(const std::string& pDataFolder, const std::string& pName)
 }
 
 void
-SceneSettings::deserialize(const std::string& pText, const std::string& pDataFolder)
+SceneSettings::deserialize(const std::string& pText, const std::string& pDataFolder, const std::vector<SpecialKey>& pSpecialKeys)
 {
     const nlohmann::json json = JsonReader::parse(pText);
     const JsonReader data(json, "");
-    data.checkKeys({ "SimulationFile", "Simulation", "OutlinesAreObstacles", "Boundaries", "Creatures", "States" });
+    data.checkKeys({ "SimulationFile", "Simulation", "OutlinesAreObstacles", "Boundaries", "Creatures", "CreatureSettings", "Segments", "Special", "States" });
 
     SceneSettings result;
     result.mSimulationFile = SerializeFormat::readSimulation(SerializeTools::load(pDataFolder + "/" + data.get<std::string>("SimulationFile")));
@@ -180,16 +264,32 @@ SceneSettings::deserialize(const std::string& pText, const std::string& pDataFol
     start.mBoundaries = Scene::trackBoundaries(data.get<bool>("OutlinesAreObstacles", true));
     readBoundaries(data, start.mBoundaries, true);
 
-    for (const JsonReader& creatures : data.children("Creatures")) result.mCreatures.push_back(readCreatures(creatures, pDataFolder, start.mBoundaries));
+    readSegments(data, start, true);
+    readSpecials(data, start.mSpecials, pSpecialKeys, true);
+
+    for (const JsonReader& creatures : data.children("Creatures")) result.mCreatures.push_back(readCreatures(creatures, pDataFolder));
+    if (data.has("CreatureSettings"))
+    {
+        const JsonReader files = data.child("CreatureSettings");
+        for (const std::string& name : files.keys()) result.mCreatureSettings[name] = pDataFolder + "/" + files.get<std::string>(name);
+    }
 
     for (const JsonReader& stateData : data.children("States"))
     {
-        stateData.checkKeys({ "Name", "FadeTime", "Simulation", "Boundaries" });
+        stateData.checkKeys({ "Name", "FadeTime", "LineWidth", "CreatureSettings", "Simulation", "Boundaries", "Segments", "Special" });
         State state = start;
         state.mName = stateData.get<std::string>("Name");
         state.mFadeTime = readNumber(stateData, "FadeTime", 0.0f, 0.0f);
+        state.mLineWidth = readNumber(stateData, "LineWidth", state.mLineWidth, 0.0f);
+        state.mCreatureSettings = stateData.get<std::string>("CreatureSettings", state.mCreatureSettings);
+        if (stateData.has("CreatureSettings") && state.mCreatureSettings != "settings0" && result.mCreatureSettings.count(state.mCreatureSettings) == 0)
+        {
+            stateData.child("CreatureSettings").fail("is not in the list at the beginning of the file: " + state.mCreatureSettings);
+        }
         readSimulation(stateData, state.mSimulation);
         readBoundaries(stateData, state.mBoundaries, false);
+        readSegments(stateData, state, false);
+        readSpecials(stateData, state.mSpecials, pSpecialKeys, false);
         result.mStates.push_back(state);
     }
     if (result.mStates.empty()) data.child("States").fail("must contain at least one state");
@@ -245,10 +345,122 @@ SceneSettings::applyState(int pFromState, int pToState, float pMix) const
         if (boundary == nullptr) continue; // removed with an OSC command
 
         onOff([index](const State& s) { return s.mBoundaries[index].active(); }, [&](bool v) { boundary->setActive(v); });
+        onOff([index](const State& s) { return s.mBoundaries[index].outerBoundary(); }, [&](bool v) { boundary->setOuterBoundary(v); });
         onOff([index](const State& s) { return s.mBoundaries[index].collisionActive(); }, [&](bool v) { boundary->setCollisionActive(v); });
         onOff([index](const State& s) { return s.mBoundaries[index].repulsionActive(); }, [&](bool v) { boundary->setRepulsionActive(v); });
         onOff([index](const State& s) { return s.mBoundaries[index].wrapActive(); }, [&](bool v) { boundary->setWrapActive(v); });
         number([index](const State& s) { return s.mBoundaries[index].repulsionDistance(); }, [&](float v) { boundary->setRepulsionDistance(v); });
         number([index](const State& s) { return s.mBoundaries[index].repulsionAmount(); }, [&](float v) { boundary->setRepulsionAmount(v); });
+
+        const auto vertices = [&](int pState) -> const std::vector<Vectorf<2>>& { return mStates[pState].mBoundaries[index].vertices(); };
+        bool moves = false;
+        for (size_t state = 1; state < mStates.size(); ++state) moves = moves || vertices(static_cast<int>(state)) != vertices(0);
+        if (!moves || vertices(pFromState).size() != vertices(pToState).size()) continue;
+        std::vector<Vectorf<2>> mixed;
+        for (size_t i = 0; i < vertices(pToState).size(); ++i) mixed.push_back(vertices(pFromState)[i] + (vertices(pToState)[i] - vertices(pFromState)[i]) * pMix);
+        boundary->setVertices(mixed);
     }
+}
+
+float
+SceneSettings::segmentValue(const std::string& pSegment, Segments::Value pValue, int pState) const
+{
+    std::vector<std::array<float, Segments::ValueCount>>& values = mSegmentValues[pSegment];
+    if (values.empty())
+    {
+        for (const State& state : mStates)
+        {
+            std::array<float, Segments::ValueCount> result;
+            result.fill(-1.0f);
+            for (const Segments& segments : state.mSegments)
+            {
+                const auto fits = [&](const std::string& pName) { return matches(pName, pSegment); };
+                if (std::none_of(segments.mNames.begin(), segments.mNames.end(), fits)) continue;
+                for (int value = 0; value < Segments::ValueCount; ++value)
+                {
+                    if (segments.mValues[value] >= 0.0f) result[value] = segments.mValues[value];
+                }
+            }
+            values.push_back(result);
+        }
+    }
+
+    return values[pState][pValue];
+}
+
+std::vector<std::string>
+SceneSettings::segmentBoundaries(const std::string& pSegment) const
+{
+    const std::vector<Segments>& list = mStates[0].mSegments;
+    for (auto segments = list.rbegin(); segments != list.rend(); ++segments)
+    {
+        if (!segments->mHasBoundaries) continue;
+        for (const std::string& name : segments->mNames)
+        {
+            if (matches(name, pSegment)) return segments->mBoundaries;
+        }
+    }
+
+    return {};
+}
+
+void
+SceneSettings::applySegments(int pFromState, int pToState, float pMix, bool pAll) const
+{
+    for (BodySegment* segment : BodySimulation::get().bodySegments())
+    {
+        for (int index = 0; index < Segments::ValueCount; ++index)
+        {
+            const Segments::Value key = static_cast<Segments::Value>(index);
+            const float to = segmentValue(segment->name(), key, pToState);
+            if (to < 0.0f || key == Segments::Alpha) continue; // the app draws the segments
+            const float from = segmentValue(segment->name(), key, pFromState);
+            if (from < 0.0f && pMix < 1.0f) continue;
+
+            bool changes = pAll;
+            for (size_t state = 1; state < mStates.size() && !changes; ++state) changes = segmentValue(segment->name(), key, static_cast<int>(state)) != segmentValue(segment->name(), key, 0);
+            if (!changes) continue;
+
+            const float value = from < 0.0f ? to : from + (to - from) * pMix;
+            if (key == Segments::Length) segment->setSpringLength(-1, value);
+            else if (key == Segments::LengthStiffness) segment->setSpringLengthStiffness(-1, value);
+            else if (key == Segments::DirStiffness) segment->setSpringDirStiffness(-1, value);
+            else if (key == Segments::Damping) segment->setSpringDamping(-1, value);
+            else if (key == Segments::PointMass) segment->setPointMass(-1, value);
+            for (MotorNeuron* motor : segment->motorNeurons())
+            {
+                LengthMotor* lengthMotor = dynamic_cast<LengthMotor*>(motor);
+                if (lengthMotor != nullptr && key == Segments::MotorMinLength) lengthMotor->setMinLength(value);
+                if (lengthMotor != nullptr && key == Segments::MotorMaxLength) lengthMotor->setMaxLength(value);
+            }
+        }
+    }
+}
+
+bool
+SceneSettings::matches(const std::string& pPattern, const std::string& pName)
+{
+    size_t pattern = 0, name = 0, star = std::string::npos, starName = 0;
+    while (name < pName.size())
+    {
+        if (pattern < pPattern.size() && pPattern[pattern] == '*')
+        {
+            star = pattern++;
+            starName = name;
+        }
+        else if (pattern < pPattern.size() && pPattern[pattern] == pName[name])
+        {
+            ++pattern;
+            ++name;
+        }
+        else if (star != std::string::npos) // the star stands for one more character
+        {
+            pattern = star + 1;
+            name = ++starName;
+        }
+        else return false;
+    }
+    while (pattern < pPattern.size() && pPattern[pattern] == '*') ++pattern;
+
+    return pattern == pPattern.size();
 }

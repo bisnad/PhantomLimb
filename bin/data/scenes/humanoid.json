@@ -1,0 +1,68 @@
+{
+  "SimulationFile": "simulations/ultrastiffNoSwim.json",
+  "Simulation": {
+    "SpringStepSize": 0.05,
+    "SpringStepCount": 100,
+    "Damping": 0.115,
+    "ViscosityScale": 0.0,
+    "PropulsionScale": 0.0
+  },
+
+  "OutlinesAreObstacles": true,
+  "Boundaries": [
+    { "Name": "boundary0", "Area": [ 0.0, 0.0, 2.0, 1.6 ], "Active": false, "CollisionActive": false },
+    { "Name": "boundary1", "Area": [ 0.0, 0.0, 1.0, 1.6 ], "Depth": [ 0.0, 0.01 ], "CollisionActive": true, "RepulsionActive": true, "RepulsionDistance": 0.1, "RepulsionAmount": 0.01 },
+    { "Name": "boundary2", "Area": [ 1.0, 0.0, 2.0, 1.6 ], "Active": false, "CollisionActive": false }
+  ],
+
+  "Creatures": [
+    { "File": "creatures/humanoids/humanoid_base_soft.json", "Position": [ 0.5, 0.55 ], "Direction": [ 0.0, 1.0, 0.0 ], "Scale": 0.01 }
+  ],
+  "CreatureSettings": {
+    "settings1": "creatures/humanoids/Generation7_Phenotype4_Handpicked.json",
+    "settings2": "creatures/humanoids/Generation9_Phenotype5_Handpicked.json",
+    "settings3": "creatures/humanoids/Generation5_Phenotype25_Handpicked.json"
+  },
+  "Segments": [
+    { "Name": "*", "SpringLengthStiffness": 1.0, "SpringDirStiffness": 0.2, "SpringDamping": 0.05, "Boundaries": [ "boundary1" ] }
+  ],
+  "Special": {
+    "SpineLengths": [ 0.03, 0.03, 0.1, 0.1 ],
+    "ArmLengths": [ 0.04, 0.1, 0.1, 0.01 ],
+    "LegLengths": [ 0.03, 0.11, 0.11, 0.03 ],
+    "SpineJoints": [ "Head", "", "Neck", "Torso" ],
+    "ArmJoints": [ "", "Shoulder", "Elbow", "Hand" ],
+    "LegJoints": [ "", "Hip", "Knee", "Foot" ],
+    "SpineGrowTimes": [ 0.5, 0.5, 1.0, 1.0 ],
+    "LimbGrowTime": 1.0,
+    "Grown": true,
+    "Attached": false
+  },
+
+  "States": [
+    { "Name": "seed", "FadeTime": 1.0, "CreatureSettings": "settings0", "Special": { "Grown": false } },
+    { "Name": "growing", "FadeTime": 7.0, "CreatureSettings": "settings0" },
+    { "Name": "dancer", "FadeTime": 2.0, "CreatureSettings": "settings0", "Special": { "Attached": true } },
+    {
+      "Name": "calm",
+      "FadeTime": 2.0,
+      "CreatureSettings": "settings1",
+      "Simulation": { "SpringStepSize": 0.02, "ViscosityScale": 0.0552, "PropulsionScale": 0.2003 },
+      "Boundaries": [ { "Name": "boundary1", "RepulsionDistance": 0.22, "RepulsionAmount": 0.002 } ]
+    },
+    {
+      "Name": "lively",
+      "FadeTime": 2.0,
+      "CreatureSettings": "settings2",
+      "Simulation": { "SpringStepSize": 0.02, "ViscosityScale": 0.0552, "PropulsionScale": 0.2003 },
+      "Boundaries": [ { "Name": "boundary1", "RepulsionDistance": 0.22, "RepulsionAmount": 0.002 } ]
+    },
+    {
+      "Name": "wild",
+      "FadeTime": 2.0,
+      "CreatureSettings": "settings3",
+      "Simulation": { "SpringStepSize": 0.02, "ViscosityScale": 0.0552, "PropulsionScale": 0.2003 },
+      "Boundaries": [ { "Name": "boundary1", "RepulsionDistance": 0.22, "RepulsionAmount": 0.002 } ]
+    }
+  ]
+}

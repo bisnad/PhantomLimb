@@ -1,0 +1,64 @@
+{
+  "SimulationFile": "simulations/softSim2.json",
+  "Simulation": {
+    "SpringStepSize": 0.06,
+    "SpringStepCount": 60,
+    "Damping": 0.0445,
+    "ViscosityScale": 0.0,
+    "PropulsionScale": 0.257
+  },
+
+  "OutlinesAreObstacles": false,
+  "Boundaries": [
+    { "Name": "boundary0", "Area": [ 0.0, 0.0, 2.0, 1.6 ], "CollisionActive": true, "RepulsionActive": true, "RepulsionDistance": 0.5, "RepulsionAmount": 0.0002 },
+    { "Name": "boundary1", "Area": [ 0.0, 0.0, 1.0, 1.6 ], "CollisionActive": true, "RepulsionActive": true, "RepulsionDistance": 0.398, "RepulsionAmount": 0.001 },
+    { "Name": "boundary2", "Area": [ 1.0, 0.0, 2.0, 1.6 ], "Active": false, "CollisionActive": false }
+  ],
+
+  "Creatures": [
+    { "File": "creatures/hands/hand_base_soft.json", "Position": [ 0.55, 0.55 ], "Direction": [ 1.0, 0.0, 0.0 ] }
+  ],
+  "CreatureSettings": {
+    "settings0": "creatures/hands/hand_base_soft.json",
+    "settings1": "creatures/hands/Generation1_Phenotype28.json",
+    "settings2": "creatures/hands/Generation4_Phenotype15.json",
+    "settings3": "creatures/hands/Generation6_Phenotype29.json",
+    "settings4": "creatures/hands/Generation1_Phenotype29_Handpicked.json"
+  },
+  "Segments": [
+    { "Name": "*", "Boundaries": [ "boundary0" ] },
+    { "Name": "creature0_segment0", "Alpha": 0.0 }
+  ],
+  "Special": { "Joints": [ "LeftElbow", "LeftHand" ], "Attached": false, "FrontOnly": true },
+
+  "States": [
+    { "Name": "swimming", "FadeTime": 1.0, "CreatureSettings": "settings3" },
+    {
+      "Name": "attached",
+      "FadeTime": 3.0,
+      "CreatureSettings": "settings3",
+      "Simulation": { "SpringStepCount": 2 },
+      "Special": { "Attached": true }
+    },
+    {
+      "Name": "stiff hand",
+      "FadeTime": 2.0,
+      "CreatureSettings": "settings0",
+      "Simulation": { "SpringStepCount": 70, "Damping": 0.0145, "PropulsionScale": 0.0 },
+      "Segments": [
+        { "Name": "*", "SpringLengthStiffness": 1.0, "SpringDirStiffness": 1.0, "MotorMaxLength": 0.0787 }
+      ],
+      "Special": { "Attached": true }
+    },
+    {
+      "Name": "soft hand",
+      "FadeTime": 0.05,
+      "CreatureSettings": "settings0",
+      "Simulation": { "SpringStepCount": 5, "Damping": 0.0145, "PropulsionScale": 0.0 },
+      "Segments": [
+        { "Name": "*", "SpringLengthStiffness": 1.0, "SpringDirStiffness": 1.0, "MotorMaxLength": 0.0787 }
+      ],
+      "Special": { "Attached": true, "FrontOnly": false }
+    }
+  ]
+}

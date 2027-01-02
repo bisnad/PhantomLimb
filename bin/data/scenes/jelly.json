@@ -1,0 +1,47 @@
+{
+  "SimulationFile": "simulations/softSwimSim.json",
+  "Simulation": { "Damping": 0.1006, "ViscosityScale": 0.1, "PropulsionScale": 0.1 },
+
+  "OutlinesAreObstacles": false,
+  "Boundaries": [
+    { "Name": "boundary0", "Area": [ 0.0, 0.0, 2.0, 1.6 ], "CollisionActive": true, "RepulsionActive": true, "RepulsionDistance": 0.001, "RepulsionAmount": 0.0 },
+    { "Name": "boundary1", "Area": [ 0.0, 0.0, 1.0, 1.6 ], "CollisionActive": true, "RepulsionActive": true, "RepulsionDistance": 0.001, "RepulsionAmount": 0.0 },
+    { "Name": "boundary2", "Area": [ 1.0, 0.0, 2.0, 1.6 ], "CollisionActive": true, "RepulsionActive": true, "RepulsionDistance": 0.001, "RepulsionAmount": 0.0 }
+  ],
+
+  "Creatures": [
+    { "File": "creatures/jellies/Jelly.json", "Position": [ 0.5, 0.5 ], "Direction": [ 0.0, 1.0, 0.0 ], "Scale": 1.5 }
+  ],
+  "Segments": [
+    { "Name": "*", "SpringDirStiffness": 0.27, "Boundaries": [ "boundary1" ] }
+  ],
+  "Special": { "Joints": [ "Neck", "Head" ], "Broken": false, "Attached": false },
+
+  "States": [
+    { "Name": "jellyfish", "FadeTime": 1.0 },
+    {
+      "Name": "broken",
+      "FadeTime": 0.5,
+      "Simulation": { "Damping": 0.2458, "ViscosityScale": 0.1419, "PropulsionScale": 0.4032 },
+      "Special": { "Broken": true }
+    },
+    {
+      "Name": "foot",
+      "FadeTime": 1.0,
+      "Simulation": { "Damping": 0.2458, "ViscosityScale": 0.1419, "PropulsionScale": 0.4032 },
+      "Special": { "Broken": true, "Attached": true, "Joints": [ "LeftKnee", "LeftFoot" ] }
+    },
+    {
+      "Name": "hand",
+      "FadeTime": 1.0,
+      "Simulation": { "Damping": 0.2458, "ViscosityScale": 0.1419, "PropulsionScale": 0.4032 },
+      "Special": { "Broken": true, "Attached": true, "Joints": [ "LeftElbow", "LeftHand" ] }
+    },
+    {
+      "Name": "head",
+      "FadeTime": 1.0,
+      "Simulation": { "Damping": 0.2458, "ViscosityScale": 0.1419, "PropulsionScale": 0.4032 },
+      "Special": { "Broken": true, "Attached": true, "Joints": [ "Neck", "Head" ] }
+    }
+  ]
+}

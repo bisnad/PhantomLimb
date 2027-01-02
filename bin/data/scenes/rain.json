@@ -14,8 +14,7 @@
     { "Name": "boundary0", "Area": [ 0.0, 0.0, 2.0, 1.6 ], "CollisionActive": false, "WrapActive": true },
     { "Name": "boundary1", "Area": [ 0.0, 0.0, 1.0, 1.6 ], "CollisionActive": false, "Active": false },
     { "Name": "boundary2", "Area": [ 1.0, 0.0, 2.0, 1.6 ], "CollisionActive": false, "Active": false },
-    { "Name": "trackBoundary0", "CollisionActive": false, "RepulsionActive": false, "RepulsionDistance": 0.0873, "RepulsionAmount": 0.5 },
-    { "Name": "trackBoundary1", "CollisionActive": false, "RepulsionActive": false, "RepulsionDistance": 0.0873, "RepulsionAmount": 0.5 }
+    { "Name": [ "trackBoundary0", "trackBoundary1" ], "CollisionActive": false, "RepulsionActive": false, "RepulsionDistance": 0.0873, "RepulsionAmount": 0.5 }
   ],
 
   "Creatures": [
@@ -24,12 +23,11 @@
       "Count": 40,
       "Area": [ 0.0, 0.0, 2.0, 1.6 ],
       "RandomSeed": 5,
-      "Scale": 1.5,
-      "MotorMinLength": 0.0,
-      "MotorMaxLength": 0.0531,
-      "SpringLengthStiffness": 0.563,
-      "Boundaries": [ "boundary0", "trackBoundary0", "trackBoundary1" ]
+      "Scale": 1.5
     }
+  ],
+  "Segments": [
+    { "Name": "*", "SpringLengthStiffness": 0.563, "MotorMinLength": 0.0, "MotorMaxLength": 0.0531, "Boundaries": [ "boundary0", "trackBoundary0", "trackBoundary1" ] }
   ],
 
   "States": [
@@ -38,8 +36,7 @@
       "Name": "persons",
       "FadeTime": 0.0,
       "Boundaries": [
-        { "Name": "trackBoundary0", "CollisionActive": true, "RepulsionActive": true },
-        { "Name": "trackBoundary1", "CollisionActive": true, "RepulsionActive": true }
+        { "Name": [ "trackBoundary0", "trackBoundary1" ], "CollisionActive": true, "RepulsionActive": true }
       ]
     },
     {

@@ -1,0 +1,82 @@
+{
+  "SimulationFile": "simulations/ultrastiffNoSwim.json",
+
+  "OutlinesAreObstacles": true,
+  "Boundaries": [
+    { "Name": "boundary0", "Area": [ 0.0, 0.0, 2.0, 1.6 ], "Active": false, "CollisionActive": false, "WrapActive": true, "RepulsionAmount": 0.0001 },
+    { "Name": "boundary1", "Area": [ 0.0, 0.0, 1.0, 1.6 ], "CollisionActive": false, "RepulsionDistance": 0.02 },
+    { "Name": "boundary2", "Area": [ 1.0, 0.0, 2.0, 1.6 ], "CollisionActive": false, "RepulsionDistance": 0.02 },
+    { "Name": "trackBoundary*", "CollisionActive": false, "RepulsionActive": true, "RepulsionDistance": 0.0085, "RepulsionAmount": 0.0015 }
+  ],
+
+  "Creatures": [
+    { "File": "creatures/poles/pole.json", "Count": 12, "Line": [ 0.05, 0.0, 0.95, 0.0 ], "Direction": [ 0.0, 1.0, 0.0 ] },
+    { "File": "creatures/poles/pole.json", "Count": 12, "Line": [ 1.05, 0.0, 1.95, 0.0 ], "Direction": [ 0.0, 1.0, 0.0 ] }
+  ],
+  "Segments": [
+    { "Name": [ "*_segment0", "*_segment2" ], "SpringLength": 0.0, "SpringLengthStiffness": 1.0, "SpringDirStiffness": 1.0, "SpringDamping": 0.3 },
+    { "Name": "*_segment1", "SpringLength": 0.0, "SpringLengthStiffness": 0.157, "SpringDirStiffness": 0.0, "SpringDamping": 0.3, "Boundaries": [ "trackBoundary0" ] },
+    {
+      "Name": [
+        "creature12_segment1", "creature13_segment1", "creature14_segment1", "creature15_segment1", "creature16_segment1", "creature17_segment1",
+        "creature18_segment1", "creature19_segment1", "creature20_segment1", "creature21_segment1", "creature22_segment1", "creature23_segment1"
+      ],
+      "Boundaries": [ "trackBoundary5" ]
+    }
+  ],
+  "Special": { "PullDown": 2.0 },
+
+  "States": [
+    { "Name": "straight", "FadeTime": 4.0 },
+    {
+      "Name": "floating",
+      "FadeTime": 4.0,
+      "Boundaries": [
+        { "Name": "trackBoundary*", "CollisionActive": true, "RepulsionDistance": 0.01, "RepulsionAmount": 0.0239 }
+      ],
+      "Segments": [
+        { "Name": "*_segment0", "SpringLength": 0.0, "SpringLengthStiffness": 0.0452, "SpringDirStiffness": 1.0 },
+        { "Name": "*_segment1", "SpringLength": 0.0168, "SpringLengthStiffness": 1.0, "SpringDirStiffness": 0.0 },
+        { "Name": "*_segment2", "SpringLength": 0.00045, "SpringLengthStiffness": 0.0419, "SpringDirStiffness": 1.0 }
+      ]
+    },
+    {
+      "Name": "lifted up",
+      "FadeTime": 4.0,
+      "Boundaries": [
+        { "Name": "trackBoundary*", "CollisionActive": true, "RepulsionDistance": 0.0095, "RepulsionAmount": 0.016 }
+      ],
+      "Segments": [
+        { "Name": "*_segment0", "SpringLength": 0.153, "SpringLengthStiffness": 0.0948, "SpringDirStiffness": 0.697 },
+        { "Name": "*_segment1", "SpringLength": 0.0616, "SpringLengthStiffness": 1.0, "SpringDirStiffness": 0.0 },
+        { "Name": "*_segment2", "SpringLength": 0.127, "SpringLengthStiffness": 0.0463, "SpringDirStiffness": 0.701 }
+      ]
+    },
+    {
+      "Name": "amoeba",
+      "FadeTime": 0.05,
+      "Boundaries": [
+        { "Name": "trackBoundary*", "CollisionActive": true, "OuterBoundary": true, "RepulsionAmount": 0.0002 }
+      ],
+      "Segments": [
+        { "Name": "*_segment0", "SpringLength": 0.458, "SpringLengthStiffness": 0.194, "SpringDirStiffness": 0.0935 },
+        { "Name": "*_segment1", "SpringLength": 0.126, "SpringLengthStiffness": 1.0, "SpringDirStiffness": 0.0 },
+        { "Name": "*_segment2", "SpringLength": 1.019, "SpringLengthStiffness": 0.0548, "SpringDirStiffness": 0.106 }
+      ]
+    },
+    {
+      "Name": "falling",
+      "FadeTime": 0.5,
+      "Simulation": { "Gravity": [ 0.0, 0.001, 0.0 ] },
+      "Boundaries": [
+        { "Name": "trackBoundary*", "CollisionActive": true, "OuterBoundary": true, "RepulsionAmount": 0.0002 }
+      ],
+      "Segments": [
+        { "Name": "*", "SpringLengthStiffness": 0.0, "SpringDirStiffness": 0.0 },
+        { "Name": "*_segment0", "SpringLength": 0.458 },
+        { "Name": "*_segment1", "SpringLength": 0.126 },
+        { "Name": "*_segment2", "SpringLength": 1.155, "SpringDamping": 0.03 }
+      ]
+    }
+  ]
+}

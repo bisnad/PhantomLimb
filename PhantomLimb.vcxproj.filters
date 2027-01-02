@@ -118,12 +118,6 @@
     <ClCompile Include="src\dab_pl_scene_flock.cpp">
       <Filter>src</Filter>
     </ClCompile>
-    <ClCompile Include="src\dab_pl_scene_flock_forks.cpp">
-      <Filter>src</Filter>
-    </ClCompile>
-    <ClCompile Include="src\dab_pl_scene_flock_poles.cpp">
-      <Filter>src</Filter>
-    </ClCompile>
     <ClCompile Include="src\dab_pl_scene_hair.cpp">
       <Filter>src</Filter>
     </ClCompile>

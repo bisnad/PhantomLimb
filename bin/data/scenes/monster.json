@@ -1,0 +1,33 @@
+{
+  "SimulationFile": "simulations/softSim2.json",
+  "Simulation": {
+    "SpringStepSize": 0.04,
+    "SpringStepCount": 5,
+    "Damping": 1.0,
+    "ViscosityScale": 0.6,
+    "PropulsionScale": 1.0
+  },
+
+  "OutlinesAreObstacles": true,
+  "Boundaries": [
+    { "Name": "boundary0", "Area": [ 0.0, 0.0, 2.0, 1.6 ], "CollisionActive": true, "RepulsionActive": true, "RepulsionDistance": 0.28, "RepulsionAmount": 0.029 },
+    { "Name": "boundary1", "Area": [ 0.0, 0.0, 1.0, 1.6 ], "Active": false, "CollisionActive": false, "RepulsionActive": true, "RepulsionDistance": 0.2, "RepulsionAmount": 0.2 },
+    { "Name": "boundary2", "Area": [ 1.0, 0.0, 2.0, 1.6 ], "Active": false, "CollisionActive": false, "RepulsionActive": true, "RepulsionDistance": 0.0, "RepulsionAmount": 0.0001 }
+  ],
+
+  "Creatures": [
+    { "File": "creatures/monsters/Generation2_Phenotype5_Handpicked.json", "Position": [ 0.55, 0.55 ], "Direction": [ 1.0, 0.0, 0.0 ] }
+  ],
+  "Segments": [
+    { "Name": "*", "SpringLengthStiffness": 0.362, "SpringDirStiffness": 0.4718, "SpringDamping": 0.3, "MotorMaxLength": 0.2, "Boundaries": [ "boundary0" ] },
+    { "Name": "creature0_segment0", "SpringLengthStiffness": 0.12, "SpringDirStiffness": 0.0 }
+  ],
+
+  "States": [
+    { "Name": "monster", "FadeTime": 1.0, "LineWidth": 1.0 },
+    { "Name": "thicker", "FadeTime": 10.0, "LineWidth": 2.6 },
+    { "Name": "very thick", "FadeTime": 10.0, "LineWidth": 4.4 },
+    { "Name": "wild", "FadeTime": 5.0, "LineWidth": 4.4, "Simulation": { "SpringStepSize": 0.05 } },
+    { "Name": "small", "FadeTime": 5.0, "LineWidth": 0.5, "Segments": [ { "Name": "*", "MotorMaxLength": 0.1 } ] }
+  ]
+}

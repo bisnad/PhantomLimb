@@ -19,6 +19,7 @@
 #include "dab_pl_scene_small_strings.h"
 #include "dab_pl_scene_strings.h"
 #include "dab_pl_serialize_exception.h"
+#include "dab_pl_serialize_tools.h"
 #include "dab_pl_sim_body_segment.h"
 #include "dab_pl_sim_body_simulation.h"
 #include "dab_pl_sim_length_motor.h"
@@ -151,7 +152,7 @@ TEST_CASE("strings are fixed at both ends and cross the stage")
 {
     SceneWorld world;
     StringsScene().build(world.folder);
-    const int count = 2 * StringsScene::stringCount();
+    const int count = 2 * 12;
     CHECK(world.body.bodySegments().size() == 3u * count);
 
     world.run(200);
@@ -178,7 +179,7 @@ TEST_CASE("strings are straight at the beginning")
     SceneWorld world;
     StringsScene().build(world.folder);
     world.run(200);
-    for (int i = 0; i < 2 * StringsScene::stringCount(); ++i)
+    for (int i = 0; i < 2 * 12; ++i)
     {
         CAPTURE(i);
         for (const Vec3& point : world.shape(i)) CHECK(std::abs(point.x() - world.first(i).position().x()) < 0.03f);
@@ -238,8 +239,9 @@ TEST_CASE("strings change gradually from one state to the next")
 TEST_CASE("outlines of persons push the strings in their half aside")
 {
     SceneWorld world;
-    StringsScene().build(world.folder);
-    StringsScene().applyState(0, 1, 1.0f); // straight strings don't collide
+    StringsScene scene;
+    scene.build(world.folder);
+    scene.applyState(0, 1, 1.0f); // straight strings don't collide
     world.run(200);
     // their motors bend them, but then they stay as they are
     const std::vector<Vec3> front = world.shape(5);
@@ -278,10 +280,10 @@ TEST_CASE("hair stands on the floor, and grows upwards")
 {
     SceneWorld world;
     HairScene().build(world.folder);
-    CHECK(world.body.bodySegments().size() == 3u * HairScene::hairCount());
+    CHECK(world.body.bodySegments().size() == 3u * 15);
 
     world.run(1500);
-    for (int i = 0; i < HairScene::hairCount(); ++i)
+    for (int i = 0; i < 15; ++i)
     {
         CAPTURE(i);
         CHECK(world.first(i).mass() == 0.0f);
@@ -322,7 +324,7 @@ TEST_CASE("persons push hair aside")
         person->setVertices({ Vectorf<2>(x - 0.1f, 0.5f), Vectorf<2>(x + 0.1f, 0.5f), Vectorf<2>(x + 0.1f, 1.59f), Vectorf<2>(x - 0.1f, 1.59f) });
         world.run(1);
     }
-    for (int i = 0; i < HairScene::hairCount(); ++i)
+    for (int i = 0; i < 15; ++i)
     {
         CAPTURE(i);
         for (const Vec3& point : world.shape(i))
@@ -484,7 +486,7 @@ TEST_CASE("a humanoid grows, follows a dancer, and moves on its own")
     // takes over the posture of the dancer
     fade(1, 2);
     run(33);
-    CHECK(world.body.skeletonAttachments().size() == static_cast<size_t>(HumanoidScene::attachmentCount()));
+    CHECK(world.body.skeletonAttachments().size() == static_cast<size_t>(15));
     const Skeleton& skeleton = *world.body.skeleton(0);
     CHECK((point(0, 0) - skeleton.jointPosition(SkeletonJoint::Head)).norm() < 0.01f);
     CHECK((point(1, 3) - skeleton.jointPosition(SkeletonJoint::LeftHand)).norm() < 0.01f);
@@ -613,7 +615,7 @@ TEST_CASE("small strings begin in the head, fill a person, are pushed away, and 
     SmallStringsScene scene;
     scene.build(world.folder);
     REQUIRE(scene.stateCount() == 10);
-    const int count = SmallStringsScene::stringCount();
+    const int count = 16;
     REQUIRE(world.body.bodySegments().size() == 3u * count);
 
     float personX = 0.5f;
@@ -718,16 +720,15 @@ TEST_CASE("small strings begin in the head, fill a person, are pushed away, and 
 
 TEST_CASE_TEMPLATE("flocks wait beside the stage, and cross it after their release", Flock, FlockPolesScene, FlockForksScene)
 {
-    const int count = FlockScene::creatureCount();
+    const int count = 15;
     Flock scene;
-    const FlockSettings settings = scene.settings();
-    const bool toRight = settings.mWaitingMax.x() < 0.0f;
+    const bool toRight = scene.name() == "flock of poles";
     for (int wait : { 0, 40 }) // seconds
     {
         CAPTURE(wait);
         SceneWorld world;
         scene.build(world.folder);
-        REQUIRE(world.body.bodySegments().size() == static_cast<size_t>(settings.mSegmentCount * count));
+        REQUIRE(world.body.bodySegments().size() == static_cast<size_t>((toRight ? 3 : 5) * count));
 
         /// How far x is on the way from the beginning (0) to the other end of the stage.
         const auto way = [&](float pX) { return toRight ? pX : Scene::width() - pX; };
@@ -863,7 +864,7 @@ TEST_CASE("letters stay in their boxes, move, and become small")
     LettersScene scene;
     scene.build(world.folder);
     REQUIRE(scene.stateCount() == 5);
-    const int count = LettersScene::letterCount();
+    const int count = 8;
     REQUIRE(world.body.bodySegments().size() == 8u * count);
 
     const auto points = [&](int pLetter)
@@ -989,6 +990,8 @@ TEST_CASE("the monster is compact, becomes wild, and calms down again")
     CHECK(run(4, 4, 5.0f) < 0.1f);
 }
 
+const std::vector<SceneSettings::SpecialKey> sSpecialKeys = { { "Speed", SceneSettings::SpecialKey::Type::Number, 2 }, { "Loud", SceneSettings::SpecialKey::Type::Switch } };
+
 /// A scene file with two boundaries and three states. Errors can be added with replacements.
 std::string settingsText(const std::string& pOld = "", const std::string& pNew = "")
 {
@@ -998,11 +1001,14 @@ std::string settingsText(const std::string& pOld = "", const std::string& pNew =
         "Boundaries": [
             { "Name": "box", "Area": [ 0, 0, 2, 1 ], "CollisionActive": false },
             { "Name": "trackBoundary3", "RepulsionAmount": 0.5 } ],
-        "Creatures": [ { "File": "creatures/poles/pole.json", "Area": [ 0, 0, 1, 1 ], "Boundaries": [ "box" ] } ],
+        "Creatures": [ { "File": "creatures/poles/pole.json", "Area": [ 0, 0, 1, 1 ] } ],
+        "Segments": [ { "Name": "*", "SpringDamping": 0.1, "Boundaries": [ "box" ] }, { "Name": [ "*_segment1", "x" ], "SpringDamping": 0.2, "SpringDirStiffness": 0.5 } ],
+        "CreatureSettings": { "settings1": "creatures/poles/pole.json" },
+        "Special": { "Speed": [ 1, 2 ], "Loud": true },
         "States": [
             { "Name": "start" },
             { "Name": "closed", "FadeTime": 2, "Simulation": { "Damping": 0.4 }, "Boundaries": [ { "Name": "box", "CollisionActive": true } ] },
-            { "Name": "closed2", "Simulation": { "SpringStepCount": 10 }, "Boundaries": [ { "Name": "box", "CollisionActive": true } ] } ] })";
+            { "Name": "closed2", "LineWidth": 0.5, "CreatureSettings": "settings1", "Segments": [ { "Name": "*", "SpringDamping": 0.4, "SpringLength": 0.3 } ], "Special": { "Loud": false }, "Simulation": { "SpringStepCount": 10 }, "Boundaries": [ { "Name": "box", "CollisionActive": true } ] } ] })";
     if (!pOld.empty())
     {
         REQUIRE(text.find(pOld) != std::string::npos);
@@ -1016,7 +1022,7 @@ TEST_CASE("settings files of scenes contain states that only mention what is dif
     SceneWorld world;
     SpringSimulation& springs = SpringSimulation::get();
     SceneSettings settings;
-    settings.deserialize(settingsText(), world.folder);
+    settings.deserialize(settingsText(), world.folder, sSpecialKeys);
     CHECK(world.body.boundaries().empty()); // nothing changes before build()
     REQUIRE(settings.states().size() == 3);
     CHECK(settings.states()[1].mName == "closed");
@@ -1037,33 +1043,76 @@ TEST_CASE("settings files of scenes contain states that only mention what is dif
     springs.setViscosityScale(0.7f); // for example an OSC command
     settings.applyState(0, 1, 0.5f);
     CHECK(springs.damping() == doctest::Approx(0.3f));
-    CHECK(box.collisionActive()); // from the beginning
+    CHECK(!box.collisionActive()); // switched on at the end
     settings.applyState(0, 1, 1.0f);
+    CHECK(box.collisionActive());
     CHECK(springs.damping() == doctest::Approx(0.4f));
 
     settings.applyState(1, 2, 0.5f);
     CHECK(springs.damping() == doctest::Approx(0.3f)); // back to the value at the beginning of the file
     CHECK(world.body.springStepCount() == 7);
+    CHECK(box.collisionActive()); // on in both states
     settings.applyState(1, 2, 1.0f);
     CHECK(box.collisionActive());
 
     settings.applyState(2, 0, 0.99f);
-    CHECK(box.collisionActive()); // until the end
+    CHECK(!box.collisionActive()); // switched off at the beginning
     settings.applyState(2, 0, 1.0f);
     CHECK(!box.collisionActive());
     CHECK(world.body.springStepCount() == 4);
     CHECK(springs.viscosityScale() == 0.7f);
 }
 
+TEST_CASE("settings files of scenes contain values of body segments and of a single scene")
+{
+    CHECK(SceneSettings::matches("*", "creature1_segment2"));
+    CHECK(SceneSettings::matches("*_segment1", "creature0_segment1"));
+    CHECK(!SceneSettings::matches("*_segment1", "creature0_segment11"));
+    CHECK(SceneSettings::matches("creature*_seg*1", "creature10_segment11"));
+    CHECK(!SceneSettings::matches("creature1_*", "creature10_segment1"));
+    CHECK(SceneSettings::matches("box", "box"));
+    CHECK(!SceneSettings::matches("box", "box2"));
+
+    SceneWorld world;
+    SceneSettings settings;
+    settings.deserialize(settingsText(), world.folder, sSpecialKeys);
+    CHECK(settings.numbers("Speed", 1) == std::vector<float>{ 1.0f, 2.0f });
+    CHECK(settings.on("Loud", 1));
+    CHECK(!settings.on("Loud", 2));
+    CHECK(settings.states()[1].mCreatureSettings == "settings0");
+    CHECK(settings.states()[2].mCreatureSettings == "settings1");
+    CHECK(settings.states()[1].mLineWidth == 1.0f);
+    CHECK(settings.states()[2].mLineWidth == 0.5f);
+    CHECK(settings.segmentBoundaries("a_segment1") == std::vector<std::string>{ "box" }); // the second entry doesn't mention them
+
+    settings.build();
+    SerializeTools::get().restoreCreature(settings.creatures()[0].mFile, "a", Vec3::Zero(), Vec3::UnitX(), 1.0f);
+    const auto spring = [&](int pSegment) { return world.body.bodySegment("a_segment" + std::to_string(pSegment))->springs()[1]; };
+    settings.applySegments(0, 0, 1.0f, true);
+    CHECK(spring(0)->damping() == doctest::Approx(0.1f));
+    CHECK(spring(1)->damping() == doctest::Approx(0.2f));
+    CHECK(spring(1)->dirStiffness() == doctest::Approx(0.5f));
+    const float length = spring(0)->restLength();
+
+    spring(1)->setDirStiffness(0.9f); // for example an OSC command
+    settings.applySegments(0, 2, 0.5f);
+    CHECK(spring(0)->damping() == doctest::Approx(0.25f));
+    CHECK(spring(1)->damping() == doctest::Approx(0.3f));
+    CHECK(spring(0)->restLength() == length); // no value to begin with
+    settings.applySegments(0, 2, 1.0f);
+    CHECK(spring(0)->restLength() == doctest::Approx(0.3f));
+    CHECK(spring(1)->dirStiffness() == 0.9f);
+}
+
 TEST_CASE("mistakes in settings files of scenes are explained")
 {
     SceneWorld world;
     SceneSettings settings;
-    settings.deserialize(settingsText(), world.folder);
+    settings.deserialize(settingsText(), world.folder, sSpecialKeys);
 
     const auto message = [&](const std::string& pOld, const std::string& pNew)
     {
-        try { settings.deserialize(settingsText(pOld, pNew), world.folder); }
+        try { settings.deserialize(settingsText(pOld, pNew), world.folder, sSpecialKeys); }
         catch (const SerializeException& exception) { return std::string(exception.what()); }
         return std::string("no error");
     };
@@ -1072,8 +1121,12 @@ TEST_CASE("mistakes in settings files of scenes are explained")
     CHECK(message("\"SpringStepCount\": 4", "\"SpringStepCount\": 0") == "Simulation.SpringStepCount is too small");
     CHECK(message("\"Area\": [ 0, 0, 2, 1 ],", "") == "Boundaries[0].Area is missing");
     CHECK(message("[ 0, 0, 2, 1 ]", "[ 2, 0, 0, 1 ]") == "Boundaries[0].Area must contain the smaller x and y, and then the larger ones");
-    CHECK(message("[ \"box\" ]", "[ \"bux\" ]") == "Creatures[0].Boundaries contains a boundary that is not in this scene: bux");
+    CHECK(message("[ \"box\" ]", "[ \"bux\" ]") == "Segments[0].Boundaries contains a boundary that is not in this scene: bux");
     CHECK(message("[ { \"Name\": \"box\", \"CollisionActive\": true } ]", "[ { \"Name\": \"bux\" } ]") == "States[1].Boundaries[0].Name is not a boundary of this scene: bux");
+    CHECK(message("\"Loud\": true", "\"Lowd\": true") == "Special.Lowd is unknown");
+    CHECK(message(", \"Loud\": true", "") == "Special.Loud is missing");
+    CHECK(message("[ 1, 2 ]", "[ 1, 2, 3 ]") == "Special.Speed must have 2 values");
+    CHECK(message("\"CreatureSettings\": \"settings1\"", "\"CreatureSettings\": \"settings9\"") == "States[2].CreatureSettings is not in the list at the beginning of the file: settings9");
     CHECK(message("softSim2", "hardSim2").find("hardSim2.json") != std::string::npos);
     CHECK(message("\"States\"", "\"States\" 5").find("not a valid JSON text") == 0);
     CHECK(settings.states().size() == 3); // the previous ones
@@ -1134,12 +1187,12 @@ TEST_CASE("poles move like evolved ones while the dancer stands still")
         // all positions of the tips
         float range = 0.0f;
         std::vector<Vec3> first;
-        for (int i = 0; i < PoleDanceScene::poleCount(); ++i) first.push_back(world.shape(i).back());
+        for (int i = 0; i < 8; ++i) first.push_back(world.shape(i).back());
         for (int step = 0; step < 400; ++step)
         {
             world.dance(0.5f);
             world.run(1);
-            for (int i = 0; i < PoleDanceScene::poleCount(); ++i) range = std::max(range, (world.shape(i).back() - first[i]).norm());
+            for (int i = 0; i < 8; ++i) range = std::max(range, (world.shape(i).back() - first[i]).norm());
         }
         CHECK(range < 0.6f);
         if (state == 0) CHECK(range < 0.005f);
@@ -1154,9 +1207,10 @@ TEST_CASE("poles move like evolved ones while the dancer stands still")
 TEST_CASE("poles connect the joints of a dancer and continue beyond them")
 {
     SceneWorld world;
-    PoleDanceScene().build(world.folder);
-    CHECK(world.body.bodySegments().size() == 3u * PoleDanceScene::poleCount());
-    CHECK(world.body.skeletonAttachments().size() == 3u * PoleDanceScene::poleCount());
+    PoleDanceScene scene;
+    scene.build(world.folder);
+    CHECK(world.body.bodySegments().size() == 3u * 8);
+    CHECK(world.body.skeletonAttachments().size() == 3u * 8);
 
     for (int step = 0; step < 300; ++step)
     {
@@ -1170,11 +1224,11 @@ TEST_CASE("poles connect the joints of a dancer and continue beyond them")
     }
 
     const Skeleton* dancer = world.body.skeleton(0);
-    for (int i = 0; i < PoleDanceScene::poleCount(); ++i)
+    for (int i = 0; i < 8; ++i)
     {
         CAPTURE(i);
-        const Vec3 start = dancer->jointPosition(dancer->format()->findJoint(PoleDanceScene::startJoint(i)));
-        const Vec3 end = dancer->jointPosition(dancer->format()->findJoint(PoleDanceScene::endJoint(i)));
+        const Vec3 start = dancer->jointPosition(dancer->format()->findJoint(scene.startJoint(i)));
+        const Vec3 end = dancer->jointPosition(dancer->format()->findJoint(scene.endJoint(i)));
         const BodySegment* first = world.body.bodySegment(Scene::segmentName(i, 0));
         CHECK((first->massPoint(0)->position() - start).norm() < 0.01f);
         CHECK((first->springs().back()->massPoint2()->position() - end).norm() < 0.01f);

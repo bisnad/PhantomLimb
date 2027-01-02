@@ -18,10 +18,9 @@ class HairScene : public Scene
 public:
     std::string name() const override { return "hair"; }
 
-    static int hairCount() { return 15; }
-
 protected:
-    void buildScene(const std::string& pDataFolder) override;
+    std::vector<SceneSettings::SpecialKey> specialKeys() const override;
+    void buildScene() override;
 };
 
 } // namespace pl

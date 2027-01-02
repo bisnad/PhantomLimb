@@ -22,17 +22,15 @@ public:
     bool usesOutlines() const override { return false; }
     bool usesSkeletons() const override { return true; }
 
-    int stateCount() const override { return 5; }
-    std::string stateName(int pState) const override;
     /// The settings of the states are called "settings0" to "settings4", and can also be applied to single poles.
     void applyState(int pFromState, int pToState, float pMix) const override;
 
-    static int poleCount() { return 8; }
-    static const char* startJoint(int pPoleIndex);
-    static const char* endJoint(int pPoleIndex);
+    std::string startJoint(int pPoleIndex) const { return mSettings.texts("StartJoints")[pPoleIndex]; }
+    std::string endJoint(int pPoleIndex) const { return mSettings.texts("EndJoints")[pPoleIndex]; }
 
 protected:
-    void buildScene(const std::string& pDataFolder) override;
+    std::vector<SceneSettings::SpecialKey> specialKeys() const override;
+    void buildScene() override;
 };
 
 } // namespace pl

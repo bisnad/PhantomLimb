@@ -46,13 +46,27 @@ public:
 
     bool has(const std::string& pKey) const { return mData->is_object() && mData->count(pKey) > 0; }
 
+    bool isList(const std::string& pKey) const { return has(pKey) && (*mData)[pKey].is_array(); }
+
+    /// A single value, or a list of values.
+    template<typename Type>
+    std::vector<Type> oneOrMore(const std::string& pKey) const { return isList(pKey) ? list<Type>(pKey) : std::vector<Type>{ get<Type>(pKey) }; }
+
+    /// The names of all values in an object.
+    std::vector<std::string> keys() const
+    {
+        if (!mData->is_object()) fail("is not an object");
+        std::vector<std::string> result;
+        for (const auto& element : mData->items()) result.push_back(element.key());
+        return result;
+    }
+
     /// For files that are written by hand: fails if there are other values, for example because of a typing error.
     void checkKeys(const std::vector<std::string>& pKeys) const
     {
-        if (!mData->is_object()) fail("is not an object");
-        for (const auto& element : mData->items())
+        for (const std::string& key : keys())
         {
-            if (std::find(pKeys.begin(), pKeys.end(), element.key()) == pKeys.end()) throw SerializeException((mPath.empty() ? "" : mPath + ".") + element.key() + " is unknown");
+            if (std::find(pKeys.begin(), pKeys.end(), key) == pKeys.end()) throw SerializeException((mPath.empty() ? "" : mPath + ".") + key + " is unknown");
         }
     }
 

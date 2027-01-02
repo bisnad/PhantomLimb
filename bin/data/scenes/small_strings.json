@@ -1,0 +1,146 @@
+{
+  "SimulationFile": "simulations/softSim2.json",
+  "Simulation": { "Damping": 0.1, "ViscosityScale": 0.0, "PropulsionScale": 0.0 },
+
+  "OutlinesAreObstacles": true,
+  "Boundaries": [
+    { "Name": "boundary0", "Area": [ 0.0, 0.0, 2.0, 1.6 ], "CollisionActive": false, "WrapActive": true, "RepulsionAmount": 0.0001 },
+    { "Name": "boundary1", "Area": [ 0.0, 0.0, 1.0, 1.6 ], "CollisionActive": false, "RepulsionDistance": 0.2, "RepulsionAmount": 0.2 },
+    { "Name": "boundary2", "Area": [ 1.0, 0.0, 2.0, 1.6 ], "Active": false, "CollisionActive": false },
+    { "Name": "trackBoundary*", "RepulsionActive": true }
+  ],
+
+  "Creatures": [
+    { "File": "creatures/poles/pole.json", "Count": 16, "Line": [ 0.4, 1.0, 0.6, 1.0 ], "Direction": [ 1.0, 0.0, 0.0 ], "Scale": 0.0001 }
+  ],
+  "CreatureSettings": {
+    "settings0": "creatures/poles/pole.json",
+    "settings1": "creatures/poles/Generation1_Phenotype7_Handpicked.json",
+    "settings2": "creatures/poles/Generation0_Phenotype9_Handpicked.json",
+    "settings3": "creatures/poles/Generation100_Phenotype7.json",
+    "settings4": "creatures/poles/Generation64_Phenotype16.json"
+  },
+  "Segments": [
+    { "Name": [ "*_segment0", "*_segment2" ], "SpringLength": 0.0, "SpringDamping": 0.3 },
+    { "Name": "*_segment1", "SpringLengthStiffness": 2.0, "SpringDamping": 0.0194, "Boundaries": [ "boundary1" ] }
+  ],
+  "Special": { "Height": 0.07, "FreeMass": 0.1, "Joint": "Head", "Attached": false, "PersonActive": true, "Swims": false },
+
+  "States": [
+    {
+      "Name": "point",
+      "FadeTime": 1.0,
+      "Boundaries": [
+        { "Name": "trackBoundary*", "OuterBoundary": true, "CollisionActive": true, "RepulsionDistance": 0.0, "RepulsionAmount": 0.0 }
+      ],
+      "Segments": [
+        { "Name": [ "*_segment0", "*_segment2" ], "SpringLengthStiffness": 0.0, "SpringDirStiffness": 1.0, "Alpha": 0.0 },
+        { "Name": "*_segment1", "SpringLength": 0.0, "SpringDirStiffness": 0.0, "Alpha": 1.0 }
+      ],
+      "Special": { "Attached": true, "PersonActive": false }
+    },
+    {
+      "Name": "two points",
+      "FadeTime": 1.0,
+      "Boundaries": [
+        { "Name": "trackBoundary*", "OuterBoundary": true, "CollisionActive": true, "RepulsionDistance": 0.0, "RepulsionAmount": 0.0 }
+      ],
+      "Segments": [
+        { "Name": [ "*_segment0", "*_segment2" ], "SpringLengthStiffness": 0.0153, "SpringDirStiffness": 1.0, "Alpha": 0.0 },
+        { "Name": "*_segment1", "SpringLength": 0.0, "SpringDirStiffness": 0.0, "Alpha": 1.0 }
+      ]
+    },
+    {
+      "Name": "filling",
+      "FadeTime": 1.0,
+      "Boundaries": [
+        { "Name": "trackBoundary*", "OuterBoundary": true, "CollisionActive": true, "RepulsionDistance": 0.0, "RepulsionAmount": 0.0 }
+      ],
+      "Segments": [
+        { "Name": [ "*_segment0", "*_segment2" ], "SpringLengthStiffness": 1.0, "SpringDirStiffness": 1.0, "Alpha": 0.0 },
+        { "Name": "*_segment1", "SpringLength": 0.00721, "SpringDirStiffness": 0.0, "Alpha": 0.568 }
+      ]
+    },
+    {
+      "Name": "strings",
+      "FadeTime": 4.0,
+      "Boundaries": [
+        { "Name": "trackBoundary*", "OuterBoundary": true, "CollisionActive": true, "RepulsionDistance": 0.0, "RepulsionAmount": 0.0 }
+      ],
+      "Segments": [
+        { "Name": [ "*_segment0", "*_segment2" ], "SpringLengthStiffness": 0.0379, "SpringDirStiffness": 1.0, "Alpha": 0.617 },
+        { "Name": "*_segment1", "SpringLength": 0.00327, "SpringDirStiffness": 0.0, "Alpha": 0.549 }
+      ]
+    },
+    {
+      "Name": "no interaction",
+      "FadeTime": 4.0,
+      "Boundaries": [
+        { "Name": "trackBoundary*", "OuterBoundary": false, "CollisionActive": false, "RepulsionDistance": 0.0057, "RepulsionAmount": 0.0 }
+      ],
+      "Segments": [
+        { "Name": [ "*_segment0", "*_segment2" ], "SpringLengthStiffness": 1.0, "SpringDirStiffness": 1.0, "Alpha": 0.618 },
+        { "Name": "*_segment1", "SpringLength": 0.000126, "SpringDirStiffness": 0.0, "Alpha": 0.575 }
+      ]
+    },
+    {
+      "Name": "slight repulsion",
+      "FadeTime": 1.0,
+      "Boundaries": [
+        { "Name": "trackBoundary*", "OuterBoundary": false, "CollisionActive": false, "RepulsionDistance": 0.0057, "RepulsionAmount": 0.0004 }
+      ],
+      "Segments": [
+        { "Name": [ "*_segment0", "*_segment2" ], "SpringLengthStiffness": 1.0, "SpringDirStiffness": 1.0, "Alpha": 0.618 },
+        { "Name": "*_segment1", "SpringLength": 0.000126, "SpringDirStiffness": 0.0, "Alpha": 0.575 }
+      ]
+    },
+    {
+      "Name": "strong repulsion",
+      "FadeTime": 1.0,
+      "Boundaries": [
+        { "Name": "trackBoundary*", "OuterBoundary": false, "CollisionActive": true, "RepulsionDistance": 0.012, "RepulsionAmount": 0.1 }
+      ],
+      "Segments": [
+        { "Name": [ "*_segment0", "*_segment2" ], "SpringLengthStiffness": 0.0476, "SpringDirStiffness": 1.0, "Alpha": 0.618 },
+        { "Name": "*_segment1", "SpringLength": 0.00276, "SpringDirStiffness": 0.0, "Alpha": 0.575 }
+      ]
+    },
+    {
+      "Name": "curly",
+      "FadeTime": 2.0,
+      "Boundaries": [
+        { "Name": "trackBoundary*", "OuterBoundary": false, "CollisionActive": true, "RepulsionDistance": 0.012, "RepulsionAmount": 0.1056 }
+      ],
+      "Segments": [
+        { "Name": [ "*_segment0", "*_segment2" ], "SpringLengthStiffness": 0.0476, "SpringDirStiffness": 1.0, "Alpha": 0.618 },
+        { "Name": "*_segment1", "SpringLength": 0.00967, "SpringDirStiffness": 0.0, "Alpha": 0.549 }
+      ]
+    },
+    {
+      "Name": "moving strings",
+      "FadeTime": 2.0,
+      "Simulation": { "Damping": 0.1, "ViscosityScale": 0.12, "PropulsionScale": 0.1657 },
+      "Boundaries": [
+        { "Name": "trackBoundary*", "OuterBoundary": false, "CollisionActive": true, "RepulsionDistance": 0.012, "RepulsionAmount": 0.114 }
+      ],
+      "Segments": [
+        { "Name": [ "*_segment0", "*_segment2" ], "SpringLengthStiffness": 0.964, "SpringDirStiffness": 0.409, "Alpha": 0.618 },
+        { "Name": "*_segment1", "SpringLength": 0.01132, "SpringDirStiffness": 0.0522, "Alpha": 0.506 }
+      ]
+    },
+    {
+      "Name": "creatures",
+      "FadeTime": 2.0,
+      "CreatureSettings": "settings2",
+      "Simulation": { "Damping": 0.035, "ViscosityScale": 0.2112, "PropulsionScale": 0.2228 },
+      "Boundaries": [
+        { "Name": "trackBoundary*", "OuterBoundary": false, "CollisionActive": true, "RepulsionDistance": 0.012, "RepulsionAmount": 0.114 }
+      ],
+      "Segments": [
+        { "Name": [ "*_segment0", "*_segment2" ], "SpringLengthStiffness": 0.964, "SpringDirStiffness": 0.409, "Alpha": 0.341 },
+        { "Name": "*_segment1", "SpringLength": 0.01132, "SpringDirStiffness": 0.0522, "Alpha": 0.506 }
+      ],
+      "Special": { "PersonActive": false, "Swims": true }
+    }
+  ]
+}
