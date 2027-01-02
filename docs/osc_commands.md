@@ -155,6 +155,10 @@ the format of the tracker. See [skeleton_formats.md](skeleton_formats.md).
 | /RestoreSimulation, /RestoreVisualization | s file |
 | /SaveCreature | s segment, s file |
 | /RestoreCreature | s name, f3 position, f3 direction, [f scale], s file |
+| /StoreCreatureSettings | s settings, s creature file. Stores its values under a name |
+| /ApplyCreatureSettings | s settings, s creature, [f mix]. An existing creature with the same body gets the stored values. 0: no change, 1: completely |
+| /ApplyCreatureSettings | s settings, s settings, s creature, f mix. 0: the first settings, 1: the second ones |
+| /StoreCreatureData | s creature. Has no effect, and is not necessary any more |
 
 Files are always saved in `bin/data/saved`, and their names must end with `.json`. Folders in the name are ignored,
 because otherwise every computer in the network could overwrite any file. Files to load can be anywhere. If a file
@@ -198,7 +202,6 @@ out. If a segment is assigned to a boundary, x and y are between 0 and 1 within 
 
 - `/SetContourTracker...`
 - `/AddSkeletonTraceControl`, `/RemoveSkeletonTraceControl`
-- `/StoreCreatureData`, `/StoreCreatureSettings`, `/ApplyCreatureSettings`
 - `/ViewScale`, `/ViewTranslation`, `/SetVisPerspective`, `/SetVisTranslation`, `/SetVisOrientation`
 
 `/LrSurfaceScale`, `/LrTransWireScale`, `/LrLongWireScale` and `/BlurHr...` have no effect any more, because the

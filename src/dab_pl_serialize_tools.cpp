@@ -332,6 +332,12 @@ SerializeTools::gather(const std::vector<const BodySegment*>& pSegments, bool pA
 std::string
 SerializeTools::serializeCreature(const std::string& pSegmentName) const
 {
+    return SerializeFormat::write(gatherCreature(pSegmentName));
+}
+
+CreatureData
+SerializeTools::gatherCreature(const std::string& pSegmentName) const
+{
     const BodySegment* segment = BodySimulation::get().bodySegment(pSegmentName);
     if (segment == nullptr)
     {
@@ -351,7 +357,7 @@ SerializeTools::serializeCreature(const std::string& pSegmentName) const
     };
     addSegments(root);
 
-    return SerializeFormat::write(gather(segments, false));
+    return gather(segments, false);
 }
 
 void

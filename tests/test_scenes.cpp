@@ -324,6 +324,43 @@ TEST_CASE("persons push hair aside")
     }
 }
 
+TEST_CASE("poles move like evolved ones while the dancer stands still")
+{
+    SceneWorld world;
+    const PoleDanceScene scene;
+    scene.build(world.folder);
+    REQUIRE(scene.stateCount() == 5);
+
+    for (int state : { 0, 1, 2, 3, 4, 0 })
+    {
+        CAPTURE(state);
+        scene.applyState(0, state, 1.0f);
+        for (int step = 0; step < 300; ++step)
+        {
+            world.dance(0.5f);
+            world.run(1);
+        }
+
+        // all positions of the tips
+        float range = 0.0f;
+        std::vector<Vec3> first;
+        for (int i = 0; i < PoleDanceScene::poleCount(); ++i) first.push_back(world.shape(i).back());
+        for (int step = 0; step < 400; ++step)
+        {
+            world.dance(0.5f);
+            world.run(1);
+            for (int i = 0; i < PoleDanceScene::poleCount(); ++i) range = std::max(range, (world.shape(i).back() - first[i]).norm());
+        }
+        CHECK(range < 0.6f);
+        if (state == 0) CHECK(range < 0.005f);
+        else CHECK(range > 0.03f);
+
+        // still attached
+        const Vec3 head = world.body.skeleton(0)->jointPosition(SkeletonJoint::Head);
+        CHECK((world.shape(2).front() - head).norm() < 0.01f);
+    }
+}
+
 TEST_CASE("poles connect the joints of a dancer and continue beyond them")
 {
     SceneWorld world;

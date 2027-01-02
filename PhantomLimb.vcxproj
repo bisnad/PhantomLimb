@@ -227,6 +227,7 @@
     <ClCompile Include="src\dab_pl_sim_skeleton.cpp" />
     <ClCompile Include="src\dab_pl_sim_skeleton_format.cpp" />
     <ClCompile Include="src\dab_pl_serialize_tools.cpp" />
+    <ClCompile Include="src\dab_pl_creature_settings.cpp" />
     <ClCompile Include="src\dab_pl_serialize_data.cpp" />
     <ClCompile Include="src\clipper\clipper.cpp" />
     <ClCompile Include="src\dab_pl_vis_boundary_renderer.cpp" />
@@ -329,6 +330,7 @@
     <ClInclude Include="src\dab_pl_sim_contact_listener.h" />
     <ClInclude Include="src\dab_pl_com_manager.h" />
     <ClInclude Include="src\dab_pl_control_listener.h" />
+    <ClInclude Include="src\dab_pl_creature_settings.h" />
     <ClInclude Include="src\dab_pl_simulation_sender.h" />
     <ClInclude Include="src\dab_pl_osc_sender.h" />
     <ClInclude Include="src\dab_pl_osc_receiver.h" />

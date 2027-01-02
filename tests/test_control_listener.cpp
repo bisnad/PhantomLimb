@@ -4,6 +4,7 @@
 
 #include "doctest.h"
 #include "dab_pl_control_listener.h"
+#include "dab_pl_creature_settings.h"
 #include "dab_pl_serialize_tools.h"
 #include "dab_pl_simulation_sender.h"
 #include "dab_pl_skeleton_tracker.h"
@@ -172,8 +173,33 @@ TEST_SUITE("ControlListener")
         CHECK(error("/RemoveBodySegment worm0 500.") == "/RemoveBodySegment: gradual changes are not supported yet. Use the duration 0");
         CHECK(error("/ViewScale 1. 1. 1.") == "/ViewScale: not supported yet");
         CHECK(error("/AddSkeletonTraceControl 0 LeftHand worm0 [ 0.01 ] [ 40 ]") == "/AddSkeletonTraceControl: not supported yet");
-        CHECK(error("/ApplyCreatureSettings settings1 creature0") == "/ApplyCreatureSettings: not supported yet");
+        CHECK(error("/ApplyCreatureSettings settings1 creature0") == "/ApplyCreatureSettings: there are no creature settings 'settings1'");
         CHECK(body.bodySegments().size() == 2);
+    }
+
+    TEST_CASE_FIXTURE(ControlWorld, "settings of creatures")
+    {
+        // a file with other values, which are transferred to the creature later
+        SerializeTools::get().saveCreature("worm0", "test_settings.json");
+        SerializeTools::get().restoreCreature("test_settings.json", "copy", Vec3(0.f, 3.f, 0.f), Vec3::UnitX(), 1.0f);
+        std::remove("test_settings.json");
+        BodySegment* copy = body.bodySegment("copy_worm0");
+        REQUIRE(copy != nullptr);
+        copy->setSpringDamping(-1, 0.25f);
+        CreatureSettingsManager::get().storeCreature("settings1", "copy");
+        copy->setSpringDamping(-1, 0.75f);
+        CreatureSettingsManager::get().storeCreature("settings2", "copy");
+
+        run("/ApplyCreatureSettings settings1 copy");
+        CHECK(copy->springs()[0]->damping() == 0.25f);
+        run("/ApplyCreatureSettings settings2 copy 0.5");
+        CHECK(copy->springs()[0]->damping() == 0.5f);
+        run("/ApplyCreatureSettings settings1 settings2 copy [ 1. ]");
+        CHECK(copy->springs()[0]->damping() == 0.75f);
+        run("/StoreCreatureData copy");
+        CHECK(error("/ApplyCreatureSettings settings1 nobody") == "/ApplyCreatureSettings: there is no creature 'nobody'");
+        CHECK(error("/StoreCreatureSettings settings3 missing.json") == "/StoreCreatureSettings: the file missing.json was not found");
+        CreatureSettingsManager::get().clear();
     }
 
     TEST_CASE_FIXTURE(ControlWorld, "settings of the simulation")

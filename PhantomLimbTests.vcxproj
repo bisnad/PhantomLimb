@@ -68,6 +68,7 @@
     <ClCompile Include="tests\test_ground.cpp" />
     <ClCompile Include="tests\test_touch_sensor.cpp" />
     <ClCompile Include="tests\test_walker_builder.cpp" />
+    <ClCompile Include="tests\test_creature_settings.cpp" />
     <ClCompile Include="tests\test_scenes.cpp" />
     <ClCompile Include="tests\test_medium.cpp" />
     <ClCompile Include="tests\test_spring_twist.cpp" />
@@ -150,6 +151,7 @@
     <ClCompile Include="src\dab_pl_skeleton_recorder.cpp" />
     <ClCompile Include="src\dab_pl_com_manager.cpp" />
     <ClCompile Include="src\dab_pl_control_listener.cpp" />
+    <ClCompile Include="src\dab_pl_creature_settings.cpp" />
     <ClCompile Include="src\dab_pl_simulation_sender.cpp" />
     <ClCompile Include="src\dab_pl_osc_sender.cpp" />
     <ClCompile Include="src\dab_pl_osc_receiver.cpp" />
@@ -213,6 +215,7 @@
     <ClInclude Include="src\dab_pl_sim_contact_listener.h" />
     <ClInclude Include="src\dab_pl_com_manager.h" />
     <ClInclude Include="src\dab_pl_control_listener.h" />
+    <ClInclude Include="src\dab_pl_creature_settings.h" />
     <ClInclude Include="src\dab_pl_simulation_sender.h" />
     <ClInclude Include="src\dab_pl_osc_sender.h" />
     <ClInclude Include="src\dab_pl_osc_receiver.h" />

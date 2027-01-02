@@ -64,6 +64,7 @@ public:
     std::string serializeSimulation() const;
     void deserializeSimulation(const std::string& pText);
     std::string serializeCreature(const std::string& pSegmentName) const;
+    CreatureData gatherCreature(const std::string& pSegmentName) const; ///< not as text
     void deserializeCreature(const std::string& pText);
     void deserializeCreature(const std::string& pText, const std::string& pCreatureName, const Vectorf<3>& pPosition, const Vectorf<3>& pDirection, float pScale);
     std::string serializeVisualization(const RenderSettings& pSettings) const;

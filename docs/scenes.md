@@ -66,7 +66,17 @@ length beyond the joint was controlled with a slider for each pole. It begins wi
 /RemoveSkeletonAttachment skelAttachment0                 pole 0 has the attachments 0 to 2, pole 1 has 3 to 5 ...
 ```
 
-The original poles could also take over the behavior of evolved creatures (`/ApplyCreatureSettings`). This is still missing.
+The strings can take over the movements of evolved poles. Keys `1` to `5` do this for all of them: still, swinging, lively,
+trembling, lashing. The settings are called `settings0` to `settings4`, so OSC commands can change single poles, as in the
+original software:
+
+```
+/ApplyCreatureSettings settings1 creature0                pole 0 begins to swing
+/ApplyCreatureSettings settings1 settings2 creature0 0.5  halfway between two settings
+```
+
+The three files of the original scene are lost. The new ones in `bin/data/scenes/poles` are from a similar evolution
+(`Evol_Pole_Creature_Movement_Soft_v1_21.12.2014`).
 
 ## Adding a scene
 

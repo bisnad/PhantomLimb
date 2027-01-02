@@ -2,6 +2,7 @@
 */
 
 #include "dab_pl_control_listener.h"
+#include "dab_pl_creature_settings.h"
 #include "dab_pl_serialize_tools.h"
 #include "dab_pl_simulation_sender.h"
 #include "dab_pl_skeleton_tracker.h"
@@ -1203,6 +1204,13 @@ ControlListener::addFileCommands()
         SerializeTools::get().restoreCreature(loadFileName(a.text(4)), a.text(0), a.vector<3>(1), a.vector<3>(2), a.number(3));
     });
 
+    // values of a creature that can be transferred to another one
+    add("/StoreCreatureSettings", "s s", [this](const OscArguments& a) { CreatureSettingsManager::get().store(a.text(0), loadFileName(a.text(1))); });
+    add("/ApplyCreatureSettings", "s s", [](const OscArguments& a) { CreatureSettingsManager::get().apply(a.text(0), a.text(1)); });
+    add("/ApplyCreatureSettings", "s s f", [](const OscArguments& a) { CreatureSettingsManager::get().apply(a.text(0), a.text(1), a.number(2)); });
+    add("/ApplyCreatureSettings", "s s s f", [](const OscArguments& a) { CreatureSettingsManager::get().apply(a.text(0), a.text(1), a.text(2), a.number(3)); });
+    add("/StoreCreatureData", "s", [](const OscArguments&) {}); // the original software had to prepare a creature for this
+
     add("/SaveVisualization", "s", [this](const OscArguments& a)
     {
         if (!mGatherSettings) throw OscException("nothing is drawn");
@@ -1425,7 +1433,6 @@ ControlListener::addUnsupportedCommands()
     const std::vector<std::string> later = {
         "/SetContourTrackerActive", "/SetContourTrackerPositionOffset", "/SetContourTrackerPositionScale", "/SetContourTrackerXYFlipped", "/SetContourTrackerBoundaryOffset",
         "/AddSkeletonTraceControl", "/RemoveSkeletonTraceControl",
-        "/StoreCreatureData", "/StoreCreatureSettings", "/ApplyCreatureSettings",
         "/ViewScale", "/ViewTranslation", "/SetVisPerspective", "/SetVisTranslation", "/SetVisOrientation" };
     const std::vector<std::string> never = {
         "/LrSurfaceScale", "/LrTransWireScale", "/LrLongWireScale", "/BlurHrSurfaceScale", "/BlurHrTransWireScale", "/BlurHrLongWireScale" };

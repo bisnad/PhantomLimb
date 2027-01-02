@@ -2,6 +2,7 @@
 */
 
 #include "dab_pl_scene_pole_dance.h"
+#include "dab_pl_creature_settings.h"
 #include "dab_pl_serialize_tools.h"
 #include "dab_pl_sim_body_segment.h"
 #include "dab_pl_sim_body_simulation.h"
@@ -24,7 +25,38 @@ const char* const sJoints[][2] = {
     { "RightHip", "LeftElbow" },
     { "RightElbow", "LeftElbow" } };
 
+struct PoleState
+{
+    const char* mName;
+    const char* mFileName;
+};
+
+// The files of the original scene are lost. These are poles from a similar evolution.
+const PoleState sStates[] = {
+    { "still", nullptr },
+    { "swinging", "Generation1_Phenotype7_Handpicked.json" },
+    { "lively", "Generation0_Phenotype9_Handpicked.json" },
+    { "trembling", "Generation100_Phenotype7.json" },
+    { "lashing", "Generation64_Phenotype16.json" } };
+
+std::string settingsName(int pState) { return "settings" + std::to_string(pState); }
+
 } // namespace
+
+std::string PoleDanceScene::stateName(int pState) const { return sStates[pState].mName; }
+
+void
+PoleDanceScene::applyState(int pFromState, int pToState, float pMix) const
+{
+    for (int index = 0; index < poleCount(); ++index)
+    {
+        const std::string creature = "creature" + std::to_string(index);
+        if (BodySimulation::get().bodySegment(segmentName(index, 0)) == nullptr) continue; // can be removed with OSC commands
+
+        if (pMix >= 1.0f) CreatureSettingsManager::get().apply(settingsName(pToState), creature);
+        else CreatureSettingsManager::get().apply(settingsName(pFromState), settingsName(pToState), creature, pMix);
+    }
+}
 
 const char* PoleDanceScene::startJoint(int pPoleIndex) { return sJoints[pPoleIndex][0]; }
 const char* PoleDanceScene::endJoint(int pPoleIndex) { return sJoints[pPoleIndex][1]; }
@@ -79,4 +111,8 @@ PoleDanceScene::buildScene(const std::string& pDataFolder) const
         new SkeletonAttachment(name + std::to_string(3 * index + 1), first, lastPoint, 0, endJoint(index));
         new SkeletonAttachment(name + std::to_string(3 * index + 2), segmentName(index, 1), 0, 0, startJoint(index), endJoint(index), 0.0f);
     }
+
+    CreatureSettingsManager& settings = CreatureSettingsManager::get();
+    settings.storeCreature(settingsName(0), "creature0");
+    for (int state = 1; state < stateCount(); ++state) settings.store(settingsName(state), pDataFolder + "/poles/" + sStates[state].mFileName);
 }
