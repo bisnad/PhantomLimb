@@ -14,6 +14,7 @@ in the app opens the next one. The next creature (`n`) gets the previous setting
 | small strings | Scene11_SmallStrings (v3) | 16 tiny strings that begin as a point in the head of a person, come out, are pushed aside, and swim away |
 | flock of poles | Scene4_Flock1 | 15 evolved poles that wait beside the stage, and cross it when they are released |
 | flock of forks | Scene4_Flock2 | 15 evolved forks that do the same in the other direction |
+| rain | Scene5_Rain | 40 triangles that fall slowly through the whole stage, and can bounce off persons |
 
 ## The stage
 
@@ -203,6 +204,25 @@ The poles wait on the left, and swim to the right. The forks wait at the lower r
 - The waiting areas are 30 cm farther away from the stage than in the original. Otherwise, parts of the creatures could be visible.
 - It takes 1 to 2 seconds to open these scenes, because the creatures swim for 10 seconds before.
 - State 1 brings them back to the waiting area. The original had no way back.
+
+## Rain
+
+Gravity pulls 40 triangles slowly downwards through both halves of the stage. Each one needs about 11 s. The states follow the
+stages of the original control patch (`Scene5_Rain_control`). They change at once, as in the original:
+
+| State | Stage in the patch | Triangles |
+| --- | --- | --- |
+| 1 rain | 1 and 3, no interaction | fall through persons. Those that leave the stage come back at the other side |
+| 2 persons | 2, interaction | bounce off persons in the front half (`trackBoundary0` and `trackBoundary1`) |
+| 3 end | 4, remove boundary wrap | fall out of the stage and don't come back. It is empty after about 10 s |
+
+- The evolved triangle of the original scene (`Generation5_Phenotype29.json`) is lost. All 16 triangles that are left fall equally
+  well.
+- Gravity, damping and the other values are from the presets of the patch. They replaced the ones in the source code.
+- The triangles begin in the whole stage. In the original, most of them began in the front half.
+- From state 3, state 1 brings all triangles back at once.
+- Triangles can get stuck in the outline of a person for a moment, and are stretched until they are free (up to 1.4 s in tests).
+  This happens if they are at the outline when state 2 begins, and sometimes if they come back where a person is standing.
 
 ## Adding a scene
 

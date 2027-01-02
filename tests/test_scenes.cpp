@@ -12,6 +12,7 @@
 #include "dab_pl_scene_humanoid.h"
 #include "dab_pl_scene_jelly.h"
 #include "dab_pl_scene_pole_dance.h"
+#include "dab_pl_scene_rain.h"
 #include "dab_pl_scene_small_strings.h"
 #include "dab_pl_scene_strings.h"
 #include "dab_pl_serialize_exception.h"
@@ -763,6 +764,94 @@ TEST_CASE_TEMPLATE("flocks wait beside the stage, and cross it after their relea
         scene.applyState(1, 0, 1.0f);
         CHECK(run(200, false) < 0.0f);
     }
+}
+
+TEST_CASE("rain falls through the stage, avoids persons, and ends")
+{
+    SceneWorld world;
+    const RainScene scene;
+    scene.build(world.folder);
+    REQUIRE(scene.stateCount() == 3);
+    const int count = RainScene::dropCount();
+    REQUIRE(world.body.bodySegments().size() == 6u * count);
+
+    const auto root = [&](int i) { return world.first(i).position(); };
+    Boundary* person = world.body.boundary(Scene::trackBoundaryName(0));
+    const auto run = [&](int pSteps)
+    {
+        int inside = 0;
+        for (int step = 0; step < pSteps; ++step)
+        {
+            std::vector<Vectorf<2>> vertices;
+            const float personX = 0.5f + 0.2f * std::sin(0.02f * step);
+            for (int i = 0; i < 24; ++i) vertices.push_back(Vectorf<2>(personX + 0.1f * std::cos(i * 0.261799f), 1.05f + 0.5f * std::sin(i * 0.261799f)));
+            person->setVertices(vertices);
+            person->setActive(true);
+            world.run(1);
+            for (const MassPoint* point : SpringSimulation::get().massPoints())
+            {
+                const float x = (point->position().x() - personX) / 0.1f, y = (point->position().y() - 1.05f) / 0.5f;
+                if (x * x + y * y < 0.8f) ++inside;
+            }
+        }
+        return static_cast<float>(inside) / pSteps;
+    };
+    const auto onStage = [&]
+    {
+        int result = 0;
+        for (int i = 0; i < count; ++i)
+        {
+            if (root(i).x() > -0.01f && root(i).x() < 2.01f && root(i).y() > -0.01f && root(i).y() < 1.61f) ++result;
+        }
+        return result;
+    };
+    const auto checkLengths = [&]
+    {
+        for (const DirSpring* spring : SpringSimulation::get().dirSprings()) CHECK(spring->length() < 0.1f);
+    };
+
+    // they look into different directions
+    Vec3 average = Vec3::Zero();
+    for (int i = 0; i < count; ++i) average += world.body.bodySegment(Scene::segmentName(i, 0))->springs()[0]->direction() / static_cast<float>(count);
+    CHECK(average.norm() < 0.5f);
+
+    run(1);
+    checkLengths();
+    run(330);
+    float speed = 0.0f;
+    std::vector<Vec3> before;
+    for (int i = 0; i < count; ++i) before.push_back(root(i));
+    run(33);
+    int wrapped = 0;
+    for (int i = 0; i < count; ++i)
+    {
+        const float way = root(i).y() - before[i].y();
+        if (way < -0.5f) ++wrapped;
+        else speed += way / count;
+    }
+    const float free = run(330);
+    CHECK(speed > 0.08f); // in one second
+    CHECK(speed < 0.25f);
+    CHECK(wrapped > 0);
+    CHECK(free > 5.0f); // points in the person
+    CHECK(onStage() == count);
+    checkLengths();
+
+    scene.applyState(0, 1, 1.0f);
+    run(66);
+    CHECK(run(660) < 0.5f);
+    CHECK(onStage() == count);
+    checkLengths();
+
+    // the last ones fall out of the stage
+    scene.applyState(1, 2, 1.0f);
+    run(20 * 33);
+    for (const MassPoint* point : SpringSimulation::get().massPoints()) CHECK(point->position().y() > Scene::height());
+
+    scene.applyState(2, 0, 1.0f);
+    run(33);
+    CHECK(onStage() == count);
+    checkLengths();
 }
 
 TEST_CASE("poles keep their length while they change their movement")
