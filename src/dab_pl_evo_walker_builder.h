@@ -49,8 +49,9 @@ public:
     static void buildBody(const std::string& pPrefix, float pGroundHeight, const WalkerSettings& pSettings = WalkerSettings());
 
     /// A box with friction, in which the walker can walk. Its floor is at pGroundHeight, and the walker starts in the
-    /// middle. Add it to the BodySimulation, and assign it to the walker.
-    static Boundary box(const std::string& pName, float pGroundHeight, float pSize = 2.0f);
+    /// middle. Add it to the BodySimulation, and assign it to the walker. With the default size, the gait gets to a
+    /// wall within about 10 seconds, so that an evolution can find out what to do there. It is too small for a DistanceFitness.
+    static Boundary box(const std::string& pName, float pGroundHeight, float pSize = 1.2f);
 
     /// A simple neural network for this body, as a starting point for the evolution.
     ///

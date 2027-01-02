@@ -148,7 +148,7 @@ TEST_CASE("the antennae feel walls, but not the floor")
     WalkerWorld world;
     world.springs.ground().setActive(false);
     WalkerBuilder::buildGait("creature0_");
-    Boundary* box = world.body.addBoundary(WalkerBuilder::box("box", 0.0f));
+    Boundary* box = world.body.addBoundary(WalkerBuilder::box("box", 0.0f, 2.0f));
     world.body.addBoundaryAssignment("box");
     const MassPoint* tips[2];
     const Neuron* neurons[2];
@@ -246,7 +246,7 @@ TEST_CASE("in a box, it walks in the same way until it reaches a wall")
     world.springs.ground().setActive(false);
     WalkerBuilder::buildBody("creature0_", 0.0f);
     WalkerBuilder::buildGait("creature0_");
-    Boundary* box = world.body.addBoundary(WalkerBuilder::box("box", 0.0f));
+    Boundary* box = world.body.addBoundary(WalkerBuilder::box("box", 0.0f, 2.0f));
     world.body.addBoundaryAssignment("box");
     CHECK((world.walk() - movement).norm() < 0.1f * movement.norm());
 
@@ -286,7 +286,12 @@ TEST_CASE("the example file contains everything that is needed")
     REQUIRE(world.body.boundary("box") != nullptr);
     CHECK(world.body.boundary("box")->rubs());
     CHECK(!world.springs.ground().active());
-    CHECK(world.walk().x() > 0.4f);
+
+    // the same box and the same gait as from the builder
+    const Boundary box = WalkerBuilder::box("box", 0.0f);
+    CHECK(world.body.boundary("box")->minDepth() == doctest::Approx(box.minDepth()));
+    CHECK(world.body.boundary("box")->maxDepth() == doctest::Approx(box.maxDepth()));
+    CHECK(world.walk().x() > 0.2f); // the wall is near
     world.body.removeSkeletons();
 }
 
@@ -376,7 +381,7 @@ TEST_CASE("ground contact as a factor rewards walking, but not hopping")
 
     world.springs.ground().setActive(false);
     CHECK_THROWS_AS(walking.check(), EvolutionException);
-    world.body.addBoundary(WalkerBuilder::box("box", 0.0f));
+    world.body.addBoundary(WalkerBuilder::box("box", 0.0f, 2.0f));
     CHECK_NOTHROW(walking.check());
 }
 
@@ -385,7 +390,7 @@ TEST_CASE("forward, new area and path at a wall")
     WalkerWorld world;
     world.springs.ground().setActive(false);
     WalkerBuilder::buildGait("creature0_");
-    world.body.addBoundary(WalkerBuilder::box("box", 0.0f));
+    world.body.addBoundary(WalkerBuilder::box("box", 0.0f, 2.0f));
     world.body.addBoundaryAssignment("box");
     const Creature creature("creature0_segment0");
     ForwardFitness forward;
@@ -418,6 +423,31 @@ TEST_CASE("forward, new area and path at a wall")
     CHECK(path.value() < 0.1f * distance);
     CHECK(area.value() <= 0.21f); // it can stand at the border of a field
     CHECK(everything.value() > 0.1f * distance); // it still moves its legs
+}
+
+TEST_CASE("in the default box, the gait gets to a wall in all directions")
+{
+    WalkerWorld world;
+    world.springs.ground().setActive(false);
+    WalkerBuilder::buildGait("creature0_");
+    world.body.addBoundary(WalkerBuilder::box("box", 0.0f));
+    world.body.addBoundaryAssignment("box");
+    const Creature creature("creature0_segment0");
+
+    for (float angle : { 0.0f, 0.8f, 2.0f, 4.0f })
+    {
+        CAPTURE(angle);
+        creature.reset(angle, Vec3::UnitY());
+        int steps = 0;
+        bool wall = false;
+        for (; steps < 500 && !wall; ++steps)
+        {
+            world.run(1);
+            for (const MassPoint* point : creature.massPoints()) wall = wall || std::max(std::abs(point->position().x()), std::abs(point->position().z())) > 0.5995f;
+        }
+        CHECK(wall);
+        CHECK(steps > 66); // it doesn't start at the wall
+    }
 }
 
 TEST_CASE("it walks in the same way in all directions")

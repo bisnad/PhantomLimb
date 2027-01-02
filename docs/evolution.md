@@ -123,7 +123,7 @@ A body without a network gets one at the end of each segment if the ground is on
 
 ### The walker
 
-Press `z` four times to get a creature with six legs that stands in a large box with friction. It also switches on gravity and
+Press `z` four times to get a creature with six legs that stands in a box with friction, 1.2 wide and deep. It also switches on gravity and
 a physical medium with little resistance, and the camera follows it. The next creature gets the previous settings back.
 `simulations/walker.json` contains the same.
 
@@ -137,7 +137,10 @@ use for them. Key `v` starts an evolution with variations of this gait. See
 
 ### Walking around in the box
 
-With the fitness "(new area + 0.5 forward) * ground contact^4" (key `m`), the walker has to turn when it gets to a wall. In the app, each network
+The box is small, so that the walker often gets to a wall. This limits the distance it can walk. To evolve a fast walker,
+use a larger box (`WalkerBuilder::box("box", 0.0f, 10.0f)`) or the endless ground.
+
+With the fitness "(new area + forward) * ground contact^4" (key `m`), the walker has to turn when it gets to a wall. In the app, each network
 is then tried out in three directions for 24 seconds each, and the average counts. The directions change with each
 generation, so that it can't learn by heart when to turn. This takes about 6 times longer than the other fitness
 functions. In your own programs:

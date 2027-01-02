@@ -390,7 +390,7 @@ void ofApp::openWalker()
 	simulation.setDrag(0.05f);
 	simulation.ground() = Ground();
 
-	// a larger box, with a floor and walls that have friction
+	// another box, with a floor and walls that have friction
 	const Boundary* box = BodySimulation::get().boundary("box");
 	mPreviousBox.reset(box != nullptr ? new Boundary(*box) : nullptr);
 	BodySimulation::get().addBoundary(WalkerBuilder::box("box", 0.0f));
@@ -537,8 +537,8 @@ void ofApp::selectFitness(int index)
 	else if (mFitnessIndex == 4)
 	{
 		// walks around in the box, with the antennae in front
-		fitness.add(std::make_unique<NewAreaFitness>());
-		fitness.add(std::make_unique<ForwardFitness>(), 0.5f);
+		fitness.add(std::make_unique<NewAreaFitness>(0.1f));
+		fitness.add(std::make_unique<ForwardFitness>());
 		fitness.multiply(std::make_unique<GroundContactFitness>(), 4.0f);
 	}
 	else
