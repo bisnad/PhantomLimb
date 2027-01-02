@@ -3,12 +3,14 @@
 */
 
 #include "doctest.h"
+#include "dab_pl_creature_settings.h"
 #include "dab_pl_scene.h"
 #include "dab_pl_scene_hair.h"
 #include "dab_pl_scene_hand.h"
 #include "dab_pl_scene_humanoid.h"
 #include "dab_pl_scene_jelly.h"
 #include "dab_pl_scene_pole_dance.h"
+#include "dab_pl_scene_small_strings.h"
 #include "dab_pl_scene_strings.h"
 #include "dab_pl_serialize_exception.h"
 #include "dab_pl_sim_body_segment.h"
@@ -50,6 +52,7 @@ struct SceneWorld
         body.removeBodySegments();
         body.removeBoundaries();
         NeuralSimulation::get().removeNeurons();
+        CreatureSettingsManager::get().clear();
     }
 
     void run(int pSteps) { for (int i = 0; i < pSteps; ++i) body.update(); }
@@ -334,7 +337,8 @@ TEST_CASE("a creature swims, and becomes the hand of a dancer")
     scene.build(world.folder);
     REQUIRE(scene.stateCount() == 4);
     CHECK(world.body.bodySegments().size() == 7);
-    CHECK(world.body.bodySegment(scene.hiddenSegments().front()) != nullptr);
+    CHECK(scene.segmentAlpha(Scene::segmentName(0, 0), 0) == 0.0f);
+    CHECK(scene.segmentAlpha(Scene::segmentName(0, 1), 0) == 1.0f);
 
     const auto root = [&](int pFinger) { return world.body.bodySegment(Scene::segmentName(0, pFinger))->massPoint(0)->position(); };
     const auto tip = [&](int pFinger) { return world.body.bodySegment(Scene::segmentName(0, pFinger))->springs().back()->massPoint2()->position(); };
@@ -595,6 +599,115 @@ TEST_CASE("a jellyfish beats its tentacles, breaks, and gathers at a dancer")
     run(200);
     for (const DirSpring* part : world.body.bodySegment(JellyScene::spineName())->springs()) CHECK(part->length() < 1.3f * part->restLength());
     checkBeat(500);
+}
+
+TEST_CASE("small strings begin in the head, fill a person, are pushed away, and swim")
+{
+    SceneWorld world;
+    const SmallStringsScene scene;
+    scene.build(world.folder);
+    REQUIRE(scene.stateCount() == 10);
+    const int count = SmallStringsScene::stringCount();
+    REQUIRE(world.body.bodySegments().size() == 3u * count);
+
+    float personX = 0.5f;
+    const auto run = [&](int pSteps)
+    {
+        for (int step = 0; step < pSteps; ++step)
+        {
+            world.dance(personX);
+            std::vector<Vectorf<2>> vertices;
+            for (int i = 0; i < 24; ++i) vertices.push_back(Vectorf<2>(personX + 0.1f * std::cos(i * 0.261799f), 1.05f + 0.55f * std::sin(i * 0.261799f)));
+            Boundary* person = world.body.boundary(Scene::trackBoundaryName(0));
+            person->setVertices(vertices);
+            person->setActive(true);
+            world.run(1);
+        }
+    };
+    const auto fade = [&](int pFrom, int pTo)
+    {
+        const int steps = static_cast<int>(33 * scene.fadeTime(pTo));
+        for (int step = 1; step <= steps; ++step)
+        {
+            scene.applyState(pFrom, pTo, static_cast<float>(step) / steps);
+            run(1);
+        }
+    };
+    /// Part of the points of the middle segments that are inside of the person.
+    const auto inside = [&]
+    {
+        int points = 0, hits = 0;
+        for (int i = 0; i < count; ++i)
+        {
+            for (const Vec3& point : world.shape(i))
+            {
+                const float x = (point.x() - personX) / 0.1f, y = (point.y() - 1.05f) / 0.55f;
+                ++points;
+                if (x * x + y * y < 1.0f) ++hits;
+            }
+        }
+        return static_cast<float>(hits) / points;
+    };
+    const auto checkPoint = [&]
+    {
+        const Vec3 head = world.body.skeleton(0)->jointPosition(SkeletonJoint::Head);
+        CHECK(world.body.skeletonAttachments().size() == static_cast<size_t>(count));
+        float farthest = 0.0f;
+        for (int i = 0; i < count; ++i)
+        {
+            for (const Vec3& point : world.shape(i)) farthest = std::max(farthest, (point - head).norm());
+        }
+        CHECK(farthest < 0.03f);
+    };
+
+    run(66);
+    checkPoint();
+
+    // the person moves away from the middle of the strings in some of the states
+    const float insideAbove[] = { 0.0f, 0.95f, 0.95f, 0.95f, 0.7f, 0.7f, -1.0f, -1.0f, -1.0f };
+    const float insideBelow[] = { 0.0f, 1.01f, 1.01f, 1.01f, 1.01f, 1.01f, 0.05f, 0.05f, 0.1f };
+    for (int state = 1; state < 9; ++state)
+    {
+        CAPTURE(state);
+        fade(state - 1, state);
+        run(99);
+        CHECK(world.body.skeletonAttachments().empty());
+        CHECK(inside() > insideAbove[state]);
+        CHECK(inside() < insideBelow[state]);
+        for (int i = 0; i < count; ++i) CHECK((world.first(i).position() - Vec3(0.4f + 0.2f * i / (count - 1), 1.0f, 0.0f)).norm() < 0.001f);
+        if (state == 2 || state == 6 || state == 7)
+        {
+            personX = 0.65f;
+            run(99);
+            if (state == 2) CHECK(inside() > 0.8f);
+            else CHECK(inside() < 0.05f);
+            personX = 0.5f;
+            run(99);
+        }
+    }
+
+    // the creatures leave the place of the strings, and stay whole
+    fade(8, 9);
+    std::vector<Vec3> starts;
+    for (int i = 0; i < count; ++i) starts.push_back(world.shape(i)[9]);
+    run(600);
+    float way = 0.0f;
+    for (int i = 0; i < count; ++i)
+    {
+        const std::vector<Vec3> shape = world.shape(i);
+        way += (shape[9] - starts[i]).norm() / count;
+        CHECK(world.movement(i, std::vector<Vec3>(shape.size(), shape[9])) < 0.5f);
+    }
+
+    CHECK(way > 0.1f);
+
+    // and come back
+    fade(9, 0);
+    run(500);
+    checkPoint();
+    fade(0, 4);
+    run(99);
+    CHECK(inside() > 0.7f);
 }
 
 TEST_CASE("poles keep their length while they change their movement")

@@ -39,4 +39,14 @@ TEST_CASE("forces add up")
     CHECK(point.force() == Vec3(2, 2, 0));
 }
 
+TEST_CASE("a point that gets fixed loses its velocity")
+{
+    MassPoint point(0.1f, Vectorf<3>::Zero());
+    point.setVelocity(Vectorf<3>::UnitX());
+    point.setMass(0.2f);
+    CHECK(point.velocity().norm() == 1.0f);
+    point.setMass(0.0f);
+    CHECK(point.velocity().norm() == 0.0f);
+}
+
 }

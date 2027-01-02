@@ -88,6 +88,7 @@ class ofApp : public ofBaseApp
 		int mPreviousSceneState = 0;
 		int mSceneState = 0;
 		float mSceneFade = 1.0f; ///< 1: the state is reached
+		float mSceneAlpha = 1.0f; ///< of the segments in the file with the look
 
 		// the medium and ground before the walker was opened
 		bool mWalkerOpen = false;

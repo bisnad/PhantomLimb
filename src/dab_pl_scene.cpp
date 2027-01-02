@@ -7,6 +7,7 @@
 #include "dab_pl_scene_humanoid.h"
 #include "dab_pl_scene_jelly.h"
 #include "dab_pl_scene_pole_dance.h"
+#include "dab_pl_scene_small_strings.h"
 #include "dab_pl_scene_strings.h"
 #include "dab_pl_sim_body_segment.h"
 #include "dab_pl_sim_body_simulation.h"
@@ -50,6 +51,7 @@ Scene::all()
     scenes.push_back(std::make_unique<HandScene>());
     scenes.push_back(std::make_unique<HumanoidScene>());
     scenes.push_back(std::make_unique<JellyScene>());
+    scenes.push_back(std::make_unique<SmallStringsScene>());
 
     return scenes;
 }

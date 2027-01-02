@@ -20,7 +20,7 @@ public:
     std::string name() const override { return "hand"; }
     bool usesOutlines() const override { return false; }
     bool usesSkeletons() const override { return true; }
-    std::vector<std::string> hiddenSegments() const override { return { segmentName(0, 0) }; }
+    float segmentAlpha(const std::string& pSegmentName, int pState) const override { return pSegmentName == segmentName(0, 0) ? 0.0f : 1.0f; }
 
     int stateCount() const override { return 4; }
     std::string stateName(int pState) const override;

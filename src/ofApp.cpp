@@ -196,10 +196,12 @@ void ofApp::moveSkeleton()
 
 	SkeletonTrackData data;
 	data.mValid = true;
+	// in scenes that also use the outline, the person walks slowly to and fro
+	const float walk = mSceneOpen && mScenes[mSceneIndex]->usesOutlines() ? 0.12f * sin(mSkeletonTime * 0.3f) : 0.0f;
 	// on the stage, the person is larger, in the middle of the front half, and y points downwards
 	const auto set = [&](SkeletonJoint joint, float x, float y, float z)
 	{
-		data.position(joint) = mSceneOpen ? Vectorf<3>(0.5f + 1.5f * x, 1.0f - 1.5f * y, 1.5f * z) : Vectorf<3>(x, y, z);
+		data.position(joint) = mSceneOpen ? Vectorf<3>(0.5f + walk + 1.5f * x, 1.0f - 1.5f * y, 1.5f * z) : Vectorf<3>(x, y, z);
 	};
 	set(SkeletonJoint::Torso, sway, 0.0f, 0.0f);
 	set(SkeletonJoint::Neck, sway * 1.3f, 0.13f, 0.0f);
@@ -277,17 +279,15 @@ void ofApp::openNextScene()
 		const auto& segments = BodyVisualization::get().visualBodySegments();
 		for (size_t i = 1; i < segments.size(); ++i) segments[i]->style() = segments[0]->style();
 		if (!segments.empty()) BodyVisualization::get().defaultSegmentStyle() = segments[0]->style(); // for parts that break off later
-		for (const auto& segment : segments)
-		{
-			const std::vector<std::string> hidden = scene.hiddenSegments();
-			if (std::find(hidden.begin(), hidden.end(), segment->name()) != hidden.end()) segment->style().mColor[3] = 0.0f;
-		}
+		mSceneAlpha = segments.empty() ? 1.0f : segments[0]->style().mColor[3];
+		for (const auto& segment : segments) segment->style().mColor[3] = mSceneAlpha * scene.segmentAlpha(segment->name(), 0);
 
 		mOutlineTime = 0.0f;
 		mPreviousSceneState = mSceneState = 0;
 		mSceneFade = 1.0f;
 		showStage();
 		mSkeletonMoves = scene.usesSkeletons() && mOutlinesMove;
+		if (mSkeletonMoves) mSkeletonTime = 0.0f;
 		mMessage = "scene: " + scene.name() + (scene.usesSkeletons()
 			? ". A demo dancer moves until you press y, or until a tracker sends a skeleton. j shows the skeleton."
 			: ". Outlines of persons move through it until you press y, and can be set with OSC.");
@@ -350,7 +350,11 @@ void ofApp::changeSceneState(int pState)
 	const Scene& scene = *mScenes[mSceneIndex];
 	if (pState >= scene.stateCount() || pState == mSceneState) return;
 
-	if (mSceneFade < 1.0f) scene.applyState(mPreviousSceneState, mSceneState, 1.0f); // finish the last fade
+	if (mSceneFade < 1.0f) // finish the last fade
+	{
+		mSceneFade = 0.99999f;
+		fadeScene();
+	}
 	mPreviousSceneState = mSceneState;
 	mSceneState = pState;
 	mSceneFade = 0.0f;
@@ -364,6 +368,13 @@ void ofApp::fadeScene()
 	const Scene& scene = *mScenes[mSceneIndex];
 	mSceneFade = std::min(1.0f, mSceneFade + 1.0f / (33.0f * std::max(0.01f, scene.fadeTime(mSceneState))));
 	scene.applyState(mPreviousSceneState, mSceneState, mSceneFade);
+
+	for (const auto& segment : BodyVisualization::get().visualBodySegments())
+	{
+		const float from = scene.segmentAlpha(segment->name(), mPreviousSceneState);
+		const float to = scene.segmentAlpha(segment->name(), mSceneState);
+		if (from != to) segment->style().mColor[3] = mSceneAlpha * (from + (to - from) * mSceneFade); // keeps colors from OSC commands otherwise
+	}
 }
 
 //--------------------------------------------------------------
@@ -372,13 +383,15 @@ void ofApp::moveOutlines()
 	if (!mSceneOpen || !mOutlinesMove || !mScenes[mSceneIndex]->usesOutlines()) return;
 	mOutlineTime += 1.0f / 33.0f;
 
-	// one person in each half of the stage, who walks from side to side
-	for (int half = 0; half < 2; ++half)
+	// one person in each half of the stage, who walks from side to side. If there is a dancer, this is the one in the front
+	const Skeleton* dancer = mScenes[mSceneIndex]->usesSkeletons() ? BodySimulation::get().skeleton(0) : nullptr;
+	for (int half = 0; half < (dancer != nullptr ? 1 : 2); ++half)
 	{
 		Boundary* boundary = BodySimulation::get().boundary(Scene::trackBoundaryName(5 * half));
 		if (boundary == nullptr) continue;
 
-		const float x = half + 0.5f - 0.6f * std::cos(mOutlineTime * (half == 0 ? 0.4f : 0.3f));
+		float x = half + 0.5f - 0.6f * std::cos(mOutlineTime * (half == 0 ? 0.4f : 0.3f));
+		if (dancer != nullptr) x = dancer->jointPosition(SkeletonJoint::Torso).x();
 		std::vector<Vectorf<2>> vertices;
 		for (int i = 0; i < 24; ++i)
 		{
@@ -932,6 +945,7 @@ void ofApp::keyPressed(int key)
 	else if (key == 'z') openNextBody();
 	else if (key == 'd') openNextScene();
 	else if (key >= '1' && key <= '9') changeSceneState(key - '1');
+	else if (key == '0') changeSceneState(9);
 	else if (key == 'y')
 	{
 		mOutlinesMove = !mOutlinesMove;

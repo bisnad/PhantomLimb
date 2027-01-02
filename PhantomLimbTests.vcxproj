@@ -120,6 +120,7 @@
     <ClCompile Include="src\dab_pl_scene_humanoid.cpp" />
     <ClCompile Include="src\dab_pl_scene_jelly.cpp" />
     <ClCompile Include="src\dab_pl_scene_pole_dance.cpp" />
+    <ClCompile Include="src\dab_pl_scene_small_strings.cpp" />
     <ClCompile Include="src\dab_pl_scene_strings.cpp" />
     <ClCompile Include="src\dab_pl_scene.cpp" />
     <ClCompile Include="src\dab_pl_sim_angle_spring.cpp" />
@@ -131,6 +132,7 @@
     <ClInclude Include="src\dab_pl_scene_humanoid.h" />
     <ClInclude Include="src\dab_pl_scene_jelly.h" />
     <ClInclude Include="src\dab_pl_scene_pole_dance.h" />
+    <ClInclude Include="src\dab_pl_scene_small_strings.h" />
     <ClInclude Include="src\dab_pl_scene_strings.h" />
     <ClInclude Include="src\dab_pl_scene.h" />
     <ClInclude Include="src\dab_pl_sim_angle_spring.h" />

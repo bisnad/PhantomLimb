@@ -39,7 +39,8 @@ public:
     virtual bool usesOutlines() const { return true; } ///< creatures react to the outlines of persons
     virtual bool usesSkeletons() const { return false; } ///< creatures are attached to persons
 
-    virtual std::vector<std::string> hiddenSegments() const { return {}; } ///< body segments that are not drawn
+    /// How visible a body segment is, between 0 (not drawn) and 1. Scenes without states have only state 0.
+    virtual float segmentAlpha(const std::string& pSegmentName, int pState) const { return 1.0f; }
 
     // The states of a scene follow each other during a performance. They change the settings of creatures and boundaries.
 

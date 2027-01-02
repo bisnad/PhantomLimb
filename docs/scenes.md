@@ -11,6 +11,7 @@ in the app opens the next one. The next creature (`n`) gets the previous setting
 | hand | Scene3_Hand, Scene21_TwoHand (same setup) | A swimming creature with six fingers that becomes the left hand of a dancer |
 | humanoid | Scene19_Humanoid | A human shape that grows from a small point, follows a dancer, and then moves on its own |
 | jelly | Scene9_Jelly | A jellyfish with 24 tentacles that breaks into small ones, which gather at a dancer |
+| small strings | Scene11_SmallStrings (v3) | 16 tiny strings that begin as a point in the head of a person, come out, are pushed aside, and swim away |
 
 ## The stage
 
@@ -153,6 +154,31 @@ bends the spine. The states follow the stages of the original control patch (`Sc
   belongs to state 1, and the second one to all others.
 - From the other states, state 1 joins the parts again. The original creature stayed broken.
 - The short piece of the spine has no tentacles. It stays behind when the others gather at the dancer, as in the original.
+
+## Small strings
+
+16 strings, 7 cm high, in the middle of the front half. They need both the skeleton and the outline (`trackBoundary0`) of the
+same person. The states follow the stages of the original control patch (`Scene11_SmallStrings_control`). Keys `1` to `9` and
+`0` fade to them:
+
+| State | Stage in the patch | Fade | Strings |
+| --- | --- | --- | --- |
+| 1 point | single point inside contour | 1 s (new) | all at the head of the person |
+| 2 two points | double point inside contour | 1 s | as points inside of the outline |
+| 3 filling | filling head | 1 s | become longer, and stay inside |
+| 4 strings | external strings visible | 4 s | also the ends are visible, which are outside |
+| 5 no interaction | no interaction | 4 s | straight. Persons can walk through them |
+| 6 slight repulsion | slight repulsion | 1 s | persons push them a little |
+| 7 strong repulsion | strong repulsion | 1 s | they stay outside of persons |
+| 8 curly | strong repulsion and curly strings | 2 s (new) | longer |
+| 9 moving strings | strong repulsion and moving strings | 2 s (new) | longer and stiffer, in a medium |
+| 10 creatures (key `0`) | moving creatures | 2 s (new) | the ends are free, and they swim away |
+
+- The eight evolved files of the original scene are lost. `settings0` is `pole.json`, and `settings1` to `settings4` are the
+  evolved poles of the pole dance. The creatures use `settings2`, the number in the patch.
+- Nothing keeps the creatures on the stage, as in the original. The other states bring them back.
+- The patch sent messages to another computer for the sound (`/StringsSpread`, `/StringsWeakRepulsion`,
+  `/StringsStrongRepulsion`). They are not sent.
 
 ## Adding a scene
 

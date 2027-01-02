@@ -32,7 +32,12 @@ public:
     const std::vector<Spring*>& springs() const { return mSprings; }
 
     float mass() const { return mMass; }
-    void setMass(float pMass) { mMass = pMass; }
+    /// 0: the point is fixed. It also loses its velocity, because the damping of its springs would pull at the other points forever.
+    void setMass(float pMass)
+    {
+        mMass = pMass;
+        if (mMass <= 0.0f) mVelocity.setZero();
+    }
 
     const Vectorf<3>& position() const { return mPosition; }
     Vectorf<3>& position() { return mPosition; }
