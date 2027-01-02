@@ -27,6 +27,21 @@ commands:
 /SetBoundaryActive trackBoundary0 1
 ```
 
+## Strings
+
+The scene has five states from the original control patch (`Scene8_Strings_control`). Keys `1` to `5` fade to them:
+
+| State | Name in the patch | Fade | Strings |
+| --- | --- | --- | --- |
+| 1 straight | Start | 4 s (not in the patch) | tight and straight. Persons only push them gently, and can walk through them |
+| 2 floating | floating strings | 4 s | short bright strings between long thin ends. They collide with persons |
+| 3 lifted up | strings liftup | 4 s | the bright part becomes longer |
+| 4 amoeba | amoeba | 0.05 s | long and loose. They stay inside of the persons |
+| 5 falling | string release and fall down | 0.5 s | springs have no effect, and gravity pulls them down |
+
+The original patch also enlarged the outlines of persons (by 0.022 in state 2 and 0.52 in state 3). This was done by the
+contour tracker, and is still missing.
+
 ## Hair
 
 The original control patch (`Scene13_Hair_control`) contains nine states for this scene. The hair begins short and fixed to the
@@ -59,6 +74,7 @@ Derive a class from `Scene`, and add it to `Scene::all()`. The files it loads ar
 
 ## Differences from the original software
 
-- `hairSim.json`, which contained the settings of the strings and the hair, is lost. The strings use `ultrastiffNoSwim.json`
-  instead, as an older version did. They might have been softer or stiffer. The hair uses the values of its control patch.
+- `hairSim.json`, which contained the settings of the strings and the hair, is lost. Springs, boundaries and gravity use the
+  values of the control patches, which replaced the ones of this file. The strings have the step size and the damping of
+  `ultrastiffNoSwim.json`, as in an older version.
 - The textures `segmentTexture_2_2.jpg` and following are not loaded.

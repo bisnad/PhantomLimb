@@ -161,10 +161,73 @@ TEST_CASE("strings are fixed at both ends and cross the stage")
     }
 }
 
+TEST_CASE("strings are straight at the beginning")
+{
+    SceneWorld world;
+    StringsScene().build(world.folder);
+    world.run(200);
+    for (int i = 0; i < 2 * StringsScene::stringCount(); ++i)
+    {
+        CAPTURE(i);
+        for (const Vec3& point : world.shape(i)) CHECK(std::abs(point.x() - world.first(i).position().x()) < 0.03f);
+    }
+}
+
+TEST_CASE("strings change gradually from one state to the next")
+{
+    SceneWorld world;
+    const StringsScene scene;
+    scene.build(world.folder);
+    const BodySegment* middle = world.body.bodySegment(Scene::segmentName(3, 1));
+    const Boundary* person = world.body.boundary(Scene::trackBoundaryName(0));
+    const auto length = [&] { return middle->spring(4)->restLength(); };
+
+    CHECK(scene.stateCount() == 5);
+    CHECK(length() == doctest::Approx(0.0f));
+    scene.applyState(0, 1, 0.5f);
+    CHECK(length() == doctest::Approx(0.0084f));
+    CHECK(!person->collisionActive()); // at the end
+    scene.applyState(0, 1, 1.0f);
+    CHECK(length() == doctest::Approx(0.0168f));
+    CHECK(person->collisionActive());
+    CHECK(!person->outerBoundary());
+    scene.applyState(2, 3, 1.0f);
+    CHECK(person->outerBoundary());
+
+    // the whole performance
+    scene.applyState(0, 0, 1.0f);
+    for (int state = 1; state < scene.stateCount(); ++state)
+    {
+        CAPTURE(state);
+        CHECK(scene.stateName(state) != "");
+        const int steps = std::max(1, static_cast<int>(33 * scene.fadeTime(state)));
+        for (int step = 1; step <= steps; ++step)
+        {
+            scene.applyState(state - 1, state, static_cast<float>(step) / steps);
+            world.run(1);
+        }
+        world.run(150);
+        bool finite = true;
+        for (int i = 0; i < 24; ++i) for (const Vec3& point : world.shape(i)) finite = finite && point.allFinite();
+        CHECK(finite);
+    }
+    for (int i = 0; i < 24; ++i) CHECK(world.shape(i)[9].y() > 1.0f); // they have fallen down
+
+    // from the beginning again
+    scene.applyState(4, 0, 1.0f);
+    world.run(600);
+    for (int i = 0; i < 24; ++i)
+    {
+        CAPTURE(i);
+        for (const Vec3& point : world.shape(i)) CHECK(std::abs(point.x() - world.first(i).position().x()) < 0.03f);
+    }
+}
+
 TEST_CASE("outlines of persons push the strings in their half aside")
 {
     SceneWorld world;
     StringsScene().build(world.folder);
+    StringsScene().applyState(0, 1, 1.0f); // straight strings don't collide
     world.run(200);
     // their motors bend them, but then they stay as they are
     const std::vector<Vec3> front = world.shape(5);

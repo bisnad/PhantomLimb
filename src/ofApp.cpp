@@ -278,11 +278,14 @@ void ofApp::openNextScene()
 		for (size_t i = 1; i < segments.size(); ++i) segments[i]->style() = segments[0]->style();
 
 		mOutlineTime = 0.0f;
+		mPreviousSceneState = mSceneState = 0;
+		mSceneFade = 1.0f;
 		showStage();
 		mSkeletonMoves = scene.usesSkeletons() && mOutlinesMove;
 		mMessage = "scene: " + scene.name() + (scene.usesSkeletons()
 			? ". A demo dancer moves until you press y, or until a tracker sends a skeleton. j shows the skeleton."
-			: ". Outlines of persons move through it until you press y. They can also be set with OSC commands.");
+			: ". Outlines of persons move through it until you press y, and can be set with OSC.");
+		if (scene.stateCount() > 0) mMessage += " 1 to " + ofToString(scene.stateCount()) + ": states.";
 	}
 	catch (const std::runtime_error& exception)
 	{
@@ -332,6 +335,29 @@ void ofApp::showStage()
 	// the original view: x points to the right and y downwards
 	mCamera.setPosition(center - glm::vec3(0.0f, 0.0f, distance));
 	mCamera.lookAt(center, glm::vec3(0.0f, -1.0f, 0.0f));
+}
+
+//--------------------------------------------------------------
+void ofApp::changeSceneState(int pState)
+{
+	if (!mSceneOpen) return;
+	const Scene& scene = *mScenes[mSceneIndex];
+	if (pState >= scene.stateCount() || pState == mSceneState) return;
+
+	if (mSceneFade < 1.0f) scene.applyState(mPreviousSceneState, mSceneState, 1.0f); // finish the last fade
+	mPreviousSceneState = mSceneState;
+	mSceneState = pState;
+	mSceneFade = 0.0f;
+	mMessage = "scene: " + scene.name() + ", state " + ofToString(pState + 1) + ": " + scene.stateName(pState);
+}
+
+//--------------------------------------------------------------
+void ofApp::fadeScene()
+{
+	if (!mSceneOpen || mSceneFade >= 1.0f) return;
+	const Scene& scene = *mScenes[mSceneIndex];
+	mSceneFade = std::min(1.0f, mSceneFade + 1.0f / (33.0f * std::max(0.01f, scene.fadeTime(mSceneState))));
+	scene.applyState(mPreviousSceneState, mSceneState, mSceneFade);
 }
 
 //--------------------------------------------------------------
@@ -704,6 +730,7 @@ void ofApp::update()
 		{
 			if (mSkeletonMoves) moveSkeleton();
 			moveOutlines();
+			fadeScene();
 			BodySimulation::get().update();
 			evolution.update();
 		}
@@ -898,6 +925,7 @@ void ofApp::keyPressed(int key)
 	else if (key == 'v') toggleEvolution();
 	else if (key == 'z') openNextBody();
 	else if (key == 'd') openNextScene();
+	else if (key >= '1' && key <= '9') changeSceneState(key - '1');
 	else if (key == 'y')
 	{
 		mOutlinesMove = !mOutlinesMove;

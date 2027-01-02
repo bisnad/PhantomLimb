@@ -39,6 +39,15 @@ public:
     virtual bool usesOutlines() const { return true; } ///< creatures react to the outlines of persons
     virtual bool usesSkeletons() const { return false; } ///< creatures are attached to persons
 
+    // The states of a scene follow each other during a performance. They change the settings of creatures and boundaries.
+
+    virtual int stateCount() const { return 0; } ///< 0: the scene has no states
+    virtual std::string stateName(int pState) const { return ""; }
+    virtual float fadeTime(int pState) const { return 0.0f; } ///< seconds until this state is reached
+
+    /// Changes the scene gradually from one state (pMix = 0) to another (pMix = 1).
+    virtual void applyState(int pFromState, int pToState, float pMix) const {}
+
     /// Adds everything to the simulation, and replaces the settings of the simulation. Remove the existing creatures
     /// first. Throws a SerializeException if a file is missing. In this case, a part of the scene can exist already.
     void build(const std::string& pDataFolder) const;

@@ -40,6 +40,8 @@ class ofApp : public ofBaseApp
 		void closeScene(); ///< brings back the previous settings and look
 		void showStage(); ///< camera
 		void moveOutlines(); ///< instead of tracked persons
+		void changeSceneState(int pState);
+		void fadeScene(); ///< between two states
 		void toggleEvolution(); ///< evolves the network of the first creature
 		void selectFitness(int index); ///< what creatures evolve for
 		std::string evolutionText() const;
@@ -83,6 +85,9 @@ class ofApp : public ofBaseApp
 		std::string mPreviousVisualization;
 		bool mOutlinesMove = true;
 		float mOutlineTime = 0.0f;
+		int mPreviousSceneState = 0;
+		int mSceneState = 0;
+		float mSceneFade = 1.0f; ///< 1: the state is reached
 
 		// the medium and ground before the walker was opened
 		bool mWalkerOpen = false;
