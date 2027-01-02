@@ -5,6 +5,7 @@
 #include "doctest.h"
 #include "dab_pl_creature_settings.h"
 #include "dab_pl_scene.h"
+#include "dab_pl_scene_flock_poles.h"
 #include "dab_pl_scene_hair.h"
 #include "dab_pl_scene_hand.h"
 #include "dab_pl_scene_humanoid.h"
@@ -708,6 +709,58 @@ TEST_CASE("small strings begin in the head, fill a person, are pushed away, and 
     fade(0, 4);
     run(99);
     CHECK(inside() > 0.7f);
+}
+
+TEST_CASE("a flock of poles waits beside the stage, and crosses it after its release")
+{
+    const int count = FlockPolesScene::poleCount();
+    for (int wait : { 1, 25, 75 }) // seconds
+    {
+        CAPTURE(wait);
+        SceneWorld world;
+        const FlockPolesScene scene;
+        scene.build(world.folder);
+        REQUIRE(world.body.bodySegments().size() == 3u * count);
+
+        /// The farthest point on the right during these steps.
+        const auto run = [&](int pSteps, bool pRelease)
+        {
+            float right = -9.0f;
+            for (int step = 1; step <= pSteps; ++step)
+            {
+                if (pRelease) scene.applyState(0, 1, static_cast<float>(step) / pSteps);
+                world.run(1);
+                for (int i = 0; i < count; ++i)
+                {
+                    for (const Vec3& point : world.shape(i)) right = std::max(right, point.x());
+                }
+            }
+            return right;
+        };
+        CHECK(run(33 * wait, false) < 0.0f);
+        CHECK(run(static_cast<int>(33 * scene.fadeTime(1)), true) < 0.0f);
+
+        std::vector<bool> crossed(count, false);
+        int steps = 0, visible = 0; // while they are between both ends of the stage
+        for (int step = 0; step < 1000; ++step)
+        {
+            world.run(1);
+            for (int i = 0; i < count; ++i)
+            {
+                const Vec3 middle = world.shape(i)[9];
+                if (middle.x() > Scene::width()) crossed[i] = true;
+                if (crossed[i] || middle.x() < 0.0f) continue;
+                ++steps;
+                if (middle.y() > 0.0f && middle.y() < Scene::height()) ++visible;
+            }
+        }
+        CHECK(std::count(crossed.begin(), crossed.end(), true) >= count - 2);
+        CHECK(visible > 0.6f * steps);
+
+        // and back to the place beside the stage
+        scene.applyState(1, 0, 1.0f);
+        CHECK(run(200, false) < 0.0f);
+    }
 }
 
 TEST_CASE("poles keep their length while they change their movement")

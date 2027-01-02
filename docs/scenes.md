@@ -12,6 +12,7 @@ in the app opens the next one. The next creature (`n`) gets the previous setting
 | humanoid | Scene19_Humanoid | A human shape that grows from a small point, follows a dancer, and then moves on its own |
 | jelly | Scene9_Jelly | A jellyfish with 24 tentacles that breaks into small ones, which gather at a dancer |
 | small strings | Scene11_SmallStrings (v3) | 16 tiny strings that begin as a point in the head of a person, come out, are pushed aside, and swim away |
+| flock of poles | Scene4_Flock1 | 15 evolved poles that wait beside the stage, and cross it when they are released |
 
 ## The stage
 
@@ -179,6 +180,22 @@ same person. The states follow the stages of the original control patch (`Scene1
 - Nothing keeps the creatures on the stage, as in the original. The other states bring them back.
 - The patch sent messages to another computer for the sound (`/StringsSpread`, `/StringsWeakRepulsion`,
   `/StringsStrongRepulsion`). They are not sent.
+
+## Flock of poles
+
+The creatures don't react to persons. There are two states:
+
+| State | Fade | Creatures |
+| --- | --- | --- |
+| 1 waiting | none | they swim in a strip on the left of the stage (`boundary3`), where nobody sees them, so the stage is empty |
+| 2 released | 2 s (new) | they cross both halves of the stage from left to right, and leave it. Most of them need 10 to 15 s on the stage |
+
+- The evolved pole of the original scene (`Generation11_Phenotype28_Handpicked.json`) is lost. Of the 23 available poles,
+  `poles/Generation64_Phenotype16.json` was the best replacement. It is fast, but turns by 3 to 4 degrees per second.
+- That is why the poles turn towards the stage during the 2 seconds before their release. This is new. In tests, at least 13 of 15
+  crossed the stage. Some swim above or below it for a while.
+- The strip is from -1.1 to -0.5 instead of from -0.8 to -0.2. Otherwise, tails could be visible at the edge of the stage.
+- State 1 brings them back to the strip. The original had no way back.
 
 ## Adding a scene
 
