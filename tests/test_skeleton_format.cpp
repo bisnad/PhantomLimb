@@ -322,7 +322,7 @@ TEST_CASE("the format can be selected with a command")
     SimulationSender sender;
     SkeletonTracker tracker;
     ControlListener listener(sender, tracker);
-    listener.setDataFolder(projectFolder() + "/bin/data");
+    listener.setConfigFolder(projectFolder() + "/configs");
 
     listener.execute(OscMessage("/SetSkeletonFormat", { 0, std::string("Mediapipe") }));
     CHECK(tracker.settings(0)->mFormat->name() == "Mediapipe");

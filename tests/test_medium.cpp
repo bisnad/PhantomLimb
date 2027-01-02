@@ -318,7 +318,7 @@ TEST_CASE("the example creature has learned to swim")
 {
     Swimmer restore; // the settings are restored at the end
     restore.body.removeBodySegments();
-    std::string file = "bin/data/simulations/physical_worm.json"; // the tests can run in different folders
+    std::string file = "configs/simulations/physical_worm.json"; // the tests can run in different folders
     for (int i = 0; i < 6 && !std::ifstream(file); ++i) file = "../" + file;
     SerializeTools::get().restoreSimulation(file);
     REQUIRE(restore.springs.medium() == Medium::Physical);

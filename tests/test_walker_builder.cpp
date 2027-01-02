@@ -279,7 +279,7 @@ TEST_CASE("the example file contains everything that is needed")
     world.springs.setGravity(Vec3::Zero());
     world.springs.ground() = Ground();
 
-    std::string file = "bin/data/simulations/walker.json"; // the tests can run in different folders
+    std::string file = "configs/simulations/walker.json"; // the tests can run in different folders
     for (int i = 0; i < 6 && !std::ifstream(file); ++i) file = "../" + file;
     SerializeTools::get().restoreSimulation(file);
     CHECK(world.body.sensorNeurons().size() == 8);

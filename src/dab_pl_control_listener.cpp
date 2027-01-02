@@ -202,7 +202,7 @@ color(const OscArguments& pArguments, size_t pIndex)
 ControlListener::ControlListener(SimulationSender& pSender, SkeletonTracker& pSkeletonTracker)
 : mSender(pSender)
 , mSkeletonTracker(pSkeletonTracker)
-, mDataFolder(".")
+, mConfigFolder(".")
 {
     addSimulationCommands();
     addSegmentCommands();
@@ -1154,14 +1154,14 @@ ControlListener::saveFileName(const std::string& pFileName) const
     const std::string extension = ".json";
     if (name.size() <= extension.size() || name.compare(name.size() - extension.size(), extension.size(), extension) != 0) throw OscException("the file name must end with .json");
 
-    return mDataFolder + "/saved/" + name;
+    return mConfigFolder + "/saved/" + name;
 }
 
 std::string
 ControlListener::loadFileName(const std::string& pFileName) const
 {
     const std::string name = pFileName.substr(pFileName.find_last_of("/\\:") + 1);
-    const std::vector<std::string> candidates = { mDataFolder + "/" + pFileName, pFileName, mDataFolder + "/saved/" + name, mDataFolder + "/creatures/" + name, mDataFolder + "/simulations/" + name, mDataFolder + "/visualizations/" + name };
+    const std::vector<std::string> candidates = { mConfigFolder + "/" + pFileName, pFileName, mConfigFolder + "/saved/" + name, mConfigFolder + "/creatures/" + name, mConfigFolder + "/simulations/" + name, mConfigFolder + "/visualizations/" + name };
 
     for (const std::string& candidate : candidates)
     {
@@ -1180,8 +1180,7 @@ ControlListener::setSkeletonFormat(int pTrackerId, const std::string& pName)
 std::string
 ControlListener::formatFileName(const std::string& pName) const
 {
-    // during development, the formats are in the folder of the project and the data is in bin/data
-    for (const std::string& folder : { mDataFolder + "/skeletons/", mDataFolder + "/../../configs/skeleton/", std::string() })
+    for (const std::string& folder : { mConfigFolder + "/skeleton/", std::string() })
     {
         for (const char* ending : { "", ".json", "_config.json" })
         {

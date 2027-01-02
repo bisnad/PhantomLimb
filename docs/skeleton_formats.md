@@ -9,7 +9,7 @@ built-in copy is used. Files without a format also have this one.
 - OSC: `/SetSkeletonFormat 0 Mediapipe` (tracker, format).
 - or drop the file on the window, for tracker 0
 
-Formats are searched in `bin/data/skeletons` and `configs/skeleton`, with or without the ending `_config.json`. A path
+Formats are searched in `configs/skeleton`, with or without the ending `_config.json`. A path
 to a file works too. Each tracker has its own format, so several systems can be used at the same time.
 
 The tracking messages don't change: `/tracker0/skeleton0`, i visible, and x, y, z of each joint in the order of

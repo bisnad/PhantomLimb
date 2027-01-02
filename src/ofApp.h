@@ -28,10 +28,11 @@ class ofApp : public ofBaseApp
 		void saveAll(); ///< the simulation and the visualization
 		void loadAll();
 		void openFile(const std::string& fileName); ///< a creature, simulation, visualization or skeleton format
-		void openNextCreature(); ///< in data/creatures
+		void openNextCreature(); ///< in configs/creatures
 		void openBody();
 		void openNextBody(); ///< a body without a network, for the evolution
-		std::vector<std::string> sceneFiles() const; ///< in data/scenes, including those that were added while the app runs
+		static std::string configPath(const std::string& name); ///< a file or folder in configs, which is in the folder of the project
+		std::vector<std::string> sceneFiles() const; ///< in configs/scenes, including those that were added while the app runs
 		void setupScenes();
 		void openNextScene();
 		void onSceneChange(dab::pl::SceneManager::Change change); ///< camera, demonstration and message

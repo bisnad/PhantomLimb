@@ -119,12 +119,12 @@ readBoundaries(const JsonReader& pParent, std::vector<Boundary>& pBoundaries, bo
 }
 
 SceneSettings::Creatures
-readCreatures(const JsonReader& pData, const std::string& pDataFolder)
+readCreatures(const JsonReader& pData, const std::string& pConfigFolder)
 {
     pData.checkKeys({ "File", "Count", "Scale", "Direction", "Position", "Line", "Area", "RandomSeed" });
 
     SceneSettings::Creatures creatures;
-    creatures.mFile = pDataFolder + "/" + pData.get<std::string>("File");
+    creatures.mFile = pConfigFolder + "/" + pData.get<std::string>("File");
     creatures.mCount = pData.get<int>("Count", creatures.mCount);
     if (creatures.mCount < 1) pData.child("Count").fail("is too small");
     creatures.mScale = readNumber(pData, "Scale", creatures.mScale, 0.000001f);
@@ -246,10 +246,10 @@ change(const std::vector<State>& pStates, int pFrom, int pTo, float pMix, const 
 } // namespace
 
 SceneSettings::Header
-SceneSettings::loadHeader(const std::string& pDataFolder, const std::string& pName)
+SceneSettings::loadHeader(const std::string& pConfigFolder, const std::string& pName)
 {
     const std::string name = "scenes/" + pName;
-    const std::string text = SerializeTools::load(pDataFolder + "/" + name);
+    const std::string text = SerializeTools::load(pConfigFolder + "/" + name);
     try
     {
         const nlohmann::json json = JsonReader::parse(text);
@@ -269,13 +269,13 @@ SceneSettings::sameName(const std::string& pName1, const std::string& pName2)
 }
 
 void
-SceneSettings::load(const std::string& pDataFolder, const std::string& pName, const std::vector<SpecialKey>& pSpecialKeys)
+SceneSettings::load(const std::string& pConfigFolder, const std::string& pName, const std::vector<SpecialKey>& pSpecialKeys)
 {
     const std::string name = "scenes/" + pName;
-    const std::string text = SerializeTools::load(pDataFolder + "/" + name);
+    const std::string text = SerializeTools::load(pConfigFolder + "/" + name);
     try
     {
-        deserialize(text, pDataFolder, pSpecialKeys);
+        deserialize(text, pConfigFolder, pSpecialKeys);
     }
     catch (const SerializeException& exception)
     {
@@ -284,7 +284,7 @@ SceneSettings::load(const std::string& pDataFolder, const std::string& pName, co
 }
 
 void
-SceneSettings::deserialize(const std::string& pText, const std::string& pDataFolder, const std::vector<SpecialKey>& pSpecialKeys)
+SceneSettings::deserialize(const std::string& pText, const std::string& pConfigFolder, const std::vector<SpecialKey>& pSpecialKeys)
 {
     const nlohmann::json json = JsonReader::parse(pText);
     const JsonReader data(json, "");
@@ -292,7 +292,7 @@ SceneSettings::deserialize(const std::string& pText, const std::string& pDataFol
 
     SceneSettings result;
     result.mHeader = readHeader(data);
-    result.mSimulationFile = SerializeFormat::readSimulation(SerializeTools::load(pDataFolder + "/" + data.get<std::string>("SimulationFile")));
+    result.mSimulationFile = SerializeFormat::readSimulation(SerializeTools::load(pConfigFolder + "/" + data.get<std::string>("SimulationFile")));
     const SimulationData& file = result.mSimulationFile;
 
     State start;
@@ -326,11 +326,11 @@ SceneSettings::deserialize(const std::string& pText, const std::string& pDataFol
     readSegments(data, start, true);
     readSpecials(data, start.mSpecials, pSpecialKeys, true);
 
-    for (const JsonReader& creatures : data.children("Creatures")) result.mCreatures.push_back(readCreatures(creatures, pDataFolder));
+    for (const JsonReader& creatures : data.children("Creatures")) result.mCreatures.push_back(readCreatures(creatures, pConfigFolder));
     if (data.has("CreatureSettings"))
     {
         const JsonReader files = data.child("CreatureSettings");
-        for (const std::string& name : files.keys()) result.mCreatureSettings[name] = pDataFolder + "/" + files.get<std::string>(name);
+        for (const std::string& name : files.keys()) result.mCreatureSettings[name] = pConfigFolder + "/" + files.get<std::string>(name);
     }
 
     for (const JsonReader& stateData : data.children("States"))

@@ -96,7 +96,7 @@ original software:
 /ApplyCreatureSettings settings1 settings2 creature0 0.5  halfway between two settings
 ```
 
-The three files of the original scene are lost. The new ones in `bin/data/creatures/poles` are from a similar evolution
+The three files of the original scene are lost. The new ones in `configs/creatures/poles` are from a similar evolution
 (`Evol_Pole_Creature_Movement_Soft_v1_21.12.2014`).
 
 ## Hand
@@ -115,7 +115,7 @@ In the original software, sliders were moved by hand to get to states 2 and 3, s
 state 1 is new too. The fingers were attached with a stiffness that increased over up to 100 s. Here it takes 1.5 s.
 
 `hand_base_soft.json` was still in the old project. The four evolved files of the original scene are lost. The new ones in
-`bin/data/creatures/hands` are from a similar evolution (`Evo_Hand_Creature_Movement_Soft_v1`, 24 and 25.12.2014). State 1 uses
+`configs/creatures/hands` are from a similar evolution (`Evo_Hand_Creature_Movement_Soft_v1`, 24 and 25.12.2014). State 1 uses
 `settings3`, as in the original patch. OSC commands can change to the other ones:
 
 ```
@@ -142,7 +142,7 @@ with the keys `1` to `6`:
 The patch has no times for the states 1 and 3 to 6, so these are new.
 
 `humanoid_base_soft.json` was still in the old project. The evolved files of the original scene are lost. The new ones in
-`bin/data/creatures/humanoids` are from another evolution in the old project (`humanoid_evo_tmp`). They are called `settings1` to
+`configs/creatures/humanoids` are from another evolution in the old project (`humanoid_evo_tmp`). They are called `settings1` to
 `settings3`, and `settings0` is the creature without evolution.
 
 Differences from the original:
@@ -223,7 +223,7 @@ The poles wait on the left, and swim to the right. The forks wait at the lower r
 
 Gravity pulls 40 triangles slowly downwards through both halves of the stage. Each one needs about 11 s. The states follow the
 stages of the original control patch (`Scene5_Rain_control`). They change at once, as in the original. All
-values are in `bin/data/scenes/rain.json`:
+values are in `configs/scenes/rain.json`:
 
 | State | Stage in the patch | Triangles |
 | --- | --- | --- |
@@ -283,7 +283,7 @@ of the control patch (`Scene24_Monster_control_new`, October 2017):
 
 ## Settings files
 
-The values of each scene are in `bin/data/scenes`, such as `pole_dance.json`. The app reads a file each time the scene is opened, so it
+The values of each scene are in `configs/scenes`, such as `pole_dance.json`. The app reads a file each time the scene is opened, so it
 doesn't have to be built or started again after a change. `/SelectScene` with the name of the current scene loads it again.
 
 | Part | Content |
@@ -334,9 +334,9 @@ segments.
 
 Derive a class from `Scene`, and add it to `Scene::all()`. Its files are in two folders:
 
-- `bin/data/creatures/<type>`: bodies with their neurons, motors and sensors. Key `n` only opens the files directly in
-  `creatures`, not those in the folders for the scenes.
-- `bin/data/simulations`: step size, damping, viscosity, gravity and so on. The files for the scenes contain no creatures. Their
+- `configs/creatures/<type>`: bodies with their neurons, motors and sensors. Key `n` only opens the files directly in
+  `creatures`, not those in the folders for the scenes. `originals` contains creature files of the original software, which are not in git.
+- `configs/simulations`: step size, damping, viscosity, gravity and so on. The files for the scenes contain no creatures. Their
   lists of neurons and segments are empty, but belong to the original format.
 
 All other values are in a settings file with the `Type` of the class. `buildScene()` adds the creatures with

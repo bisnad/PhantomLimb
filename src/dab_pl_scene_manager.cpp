@@ -21,9 +21,9 @@ const float sStepsPerSecond = 33.0f; // as in the original software
 } // namespace
 
 void
-SceneManager::setFiles(const std::string& pDataFolder, const FileFunction& pFiles)
+SceneManager::setFiles(const std::string& pConfigFolder, const FileFunction& pFiles)
 {
-    mDataFolder = pDataFolder;
+    mConfigFolder = pConfigFolder;
     mFiles = pFiles;
 }
 
@@ -37,14 +37,14 @@ SceneManager::setRenderFunctions(const GatherSettings& pGather, const ApplySetti
 void
 SceneManager::open(const std::string& pFileName)
 {
-    open(Scene::create(mDataFolder, pFileName));
+    open(Scene::create(mConfigFolder, pFileName));
 }
 
 void
 SceneManager::openNext()
 {
     const std::vector<std::string> files = mFiles ? mFiles() : std::vector<std::string>();
-    if (files.empty()) throw std::runtime_error("there are no files in " + mDataFolder + "/scenes");
+    if (files.empty()) throw std::runtime_error("there are no files in " + mConfigFolder + "/scenes");
 
     const auto next = std::upper_bound(files.begin(), files.end(), mFileName);
     mFileName = next == files.end() ? files.front() : *next;
@@ -54,7 +54,7 @@ SceneManager::openNext()
 void
 SceneManager::select(const std::string& pSceneName)
 {
-    open(Scene::findFile(mDataFolder, mFiles ? mFiles() : std::vector<std::string>(), pSceneName));
+    open(Scene::findFile(mConfigFolder, mFiles ? mFiles() : std::vector<std::string>(), pSceneName));
 }
 
 void
@@ -65,8 +65,8 @@ SceneManager::selectState(const std::string& pSceneName, const std::string& pSta
     std::unique_ptr<Scene> newScene;
     if (!pSceneName.empty())
     {
-        const std::string file = Scene::findFile(mDataFolder, mFiles ? mFiles() : std::vector<std::string>(), pSceneName);
-        if (mScene == nullptr || mScene->fileName() != file) newScene = Scene::create(mDataFolder, file);
+        const std::string file = Scene::findFile(mConfigFolder, mFiles ? mFiles() : std::vector<std::string>(), pSceneName);
+        if (mScene == nullptr || mScene->fileName() != file) newScene = Scene::create(mConfigFolder, file);
     }
 
     // finds the state before anything changes
@@ -181,7 +181,7 @@ SceneManager::applyLook()
 {
     BodyVisualization& visualization = BodyVisualization::get();
     visualization.update(); // creates the visual segments
-    applyVisualization(SerializeTools::get().restoreVisualization(mDataFolder + "/visualizations/visSave.json"));
+    applyVisualization(SerializeTools::get().restoreVisualization(mConfigFolder + "/visualizations/visSave.json"));
 
     // the file contains only the first 16 creatures, and the others look the same
     const auto& segments = visualization.visualBodySegments();

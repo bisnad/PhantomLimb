@@ -35,9 +35,9 @@ const int sTrackBoundaryCount = 10;
 } // namespace
 
 void
-Scene::load(const std::string& pDataFolder, const std::string& pFileName)
+Scene::load(const std::string& pConfigFolder, const std::string& pFileName)
 {
-    mSettings.load(pDataFolder, pFileName, specialKeys());
+    mSettings.load(pConfigFolder, pFileName, specialKeys());
     mFileName = pFileName;
 }
 
@@ -124,15 +124,15 @@ Scene::all()
 }
 
 std::unique_ptr<Scene>
-Scene::create(const std::string& pDataFolder, const std::string& pFileName)
+Scene::create(const std::string& pConfigFolder, const std::string& pFileName)
 {
-    const std::string type = SceneSettings::loadHeader(pDataFolder, pFileName).mType;
+    const std::string type = SceneSettings::loadHeader(pConfigFolder, pFileName).mType;
     std::string types;
     for (std::unique_ptr<Scene>& scene : all())
     {
         if (SceneSettings::sameName(scene->type(), type))
         {
-            scene->load(pDataFolder, pFileName);
+            scene->load(pConfigFolder, pFileName);
             return std::move(scene);
         }
         types += (types.empty() ? "" : ", ") + scene->type();
@@ -142,7 +142,7 @@ Scene::create(const std::string& pDataFolder, const std::string& pFileName)
 }
 
 std::string
-Scene::findFile(const std::string& pDataFolder, const std::vector<std::string>& pFileNames, const std::string& pName)
+Scene::findFile(const std::string& pConfigFolder, const std::vector<std::string>& pFileNames, const std::string& pName)
 {
     std::vector<std::string> found;
     std::string sameFile; // is called like this
@@ -152,7 +152,7 @@ Scene::findFile(const std::string& pDataFolder, const std::vector<std::string>& 
         if (SceneSettings::sameName(file.substr(0, file.rfind('.')), pName)) sameFile = file;
         try
         {
-            const std::string name = SceneSettings::loadHeader(pDataFolder, file).mName;
+            const std::string name = SceneSettings::loadHeader(pConfigFolder, file).mName;
             if (SceneSettings::sameName(name, pName)) found.push_back(file);
             names += (names.empty() ? "" : ", ") + name;
         }

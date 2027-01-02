@@ -22,7 +22,7 @@ Use the Release version of the app. The Debug version is about 100 times slower.
 
 A body without a network starts with random networks. A creature that has one already starts with variations of it.
 
-Each evolution has its own folder in `bin/data/evolution`:
+Each evolution has its own folder in `configs/evolution`:
 
 - `Generation3_Phenotype12.json`: the best creature of generation 3. It can be opened like any other creature.
 - `genotypes_generation3.json`: all genotypes at the beginning of generation 3. To continue from there, first drop a

@@ -8,8 +8,11 @@
 # files the app loads at run time
 !/bin/data/
 # files saved by the app
-/bin/data/saved/
-/bin/data/evolution/
+/configs/saved/
+/configs/evolution/
+
+# creature files of the original software, too large
+/configs/creatures/originals/
 
 # macOS
 .DS_Store

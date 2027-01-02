@@ -106,8 +106,8 @@ public:
     /// Loads the file pName in the folder "scenes", and the simulation file it mentions. Changes nothing in the simulation.
     /// Throws a SerializeException that says which value is missing, unknown, or not valid. In this case, the previous
     /// settings are kept.
-    void load(const std::string& pDataFolder, const std::string& pName, const std::vector<SpecialKey>& pSpecialKeys = {});
-    void deserialize(const std::string& pText, const std::string& pDataFolder, const std::vector<SpecialKey>& pSpecialKeys = {});
+    void load(const std::string& pConfigFolder, const std::string& pName, const std::vector<SpecialKey>& pSpecialKeys = {});
+    void deserialize(const std::string& pText, const std::string& pConfigFolder, const std::vector<SpecialKey>& pSpecialKeys = {});
 
     /// The beginning of a settings file.
     struct Header
@@ -117,7 +117,7 @@ public:
     };
 
     /// Throws a SerializeException if the file is missing, or has no name or type. Ignores all other mistakes.
-    static Header loadHeader(const std::string& pDataFolder, const std::string& pName);
+    static Header loadHeader(const std::string& pConfigFolder, const std::string& pName);
 
     /// Upper and lower case make no difference, and "_" is the same as a space. So names don't need quotation marks in Max.
     static bool sameName(const std::string& pName1, const std::string& pName2);

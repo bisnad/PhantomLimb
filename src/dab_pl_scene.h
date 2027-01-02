@@ -72,13 +72,13 @@ public:
     int creatureCount() const;
 
     /// Loads the settings, but changes nothing in the simulation. Throws a SerializeException if they are not valid.
-    /// pDataFolder contains the folders "creatures", "simulations" and "scenes".
-    void load(const std::string& pDataFolder, const std::string& pFileName);
+    /// pConfigFolder contains the folders "creatures", "simulations" and "scenes".
+    void load(const std::string& pConfigFolder, const std::string& pFileName);
 
     /// Adds everything to the simulation, and replaces the settings of the simulation. Remove the existing creatures
     /// first. Throws a SerializeException if a file is missing or not valid. In this case, a part of the scene can exist already.
     void build();
-    void build(const std::string& pDataFolder) { load(pDataFolder, fileName()); build(); }
+    void build(const std::string& pConfigFolder) { load(pConfigFolder, fileName()); build(); }
 
     static float width() { return 2.0f; }
     static float height() { return 1.6f; }
@@ -93,12 +93,12 @@ public:
     static std::vector<std::unique_ptr<Scene>> all();
 
     /// A scene of the type in the settings file, with these settings. Throws a SerializeException if they are not valid.
-    static std::unique_ptr<Scene> create(const std::string& pDataFolder, const std::string& pFileName);
+    static std::unique_ptr<Scene> create(const std::string& pConfigFolder, const std::string& pFileName);
 
     /// Selects one of the files in the folder "scenes": the one that contains this name, or else the one that is called like
     /// this. Files with mistakes are left out, unless they are called like this. Throws a SerializeException if there is none,
     /// or if it is not clear which one is meant.
-    static std::string findFile(const std::string& pDataFolder, const std::vector<std::string>& pFileNames, const std::string& pName);
+    static std::string findFile(const std::string& pConfigFolder, const std::vector<std::string>& pFileNames, const std::string& pName);
 
 protected:
     /// Values in the settings file that only this scene knows.

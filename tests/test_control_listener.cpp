@@ -879,7 +879,7 @@ TEST_SUITE("ControlListener")
     TEST_CASE_FIXTURE(ControlWorld, "files")
     {
         const std::string fileName = "control_listener_test_" + std::to_string(sizeof(void*)) + std::to_string(reinterpret_cast<size_t>(this)) + ".json";
-        listener.setDataFolder("no_such_folder");
+        listener.setConfigFolder("no_such_folder");
         CHECK(error("/SaveSimulation " + fileName) != "");
 
         // files are only saved in the folder "saved"

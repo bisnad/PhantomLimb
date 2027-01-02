@@ -160,10 +160,10 @@ the format of the tracker. See [skeleton_formats.md](skeleton_formats.md).
 | /ApplyCreatureSettings | s settings, s settings, s creature, f mix. 0: the first settings, 1: the second ones |
 | /StoreCreatureData | s creature. Has no effect, and is not necessary any more |
 
-Files are always saved in `bin/data/saved`, and their names must end with `.json`. Folders in the name are ignored,
+Files are always saved in `configs/saved`, and their names must end with `.json`. Folders in the name are ignored,
 because otherwise every computer in the network could overwrite any file. Files to load can be anywhere. If a file
 is not found, one with the same name in the folders `saved`, `creatures`, `simulations` or `visualizations` of
-`bin/data` is used. So the paths in the original Max patches still work.
+`configs` is used. So the paths in the original Max patches still work.
 
 ## Scenes
 
@@ -175,7 +175,7 @@ is not found, one with the same name in the folders `saved`, `creatures`, `simul
 
 Examples: `/SelectScene strings`, `/SelectSceneState floating`, `/SelectSceneState pole_dance swinging`
 
-- The names are those in the files in `bin/data/scenes` (`Name` at the beginning of the file, and in each state). If no file
+- The names are those in the files in `configs/scenes` (`Name` at the beginning of the file, and in each state). If no file
   contains the name of a scene, one that is called like this is used. New files are found while the app is running.
 - Upper and lower case make no difference, and `_` is the same as a space. In Max, a name with spaces must be in quotation
   marks, or written with `_`: `lifted_up`. Otherwise, it arrives as two names.

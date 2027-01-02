@@ -41,7 +41,7 @@ void ofApp::startNetwork()
 		mNetworkMessage = error;
 		ofLogWarning("ofApp") << error;
 	});
-	mComManager.controlListener().setDataFolder(ofToDataPath("", true));
+	mComManager.controlListener().setConfigFolder(configPath(""));
 	mComManager.controlListener().setRenderFunctions([this] { return mVisualization.gatherSettings(); }, [this](const RenderSettings& settings) { mVisualization.applySettings(settings); });
 
 	try
@@ -212,9 +212,16 @@ void ofApp::removeCreatures()
 }
 
 //--------------------------------------------------------------
+std::string ofApp::configPath(const std::string& name)
+{
+	const std::string folder = ofToDataPath("../../configs", true); // bin/data only contains shaders and textures
+	return name.empty() ? folder : folder + "/" + name;
+}
+
+//--------------------------------------------------------------
 std::vector<std::string> ofApp::sceneFiles() const
 {
-	ofDirectory folder("scenes");
+	ofDirectory folder(configPath("scenes"));
 	folder.allowExt("json");
 	folder.listDir();
 	folder.sort();
@@ -228,7 +235,7 @@ std::vector<std::string> ofApp::sceneFiles() const
 void ofApp::setupScenes()
 {
 	SceneManager& manager = SceneManager::get();
-	manager.setFiles(ofToDataPath("", true), [this] { return sceneFiles(); });
+	manager.setFiles(configPath(""), [this] { return sceneFiles(); });
 	manager.setRenderFunctions([this] { return mVisualization.gatherSettings(); }, [this](const RenderSettings& settings) { mVisualization.applySettings(settings); });
 	manager.setChangeFunction([this](SceneManager::Change change) { onSceneChange(change); });
 	manager.setErrorFunction([](const std::string& error) { ofLogError("ofApp") << error; });
@@ -322,9 +329,9 @@ void ofApp::saveAll()
 {
 	try
 	{
-		ofDirectory::createDirectory("saved", true, true);
-		SerializeTools::get().saveSimulation(ofToDataPath("saved/simulation.json"));
-		SerializeTools::get().saveVisualization(ofToDataPath("saved/visualization.json"), mVisualization.gatherSettings());
+		ofDirectory::createDirectory(configPath("saved"), false, true);
+		SerializeTools::get().saveSimulation(configPath("saved/simulation.json"));
+		SerializeTools::get().saveVisualization(configPath("saved/visualization.json"), mVisualization.gatherSettings());
 		mMessage = "saved";
 	}
 	catch (const SerializeException& exception)
@@ -336,8 +343,8 @@ void ofApp::saveAll()
 //--------------------------------------------------------------
 void ofApp::loadAll()
 {
-	openFile(ofToDataPath("saved/simulation.json"));
-	if (ofFile::doesFileExist("saved/visualization.json")) openFile(ofToDataPath("saved/visualization.json"));
+	openFile(configPath("saved/simulation.json"));
+	if (ofFile::doesFileExist(configPath("saved/visualization.json"), false)) openFile(configPath("saved/visualization.json"));
 }
 
 //--------------------------------------------------------------
@@ -409,7 +416,7 @@ void ofApp::openFile(const std::string& fileName)
 //--------------------------------------------------------------
 void ofApp::openNextCreature()
 {
-	ofDirectory directory("creatures");
+	ofDirectory directory(configPath("creatures"));
 	directory.allowExt("json");
 	directory.listDir();
 	directory.sort();
@@ -485,9 +492,9 @@ void ofApp::toggleEvolution()
 	try
 	{
 		// a new folder each time, so that the results of earlier evolutions are never overwritten
-		const std::string folder = "evolution/" + ofGetTimestampString("%Y-%m-%d_%H-%M-%S");
-		ofDirectory::createDirectory(folder, true, true);
-		evolution.setFolder(ofToDataPath(folder, true));
+		const std::string folder = configPath("evolution/" + ofGetTimestampString("%Y-%m-%d_%H-%M-%S"));
+		ofDirectory::createDirectory(folder, false, true);
+		evolution.setFolder(folder);
 
 		const std::string segmentName = BodySimulation::get().bodySegments().front()->name();
 		const Creature creature(segmentName);
@@ -508,7 +515,7 @@ void ofApp::toggleEvolution()
 
 		// a creature that can move already starts with small variations
 		evolution.start(segmentName, hasNetwork ? Population::Start::Variations : Population::Start::Random);
-		mMessage = "results are saved in data/" + folder;
+		mMessage = "results are saved in configs/evolution/" + ofFilePath::getFileName(folder);
 	}
 	catch (const EvolutionException& exception)
 	{

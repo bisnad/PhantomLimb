@@ -89,7 +89,7 @@ struct ManagerWorld
     }
 
     SceneManager& manager = SceneManager::get();
-    std::string folder = "bin/data";
+    std::string folder = "configs";
     const std::string tag = "test_manager_" + std::to_string(std::random_device()()) + "_"; ///< tests can run at the same time
     std::vector<std::string> files = { "letters.json", "monster.json", "walker.json" };
     std::vector<std::string> added;

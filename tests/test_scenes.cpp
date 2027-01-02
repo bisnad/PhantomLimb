@@ -113,7 +113,7 @@ struct SceneWorld
         body.updateSkeleton(data);
     }
 
-    std::string folder = "bin/data";
+    std::string folder = "configs";
     BodySimulation& body = BodySimulation::get();
 };
 

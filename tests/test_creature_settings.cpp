@@ -61,7 +61,7 @@ struct SettingsWorld
     const LengthMotor& motor(const std::string& pCreature) const { return dynamic_cast<const LengthMotor&>(*body.motorNeuron(pCreature + "_segment1_lengthMotor3")); }
     Neuron* neuron(const std::string& pName) const { return NeuralSimulation::get().neuron(pName); }
 
-    std::string folder = "bin/data";
+    std::string folder = "configs";
     BodySimulation& body = BodySimulation::get();
     CreatureSettingsManager& settings = CreatureSettingsManager::get();
 };

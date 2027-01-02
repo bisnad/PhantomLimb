@@ -52,9 +52,9 @@ public:
     /// Otherwise, every computer in the network could overwrite any file. Files to load can be anywhere. If
     /// they are not found, files with the same name in "saved", "creatures", "simulations" and
     /// "visualizations" are used.
-    void setDataFolder(const std::string& pDataFolder) { mDataFolder = pDataFolder; }
+    void setConfigFolder(const std::string& pConfigFolder) { mConfigFolder = pConfigFolder; }
 
-    /// pName is a file, or the name of a format such as "Kinect" in "skeletons" or configs/skeleton. Throws an
+    /// pName is a file, or the name of a format such as "Kinect" in the folder "skeleton". Throws an
     /// OscException if it is not found, or a SerializeException if it is not valid.
     void setSkeletonFormat(int pTrackerId, const std::string& pName);
 
@@ -102,7 +102,7 @@ protected:
     ApplySettings mApplySettings;
     SelectScene mSelectScene;
     SelectSceneState mSelectSceneState;
-    std::string mDataFolder;
+    std::string mConfigFolder;
     std::multimap<std::string, Command> mCommands;
     std::map<std::string, std::string> mUnsupportedCommands; ///< with the reason
 };

@@ -1,5 +1,5 @@
 /** \file test_serialize_tools.cpp
-*   The original files are in bin/data.
+*   The original files are in configs.
 */
 
 #include "doctest.h"
@@ -32,17 +32,17 @@ namespace
 typedef Vectorf<2> Vec2;
 typedef Vectorf<3> Vec3;
 
-/// Finds a file in bin/data. The tests can be started from the project folder, or from their own folder.
+/// Finds a file in configs. The tests can be started from the project folder, or from their own folder.
 std::string dataFile(const std::string& pName)
 {
     std::string folder = "./";
     for (int i = 0; i < 6; ++i, folder += "../")
     {
-        const std::string fileName = folder + "bin/data/" + pName;
+        const std::string fileName = folder + "configs/" + pName;
         if (std::ifstream(fileName)) return fileName;
     }
 
-    FAIL("can't find bin/data/" << pName);
+    FAIL("can't find configs/" << pName);
     return "";
 }
 

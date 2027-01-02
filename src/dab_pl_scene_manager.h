@@ -35,9 +35,9 @@ public:
     using ChangeFunction = std::function<void(Change)>;
     using ErrorFunction = std::function<void(const std::string&)>;
 
-    /// pDataFolder contains the folders "scenes", "creatures", "simulations" and "visualizations". pFiles returns the names of
+    /// pConfigFolder contains the folders "scenes", "creatures", "simulations" and "visualizations". pFiles returns the names of
     /// all files in "scenes", in alphabetical order. It is called each time, so that files can be added while the app is running.
-    void setFiles(const std::string& pDataFolder, const FileFunction& pFiles);
+    void setFiles(const std::string& pConfigFolder, const FileFunction& pFiles);
 
     /// Without these functions, scenes only change the look of body segments.
     void setRenderFunctions(const GatherSettings& pGather, const ApplySettings& pApply);
@@ -77,7 +77,7 @@ protected:
     void applyVisualization(RenderSettings pSettings); ///< without the values that don't belong to these files
     void notify(Change pChange) { if (mChangeFunction) mChangeFunction(pChange); }
 
-    std::string mDataFolder;
+    std::string mConfigFolder;
     FileFunction mFiles;
     GatherSettings mGatherSettings;
     ApplySettings mApplySettings;
