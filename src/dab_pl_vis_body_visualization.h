@@ -51,6 +51,7 @@ public:
     void setTextureVisible(bool pVisible);
 
     /// The color of the filled regions of new boundaries. Default: black
+    const std::array<float, 4>& defaultRegionColor() const { return mDefaultRegionColor; }
     void setDefaultRegionColor(const std::array<float, 4>& pColor) { mDefaultRegionColor = pColor; }
 
     /// In the same order as BodySimulation::bodySegments().

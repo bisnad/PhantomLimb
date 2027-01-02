@@ -28,6 +28,7 @@
 #include <cmath>
 #include <fstream>
 #include <regex>
+#include <set>
 
 using namespace dab;
 using namespace dab::pl;
@@ -1186,6 +1187,24 @@ ControlListener::setSkeletonFormat(int pTrackerId, const std::string& pName)
     mSkeletonTracker.setFormat(pTrackerId, SkeletonFormat::load(formatFileName(pName)));
 }
 
+void
+ControlListener::restore(FileKind pKind, const std::string& pFileName, const std::function<void(const std::string&)>& pRestore)
+{
+    std::set<std::string> oldSegments;
+    for (const BodySegment* segment : BodySimulation::get().bodySegments()) oldSegments.insert(segment->name());
+
+    const std::string fileName = loadFileName(pFileName);
+    pRestore(fileName);
+    if (!mRestored) return;
+
+    std::vector<std::string> newSegments;
+    for (const BodySegment* segment : BodySimulation::get().bodySegments())
+    {
+        if (oldSegments.count(segment->name()) == 0) newSegments.push_back(segment->name());
+    }
+    mRestored(pKind, fileName, newSegments);
+}
+
 std::string
 ControlListener::formatFileName(const std::string& pName) const
 {
@@ -1205,7 +1224,10 @@ void
 ControlListener::addFileCommands()
 {
     add("/SaveSimulation", "s", [this](const OscArguments& a) { SerializeTools::get().saveSimulation(saveFileName(a.text(0))); });
-    add("/RestoreSimulation", "s", [this](const OscArguments& a) { SerializeTools::get().restoreSimulation(loadFileName(a.text(0))); });
+    add("/RestoreSimulation", "s", [this](const OscArguments& a)
+    {
+        restore(FileKind::Simulation, a.text(0), [](const std::string& pFile) { SerializeTools::get().restoreSimulation(pFile); });
+    });
     add("/SaveCreature", "s s", [this](const OscArguments& a) // a segment of the creature, file
     {
         byName(BodySimulation::get().bodySegments(), a.text(0), "body segment");
@@ -1213,11 +1235,11 @@ ControlListener::addFileCommands()
     });
     add("/RestoreCreature", "s f3 f3 s", [this](const OscArguments& a) // name, position, direction, file
     {
-        SerializeTools::get().restoreCreature(loadFileName(a.text(3)), a.text(0), a.vector<3>(1), a.vector<3>(2), 1.0f);
+        restore(FileKind::Creature, a.text(3), [&](const std::string& pFile) { SerializeTools::get().restoreCreature(pFile, a.text(0), a.vector<3>(1), a.vector<3>(2), 1.0f); });
     });
     add("/RestoreCreature", "s f3 f3 f s", [this](const OscArguments& a) // name, position, direction, scale, file
     {
-        SerializeTools::get().restoreCreature(loadFileName(a.text(4)), a.text(0), a.vector<3>(1), a.vector<3>(2), a.number(3));
+        restore(FileKind::Creature, a.text(4), [&](const std::string& pFile) { SerializeTools::get().restoreCreature(pFile, a.text(0), a.vector<3>(1), a.vector<3>(2), a.number(3)); });
     });
 
     // values of a creature that can be transferred to another one
@@ -1234,12 +1256,15 @@ ControlListener::addFileCommands()
     });
     add("/RestoreVisualization", "s", [this](const OscArguments& a)
     {
-        changeSettings([&](RenderSettings& pSettings)
+        restore(FileKind::Visualization, a.text(0), [this](const std::string& pFile)
         {
-            const RenderSettings settings = SerializeTools::get().restoreVisualization(loadFileName(a.text(0)));
-            const LightSettings light = pSettings.mLight; // not part of these files
-            pSettings = settings;
-            pSettings.mLight = light;
+            changeSettings([&](RenderSettings& pSettings)
+            {
+                const RenderSettings settings = SerializeTools::get().restoreVisualization(pFile);
+                const LightSettings light = pSettings.mLight; // not part of these files
+                pSettings = settings;
+                pSettings.mLight = light;
+            });
         });
     });
 }

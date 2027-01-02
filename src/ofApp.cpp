@@ -215,6 +215,13 @@ void ofApp::setupScenes()
 			clearError();
 		});
 	mComManager.controlListener().setClearedFunction([] { SceneManager::get().simulationCleared(); });
+	mComManager.controlListener().setRestoredFunction([](ControlListener::FileKind kind, const std::string& file, const std::vector<std::string>& newSegments)
+	{
+		SceneManager& manager = SceneManager::get();
+		if (kind == ControlListener::FileKind::Simulation) manager.simulationRestored(file);
+		else if (kind == ControlListener::FileKind::Visualization) manager.visualizationRestored(file);
+		manager.creaturesRestored(file, newSegments); // simulations can contain creatures, too
+	});
 	mComManager.controlListener().setSceneFileFunctions(
 		[clearError]
 		{

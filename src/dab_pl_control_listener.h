@@ -55,6 +55,12 @@ public:
     /// The same for commands that create scenes.
     void setSceneFileFunctions(const NewScene& pNewScene, const SaveScene& pSaveScene, const SaveSceneState& pSaveState);
 
+    enum class FileKind { Simulation, Visualization, Creature };
+    using Restored = std::function<void(FileKind pKind, const std::string& pFileName, const std::vector<std::string>& pNewSegments)>;
+
+    /// Is called after a file was restored, with its path and the names of the body segments that were added.
+    void setRestoredFunction(const Restored& pRestored) { mRestored = pRestored; }
+
     /// Is called after /ClearSimulation has removed everything, including the creatures of a scene.
     void setClearedFunction(const std::function<void()>& pCleared) { mCleared = pCleared; }
 
@@ -116,6 +122,8 @@ protected:
     SaveScene mSaveScene;
     SaveSceneState mSaveSceneState;
     std::function<void()> mCleared;
+    Restored mRestored;
+    void restore(FileKind pKind, const std::string& pFileName, const std::function<void(const std::string&)>& pRestore); ///< pRestore is called with the path of the file
     std::string mConfigFolder;
     std::multimap<std::string, Command> mCommands;
     std::map<std::string, std::string> mUnsupportedCommands; ///< with the reason

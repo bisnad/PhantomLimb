@@ -3,6 +3,7 @@
 */
 
 #include "doctest.h"
+#include "dab_pl_control_listener.h"
 #include "dab_pl_creature_settings.h"
 #include "dab_pl_scene_file.h"
 #include "dab_pl_scene_manager.h"
@@ -17,6 +18,8 @@
 #include "dab_pl_sim_point_attraction.h"
 #include "dab_pl_sim_skeleton_attachment.h"
 #include "dab_pl_sim_spring_simulation.h"
+#include "dab_pl_simulation_sender.h"
+#include "dab_pl_skeleton_tracker.h"
 #include "dab_pl_vis_body_visualization.h"
 
 #include <algorithm>
@@ -547,6 +550,193 @@ TEST_CASE("settings that were restored from a file are part of the scene when it
     CHECK(springs.viscosityScale() == doctest::Approx(0.2523f));
     CHECK(BodySimulation::get().springStepCount() == 20);
     world.manager.forgetDefaults();
+}
+
+/// The same connections as in the app.
+struct RestoringWorld : public SavingWorld
+{
+    RestoringWorld()
+    : listener(sender, tracker)
+    {
+        listener.setConfigFolder(folder);
+        listener.setRenderFunctions([this] { return render; }, [this](const RenderSettings& pSettings) { render = pSettings; });
+        listener.setClearedFunction([this] { manager.simulationCleared(); });
+        listener.setRestoredFunction([this](ControlListener::FileKind pKind, const std::string& pFile, const std::vector<std::string>& pNewSegments)
+        {
+            if (pKind == ControlListener::FileKind::Simulation) manager.simulationRestored(pFile);
+            else if (pKind == ControlListener::FileKind::Visualization) manager.visualizationRestored(pFile);
+            manager.creaturesRestored(pFile, pNewSegments);
+        });
+        manager.storeDefaults();
+        manager.startNew();
+    }
+
+    ~RestoringWorld() { manager.forgetDefaults(); }
+
+    void restore(const std::string& pCommand, const std::string& pFile)
+    {
+        OscMessage message(pCommand);
+        message.mValues.push_back(pFile);
+        listener.execute(message);
+    }
+
+    void restoreCreature(const std::string& pName, const std::string& pFile)
+    {
+        OscMessage message("/RestoreCreature");
+        message.mValues.push_back(pName);
+        for (const float value : { 0.5f, 0.5f, 0.0f, 0.0f, 1.0f, 0.0f }) message.mValues.push_back(value);
+        message.mValues.push_back(pFile);
+        listener.execute(message);
+    }
+
+    bool exists(const std::string& pKind, const std::string& pScene, const std::string& pState = "start") const
+    {
+        return std::ifstream(folder + "/" + pKind + "/scenes/" + pScene + "/" + pState + ".json").good();
+    }
+
+    SceneSnapshot::Files filesOf(int pState = 0) const { return manager.scene()->snapshot(pState)->mFiles; }
+    std::vector<std::string> sources(int pState = 0) const { return manager.scene()->snapshot(pState)->mCreatureSources; }
+
+    SimulationSender sender;
+    SkeletonTracker tracker;
+    ControlListener listener;
+};
+
+TEST_CASE("a scene uses restored files as long as nothing was changed")
+{
+    RestoringWorld world;
+    const std::string simulationFile = "simulations/softSim2.json", lookFile = "visualizations/visSave.json";
+    const std::string simulationBefore = SerializeTools::load(world.folder + "/" + simulationFile), lookBefore = SerializeTools::load(world.folder + "/" + lookFile);
+
+    world.restore("/RestoreSimulation", "softSim2.json"); // is found in "simulations"
+    world.restore("/RestoreVisualization", lookFile);
+    world.restoreCreature("star", "creatures/stick.json");
+    const std::string name = world.save("shared");
+    CHECK(world.filesOf().mSimulation == simulationFile);
+    CHECK(world.filesOf().mVisualization == lookFile);
+    CHECK(world.filesOf().mCreatures == "creatures/scenes/" + name + "/start.json");
+    CHECK(world.exists("creatures", name));
+    CHECK(!world.exists("simulations", name));
+    CHECK(!world.exists("visualizations", name));
+    CHECK(world.sources() == std::vector<std::string>{ "creatures/stick.json" });
+
+    // everything comes back
+    const size_t segmentCount = world.simulation.bodySegments().size();
+    world.manager.startNew();
+    CHECK(world.springs.viscosityScale() != doctest::Approx(0.2523f));
+    world.manager.select(name);
+    CHECK(world.simulation.bodySegments().size() == segmentCount);
+    CHECK(world.springs.viscosityScale() == doctest::Approx(0.2523f));
+    CHECK(world.simulation.springStepCount() == 20);
+    CHECK(world.render.mGlow.mLineWidthScale == doctest::Approx(5.09677f)); // in visSave.json
+    CHECK(world.look.visualBodySegments()[0]->style().mColor == world.look.defaultSegmentStyle().mColor);
+
+    // also if the scene is saved again after it was opened
+    world.save("shared");
+    CHECK(world.filesOf().mSimulation == simulationFile);
+    CHECK(world.filesOf().mVisualization == lookFile);
+    CHECK(world.sources() == std::vector<std::string>{ "creatures/stick.json" });
+
+    // a state with changes gets files of its own
+    world.springs.setDamping(0.77f);
+    world.manager.saveState("", "other", 0.0f);
+    CHECK(world.filesOf(1).mSimulation == "simulations/scenes/" + name + "/other.json");
+    CHECK(world.filesOf(1).mVisualization == lookFile);
+    CHECK(world.filesOf(0).mSimulation == simulationFile);
+    world.render.mLight.mDiffuseScale = 0.9f; // not in the shared file
+    world.manager.saveState("", "other", 0.0f);
+    CHECK(world.filesOf(1).mVisualization == "visualizations/scenes/" + name + "/other.json");
+
+    world.manager.startNew();
+    world.manager.selectState(name, "other");
+    for (int i = 0; i < 3; ++i) world.manager.update();
+    CHECK(world.springs.damping() == doctest::Approx(0.77f));
+    CHECK(world.render.mLight.mDiffuseScale == doctest::Approx(0.9f));
+    world.manager.selectState("", "start");
+    for (int i = 0; i < 3; ++i) world.manager.update();
+    CHECK(world.springs.damping() == doctest::Approx(0.1f));
+    CHECK(world.render.mLight.mDiffuseScale == doctest::Approx(0.5f)); // the default light
+
+    CHECK(SerializeTools::load(world.folder + "/" + simulationFile) == simulationBefore);
+    CHECK(SerializeTools::load(world.folder + "/" + lookFile) == lookBefore);
+}
+
+TEST_CASE("a scene gets copies if something differs from the restored files")
+{
+    RestoringWorld world;
+    std::string name;
+
+    SUBCASE("gravity")
+    {
+        world.restore("/RestoreSimulation", "simulations/softSim2.json");
+        world.springs.setGravity(Vec3(0.0f, 0.001f, 0.0f));
+        name = world.save("copied");
+        CHECK(world.springs.gravity().y() == doctest::Approx(0.001f));
+    }
+    SUBCASE("a boundary")
+    {
+        world.restore("/RestoreSimulation", "simulations/softSim2.json");
+        world.simulation.addBoundary(Boundary("mine", { { 0.0f, 0.0f }, { 1.0f, 0.0f }, { 1.0f, 1.0f } }));
+        name = world.save("copied");
+    }
+    SUBCASE("the color of a creature that existed before")
+    {
+        world.chain("a", Vec3::Zero());
+        world.look.update();
+        world.look.visualBodySegment("a")->style().mColor = { { 1.0f, 0.0f, 0.0f, 1.0f } };
+        world.restore("/RestoreVisualization", "visualizations/visSave.json");
+        name = world.save("copied");
+        CHECK(world.exists("visualizations", name));
+        world.manager.startNew();
+        world.manager.select(name);
+        CHECK(world.look.visualBodySegment("a")->style().mColor[1] == 0.0f);
+    }
+    SUBCASE("a file of another scene")
+    {
+        world.springs.setDamping(0.4f);
+        const std::string first = world.save("first");
+        world.manager.startNew();
+        world.restore("/RestoreSimulation", "simulations/scenes/" + first + "/start.json");
+        name = world.save("copied");
+        CHECK(world.springs.damping() == doctest::Approx(0.4f));
+    }
+    SUBCASE("a new scene")
+    {
+        world.restore("/RestoreSimulation", "simulations/softSim2.json");
+        world.manager.startNew();
+        name = world.save("copied");
+    }
+
+    CHECK(world.exists("simulations", name));
+    CHECK(world.filesOf().mSimulation == "simulations/scenes/" + name + "/start.json");
+}
+
+TEST_CASE("a scene knows where its creatures came from")
+{
+    RestoringWorld world;
+    world.restoreCreature("one", "creatures/stick.json");
+    world.restoreCreature("two", "creatures/poles/pole.json");
+    world.restoreCreature("three", "creatures/stick.json");
+    const std::string name = world.save("sources");
+    CHECK(world.sources() == std::vector<std::string>{ "creatures/stick.json", "creatures/poles/pole.json" });
+
+    // creatures that were removed don't count
+    OscMessage remove("/RemoveCreature");
+    remove.mValues.push_back("two");
+    world.listener.execute(remove);
+    world.save("sources");
+    CHECK(world.sources() == std::vector<std::string>{ "creatures/stick.json" });
+    world.listener.execute(OscMessage("/ClearSimulation"));
+    world.chain("one_segment0", Vec3::Zero()); // the same name as before
+    world.save("sources");
+    CHECK(world.sources().empty());
+    CHECK(SerializeTools::load(world.folder + "/scenes/" + name + ".json").find("CreatureSources") == std::string::npos);
+
+    // the scenes of the project know their files, too
+    world.manager.select("monster");
+    world.save("monster_copy");
+    REQUIRE(world.sources().size() == 1);
+    CHECK(world.sources()[0].find("creatures/monsters/") == 0);
 }
 
 TEST_CASE("a new scene begins with the default settings")

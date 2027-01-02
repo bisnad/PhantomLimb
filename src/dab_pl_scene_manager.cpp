@@ -20,6 +20,14 @@ namespace
 
 const float sStepsPerSecond = 33.0f; // as in the original software
 
+std::vector<std::string>
+segmentNames(const SimulationData& pSimulation)
+{
+    std::vector<std::string> names;
+    for (const SegmentData& segment : pSimulation.mCreatures.mSegments) names.push_back(segment.mName);
+    return names;
+}
+
 } // namespace
 
 void
@@ -104,6 +112,7 @@ SceneManager::selectState(int pState)
         EvolutionManager::get().stop(); // its creature can be created again
         mSnapshotFade = std::make_unique<SnapshotFade>(renderSettings(), saved ? *mScene->snapshot(pState) : *mReached);
         if (!saved) mPreviousState = std::max(0, mScene->findState(mReachedState)); // the file can have changed
+        rememberCreatureSources(pState, segmentNames(saved ? mScene->snapshot(pState)->mSimulation : mReached->mSimulation));
     }
     mState = pState;
     mFade = 0.0f;
@@ -113,10 +122,79 @@ SceneManager::selectState(int pState)
 void
 SceneManager::simulationCleared()
 {
+    mCreatureSources.clear();
     if (mScene == nullptr) return;
     mCleared = true;
     mSnapshotFade.reset(); // there is nothing left to fade
     mFade = 1.0f;
+}
+
+std::string
+SceneManager::configFile(const std::string& pFileName) const
+{
+    std::string name = pFileName;
+    std::replace(name.begin(), name.end(), '\\', '/');
+    std::string folder = mConfigFolder + "/";
+    std::replace(folder.begin(), folder.end(), '\\', '/');
+    return name.compare(0, folder.size(), folder) == 0 ? name.substr(folder.size()) : "";
+}
+
+void
+SceneManager::simulationRestored(const std::string& pFileName)
+{
+    mRestored.mSimulation = configFile(pFileName);
+}
+
+void
+SceneManager::visualizationRestored(const std::string& pFileName)
+{
+    mRestored.mVisualization = configFile(pFileName);
+}
+
+void
+SceneManager::creaturesRestored(const std::string& pFileName, const std::vector<std::string>& pSegments)
+{
+    // the names can have been used before
+    for (auto& source : mCreatureSources) for (const std::string& segment : pSegments) source.second.erase(segment);
+
+    const std::string file = configFile(pFileName);
+    if (!file.empty() && !pSegments.empty()) mCreatureSources.push_back({ file, std::set<std::string>(pSegments.begin(), pSegments.end()) });
+}
+
+std::vector<SceneSnapshot::Files>
+SceneManager::sharedFiles() const
+{
+    std::vector<SceneSnapshot::Files> files = { mRestored };
+    if (mScene != nullptr && mScene->snapshot(mState) != nullptr) files.push_back(mScene->snapshot(mState)->mFiles);
+    return files;
+}
+
+void
+SceneManager::rememberCreatureSources(int pState, const std::vector<std::string>& pSegments)
+{
+    // it is not known which segment came from which file
+    const std::set<std::string> segments(pSegments.begin(), pSegments.end());
+    mCreatureSources.clear();
+    if (mScene->snapshot(pState) != nullptr)
+    {
+        for (const std::string& file : mScene->snapshot(pState)->mCreatureSources) mCreatureSources.push_back({ file, segments });
+    }
+    else
+    {
+        for (const SceneSettings::Creatures& creatures : mScene->creatures()) mCreatureSources.push_back({ configFile(creatures.mFile), segments });
+    }
+}
+
+std::vector<std::string>
+SceneManager::creatureSources() const
+{
+    std::vector<std::string> files;
+    for (const auto& source : mCreatureSources)
+    {
+        const bool exists = std::any_of(source.second.begin(), source.second.end(), [](const std::string& pName) { return BodySimulation::get().bodySegment(pName) != nullptr; });
+        if (exists && !source.first.empty() && std::find(files.begin(), files.end(), source.first) == files.end()) files.push_back(source.first);
+    }
+    return files;
 }
 
 void
@@ -180,6 +258,8 @@ void
 SceneManager::clear()
 {
     EvolutionManager::get().stop();
+    mRestored = SceneSnapshot::Files();
+    mCreatureSources.clear();
     BodySimulation::get().removeSkeletons();
     BodySimulation::get().removeBodySegments();
     NeuralSimulation::get().removeNeurons();
@@ -242,7 +322,8 @@ SceneManager::save(const std::string& pSceneName)
     const bool hasView = mGatherView && mGatherView(view);
     if (hasView && mScene != nullptr && mScene->view() != nullptr && BodySimulation::get().bodySegment(mScene->view()->mFollow) != nullptr) view.mFollow = mScene->view()->mFollow;
 
-    SceneSnapshot::gather(renderSettings()).save(mConfigFolder, state.mFiles);
+    state.mFiles = SceneSnapshot::gather(renderSettings()).save(mConfigFolder, state.mFiles, sharedFiles());
+    state.mCreatureSources = creatureSources();
     SerializeTools::save(SceneFile::write(pSceneName, hasView ? &view : nullptr, state), mConfigFolder + "/scenes/" + file);
 
     std::unique_ptr<Scene> scene = Scene::create(mConfigFolder, file);
@@ -278,10 +359,12 @@ SceneManager::saveState(const std::string& pSceneName, const std::string& pState
     state.mFadeTime = pFadeTime;
     state.mFiles = SceneSnapshot::files(file.substr(0, file.rfind('.')), SceneFile::fileName(state.mName));
     const std::string path = mConfigFolder + "/scenes/" + file;
-    const std::string text = SceneFile::setState(SerializeTools::load(path), state, index);
+    const std::string oldText = SerializeTools::load(path);
+    SceneFile::setState(oldText, state, index); // is it possible? Nothing has been written yet
 
-    SceneSnapshot::gather(renderSettings()).save(mConfigFolder, state.mFiles);
-    SerializeTools::save(text, path);
+    state.mFiles = SceneSnapshot::gather(renderSettings()).save(mConfigFolder, state.mFiles, sharedFiles());
+    state.mCreatureSources = creatureSources();
+    SerializeTools::save(SceneFile::setState(oldText, state, index), path);
     if (mScene == nullptr || mScene->fileName() != file) return;
 
     mScene->load(mConfigFolder, file);
@@ -310,6 +393,7 @@ SceneManager::open(std::unique_ptr<Scene> pScene)
         BodyVisualization::get().defaultSegmentStyle().mWidthScale = 6.0f; // the segments of the original creatures are thin
         mScene->build();
         applyLook();
+        rememberCreatureSources(0, segmentNames(SerializeTools::get().gatherSimulation()));
         if (mScene->snapshot(0) == nullptr) rememberReachedState();
     }
     catch (const std::runtime_error& exception)

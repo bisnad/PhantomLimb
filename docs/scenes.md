@@ -50,9 +50,20 @@ A scene can be built with [OSC commands](osc_commands.md), and then be saved:
 boundaries, attractions, attachments to skeletons, settings of the simulation, colors, wings, light, glow, and the camera if the
 mouse has moved it. The creatures continue, and the new scene is the current one.
 
-The scene file itself contains no settings, only the names of three files in which they are. `/RestoreSimulation` followed by
-`/SaveScene` therefore doesn't change the scene file, but `configs/simulations/scenes/<scene>/start.json`. This is a copy: the file
-that was restored is not mentioned, and later changes of it have no effect on the scene.
+The scene file itself contains no settings, only the names of three files in which they are:
+
+- `SimulationFile` is the file that was restored with `/RestoreSimulation`, as long as the settings, boundaries, attractions and
+  attachments are still the same as in this file. Otherwise, it is a file that belongs to the scene:
+  `configs/simulations/scenes/<scene>/<state>.json`. Persons who are tracked while the scene is saved also count as a change.
+- `VisualizationFile` is the same for `/RestoreVisualization`. Creatures that existed before this command keep their look, which
+  counts as a change, so restore the look before the creatures. The light is usually not in these files. If it was changed, the
+  scene gets its own file.
+- `CreaturesFile` always belongs to the scene, because creatures have moved since they were added.
+- `CreatureSources` only tells from which files the creatures came. It has no effect, and is missing if nothing is known.
+
+Restored files are never changed by saving a scene. But if such a file is changed in another way, for example by
+`/SaveSimulation` with the same name, this changes all scenes that use it. Files that belong to another scene are always copied.
+If a scene no longer needs its own file, the old one stays in its folder, and can be deleted.
 
 `/SaveSceneState` adds a state with the same content, apart from the camera. This also works with the scenes in the table above.
 To change one of them without changing its file, open it, change it, and save it with `/SaveScene` and another name.
@@ -73,7 +84,7 @@ A scene consists of several files, so that creatures and settings are separate:
 
 | File | Content |
 | --- | --- |
-| `configs/scenes/<scene>.json` | `Name`, `Type` (`custom`), `View`, and for each state `Name`, `FadeTime`, and its three files |
+| `configs/scenes/<scene>.json` | `Name`, `Type` (`custom`), `View`, and for each state `Name`, `FadeTime`, its three files, and `CreatureSources` |
 | `configs/creatures/scenes/<scene>/<state>.json` | all creatures. `/RestoreCreature` can use it, too |
 | `configs/simulations/scenes/<scene>/<state>.json` | settings of the simulation, boundaries, attractions, skeletons and attachments |
 | `configs/visualizations/scenes/<scene>/<state>.json` | colors, wings, light, glow |
@@ -349,7 +360,7 @@ doesn't have to be built or started again after a change. `/SelectScene` with th
 | `CreatureSettings` | files of other creatures whose behavior can be used in the states, with a name for each |
 | `Segments` | values for body segments: `SpringLength`, `SpringLengthStiffness`, `SpringDirStiffness`, `SpringDamping`, `PointMass`, `MotorMinLength`, `MotorMaxLength`, `Alpha` (0: not visible), and the `Boundaries` that affect them |
 | `Special` | values that only this scene knows, see below |
-| `States` | `Name`, `FadeTime` in seconds, `LineWidth`, and everything in `Simulation`, `Boundaries`, `Segments`, `Special` and `CreatureSettings` that is different in this state. States that were saved with `/SaveSceneState` only have a `Name`, a `FadeTime` and three files |
+| `States` | `Name`, `FadeTime` in seconds, `LineWidth`, and everything in `Simulation`, `Boundaries`, `Segments`, `Special` and `CreatureSettings` that is different in this state. States that were saved with `/SaveSceneState` only have a `Name`, a `FadeTime`, three files and `CreatureSources` |
 
 - A scene can have several files: copy one of them, and change its `Name`, but not its `Type`.
 - An `Area` is `[ x1, y1, x2, y2 ]`, with the smaller values first. y points downwards.

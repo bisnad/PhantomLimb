@@ -33,9 +33,13 @@ std::string text(const Vectorf<3>& pVector) { return "[ " + text(pVector.x()) + 
 std::string stateText(const SceneFile::State& pState, const std::string& pIndent, const std::string& pLineEnd)
 {
     const std::string line = pLineEnd + pIndent + "    ";
+    std::string sources;
+    for (const std::string& file : pState.mCreatureSources) sources += (sources.empty() ? "" : ", ") + text(file);
+    if (!sources.empty()) sources = "," + line + "\"CreatureSources\": [ " + sources + " ]";
+
     return "{" + line + "\"Name\": " + text(pState.mName) + "," + line + "\"FadeTime\": " + text(pState.mFadeTime) + "," + line
         + "\"CreaturesFile\": " + text(pState.mFiles.mCreatures) + "," + line + "\"SimulationFile\": " + text(pState.mFiles.mSimulation) + "," + line
-        + "\"VisualizationFile\": " + text(pState.mFiles.mVisualization) + pLineEnd + pIndent + "}";
+        + "\"VisualizationFile\": " + text(pState.mFiles.mVisualization) + sources + pLineEnd + pIndent + "}";
 }
 
 /// Where the states are in the text: the first character of each one, and the first one after it.

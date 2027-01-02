@@ -73,6 +73,7 @@ public:
     std::string fileName() const;
 
     int creatureCount() const;
+    const std::vector<SceneSettings::Creatures>& creatures() const { return mSettings.creatures(); } ///< only those that are not part of a snapshot
 
     /// Loads the settings, but changes nothing in the simulation. Throws a SerializeException if they are not valid.
     /// pConfigFolder contains the folders "creatures", "simulations" and "scenes".

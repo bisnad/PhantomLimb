@@ -11,7 +11,9 @@
 
 #include <functional>
 #include <memory>
+#include <set>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace dab
@@ -82,6 +84,13 @@ public:
     /// one of its states, but it is opened again when a state is selected.
     void simulationCleared();
 
+    /// A file was restored while the app was running. If the settings are still the same when a scene is saved, the scene uses this
+    /// file instead of a copy. pFileName: with its folders. Files outside of the config folder are ignored.
+    void simulationRestored(const std::string& pFileName);
+    void visualizationRestored(const std::string& pFileName);
+    /// The origin of body segments, which is saved as an information.
+    void creaturesRestored(const std::string& pFileName, const std::vector<std::string>& pSegments);
+
     /// Continues the fade. Call this before each simulation step.
     void update();
 
@@ -112,6 +121,10 @@ protected:
     void rememberReachedState();
     void updateFade(float pStep);
     void finishFade();
+    std::string configFile(const std::string& pFileName) const; ///< without the config folder. Empty if it is somewhere else
+    std::vector<SceneSnapshot::Files> sharedFiles() const; ///< that could fit to the current settings
+    void rememberCreatureSources(int pState, const std::vector<std::string>& pSegments);
+    std::vector<std::string> creatureSources() const; ///< of the segments that still exist
     void notify(Change pChange) { if (mChangeFunction) mChangeFunction(pChange); }
 
     std::string mConfigFolder;
@@ -124,6 +137,9 @@ protected:
 
     std::unique_ptr<Scene> mScene;
     std::string mFileName; ///< the last one that was opened, or that openNext() tried to open
+    SceneSnapshot::Files mRestored; ///< the last ones
+    std::vector<std::pair<std::string, std::set<std::string>>> mCreatureSources; ///< files, and the segments that came from them
+
     std::string mPreviousSimulation; ///< settings and boundaries before the scene was opened
     std::string mPreviousVisualization;
     std::string mDefaultSimulation; ///< empty: unknown

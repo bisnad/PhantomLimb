@@ -7,6 +7,7 @@
 #include "dab_pl_scene_snapshot.h"
 
 #include <string>
+#include <vector>
 
 namespace dab
 {
@@ -28,6 +29,7 @@ public:
         std::string mName;
         float mFadeTime = 0.0f;
         SceneSnapshot::Files mFiles;
+        std::vector<std::string> mCreatureSources; ///< not in the file if it is empty
     };
 
     /// A new file for a CustomScene. pView: nullptr if it shows the stage.

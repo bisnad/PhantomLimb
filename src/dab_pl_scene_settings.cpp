@@ -230,12 +230,14 @@ isSnapshot(const JsonReader& pData)
 std::shared_ptr<const SceneSnapshot>
 readSnapshot(const JsonReader& pData, const std::string& pConfigFolder)
 {
-    pData.checkKeys({ "Name", "FadeTime", "CreaturesFile", "SimulationFile", "VisualizationFile" });
+    pData.checkKeys({ "Name", "FadeTime", "CreaturesFile", "SimulationFile", "VisualizationFile", "CreatureSources" });
     SceneSnapshot::Files files;
     files.mCreatures = pData.get<std::string>("CreaturesFile");
     files.mSimulation = pData.get<std::string>("SimulationFile");
     files.mVisualization = pData.get<std::string>("VisualizationFile");
-    return std::make_shared<const SceneSnapshot>(SceneSnapshot::load(pConfigFolder, files));
+    SceneSnapshot snapshot = SceneSnapshot::load(pConfigFolder, files);
+    if (pData.has("CreatureSources")) snapshot.mCreatureSources = pData.list<std::string>("CreatureSources");
+    return std::make_shared<const SceneSnapshot>(std::move(snapshot));
 }
 
 /// pGet returns a value of a state, and pSet is called with the value during the fade. Does nothing if all states are equal.
