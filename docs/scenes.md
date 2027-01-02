@@ -28,10 +28,11 @@ See [osc_commands.md](osc_commands.md#scenes) for details.
 | rain | Scene5_Rain | 40 triangles that fall slowly through the whole stage, and can bounce off persons |
 | letters | Scene10_Letters | Eight stars in small boxes that look like letters |
 | monster | Scene24_Monster | A large creature with many arms that becomes thicker and wild |
+| walker | none (new) | A creature with six legs that walks in a box with friction, see [evolution.md](evolution.md#the-walker) |
 
 ## The stage
 
-All scenes show an area that is 2 wide and 1.6 high: the front from x = 0 to 1, and the back from 1 to 2. As in an image, y
+All scenes except the walker show an area that is 2 wide and 1.6 high: the front from x = 0 to 1, and the back from 1 to 2. As in an image, y
 points downwards. They share these objects:
 
 - four skeletons for tracked persons
@@ -289,11 +290,12 @@ doesn't have to be built or started again after a change. `/SelectScene` with th
 | --- | --- |
 | `Name` | selects the scene, for example with `/SelectScene`. Any text |
 | `Type` | which scene this is, from the table at the top. It decides about the behavior that is not in the file |
+| `View` | only for scenes that don't show the flat stage: `Position` and `Target` of the camera, `FieldOfView` in degrees, and `Follow`, a body segment whose creature the camera follows. With a `View`, y points upwards |
 | `SimulationFile` | settings of the simulation, such as `simulations/softSim2.json` |
-| `Simulation` | values that replace those of this file: `SpringStepSize`, `SpringStepCount`, `Gravity`, `Damping`, `ViscosityScale`, `PropulsionScale` |
+| `Simulation` | values that replace those of this file: `SpringStepSize`, `SpringStepCount`, `Gravity`, `Damping`, `ViscosityScale`, `PropulsionScale`, and for the [physical medium](evolution.md#medium) `Medium` (`Original` or `Physical`, the same in all states), `Drag`, `DragRatio` |
 | `OutlinesAreObstacles` | `true`: creatures stay outside of the outlines of persons. `false`: inside |
-| `Boundaries` | `Name`, `Area`, `Depth`, `Active`, `OuterBoundary` (`true`: creatures stay inside), `CollisionActive`, `RepulsionActive`, `WrapActive`, `RepulsionDistance`, `RepulsionAmount`. `trackBoundary0` to `trackBoundary9` exist in all scenes, and need no `Area` |
-| `Creatures` | `File`, `Count`, `Scale`, `Direction`, and where they start: all at a `Position`, on a `Line` from one point to another, or anywhere in an `Area`. Another `RandomSeed` leads to other places in this area |
+| `Boundaries` | `Name`, `Area`, `Depth`, `Active`, `OuterBoundary` (`true`: creatures stay inside), `CollisionActive`, `RepulsionActive`, `WrapActive`, `RepulsionDistance`, `RepulsionAmount`, `Friction` (larger than 0: a solid surface to walk on). `trackBoundary0` to `trackBoundary9` exist in all scenes, and need no `Area` |
+| `Creatures` | `File`, `Count`, `Scale`, `Direction` (`[ 0, 0, 0 ]`: as in the file), and where they start: the center of each creature is at a `Position` (the same for all), on a `Line` from one point to another, or anywhere in an `Area`. Another `RandomSeed` leads to other places in this area |
 | `CreatureSettings` | files of other creatures whose behavior can be used in the states, with a name for each |
 | `Segments` | values for body segments: `SpringLength`, `SpringLengthStiffness`, `SpringDirStiffness`, `SpringDamping`, `PointMass`, `MotorMinLength`, `MotorMaxLength`, `Alpha` (0: not visible), and the `Boundaries` that affect them |
 | `Special` | values that only this scene knows, see below |

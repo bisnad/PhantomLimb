@@ -122,6 +122,7 @@
     <ClCompile Include="src\dab_pl_scene_jelly.cpp" />
     <ClCompile Include="src\dab_pl_scene_letters.cpp" />
     <ClCompile Include="src\dab_pl_scene_monster.cpp" />
+    <ClCompile Include="src\dab_pl_scene_walker.cpp" />
     <ClCompile Include="src\dab_pl_scene_pole_dance.cpp" />
     <ClCompile Include="src\dab_pl_scene_rain.cpp" />
     <ClCompile Include="src\dab_pl_scene_settings.cpp" />
@@ -141,6 +142,7 @@
     <ClInclude Include="src\dab_pl_scene_jelly.h" />
     <ClInclude Include="src\dab_pl_scene_letters.h" />
     <ClInclude Include="src\dab_pl_scene_monster.h" />
+    <ClInclude Include="src\dab_pl_scene_walker.h" />
     <ClInclude Include="src\dab_pl_scene_pole_dance.h" />
     <ClInclude Include="src\dab_pl_scene_rain.h" />
     <ClInclude Include="src\dab_pl_scene_settings.h" />

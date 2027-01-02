@@ -33,16 +33,16 @@ class ofApp : public ofBaseApp
 		void openFile(const std::string& fileName); ///< a creature, simulation, visualization or skeleton format
 		void openNextCreature(); ///< in data/creatures
 		void openBody();
-		void openNextBody(); ///< a body without a network, for the evolution, or the walker
-		void openWalker(); ///< six legs on the ground, with a simple gait
-		void followWalker(); ///< moves the camera along
+		void openNextBody(); ///< a body without a network, for the evolution
 		std::vector<std::string> sceneFiles() const; ///< in data/scenes, including those that were added while the app runs
 		void openScene(const std::string& fileName); ///< a simulation for the stage. Keeps the current one if the file is not valid, and throws an exception
 		void openNextScene();
 		void selectScene(const std::string& name);
 		void selectSceneState(const std::string& sceneName, const std::string& stateName); ///< of the current scene if its name is empty
 		void closeScene(); ///< brings back the previous settings and look
-		void showStage(); ///< camera
+		void showScene(); ///< camera
+		void showStage(); ///< camera for scenes without a view of their own
+		void followCreature(); ///< moves the camera along, if the scene wants this
 		void moveOutlines(); ///< instead of tracked persons
 		void changeSceneState(int pState);
 		void fadeScene(); ///< between two states
@@ -93,15 +93,7 @@ class ofApp : public ofBaseApp
 		float mSceneFade = 1.0f; ///< 1: the state is reached
 		float mSceneWidth = 1.0f; ///< of the segments in the file with the look
 		float mSceneAlpha = 1.0f; ///< of the segments in the file with the look
-
-		// the medium and ground before the walker was opened
-		bool mWalkerOpen = false;
-		dab::pl::Medium mPreviousMedium = dab::pl::Medium::Original;
-		float mPreviousDrag = 0.0f;
-		dab::pl::Ground mPreviousGround;
-		std::unique_ptr<dab::pl::Boundary> mPreviousBox; ///< nullptr if there was none
-		dab::pl::Vectorf<3> mPreviousGravity = dab::pl::Vectorf<3>::Zero();
-		dab::pl::Vectorf<3> mWalkerPosition = dab::pl::Vectorf<3>::Zero();
+		dab::pl::Vectorf<3> mFollowedPosition = dab::pl::Vectorf<3>::Zero(); ///< of the creature that the camera follows
 		dab::pl::SpringType mBodySpringType = dab::pl::SpringType::Directed;
 		int mFitnessIndex = 0;
 		bool mFastEvolution = true; ///< as fast as possible, instead of real time

@@ -4,7 +4,6 @@
 #include "dab_pl_evo_movement_fitness.h"
 #include "dab_pl_evo_creature.h"
 #include "dab_pl_evo_network_builder.h"
-#include "dab_pl_evo_walker_builder.h"
 #include "dab_pl_math_tools.h"
 #include "dab_pl_osc_message.h"
 #include "dab_pl_serialize_tools.h"
@@ -238,18 +237,6 @@ void ofApp::removeCreatures()
 	BodySimulation::get().removeBodySegments();
 	NeuralSimulation::get().removeNeurons();
 
-	if (mWalkerOpen)
-	{
-		SpringSimulation3D& simulation = SpringSimulation3D::get();
-		simulation.setMedium(mPreviousMedium);
-		simulation.setDrag(mPreviousDrag);
-		simulation.ground() = mPreviousGround;
-		simulation.setGravity(mPreviousGravity);
-		if (mPreviousBox != nullptr) BodySimulation::get().addBoundary(*mPreviousBox);
-		else BodySimulation::get().removeBoundary("box");
-		mWalkerOpen = false;
-	}
-
 	closeScene();
 }
 
@@ -364,7 +351,7 @@ void ofApp::openScene(const std::string& fileName)
 		mOutlineTime = 0.0f;
 		mPreviousSceneState = mSceneState = 0;
 		mSceneFade = 1.0f;
-		showStage();
+		showScene();
 		mSkeletonMoves = scene.usesSkeletons() && mOutlinesMove && !mComManager.skeletonsReceived();
 		if (mSkeletonMoves) mSkeletonTime = 0.0f;
 		mMessage = "scene: " + scene.name() + (scene.usesSkeletons()
@@ -405,6 +392,43 @@ void ofApp::closeScene()
 	mCamera.setTarget(glm::vec3(0.0f, 0.0f, 0.0f));
 	mCamera.setPosition(0.0f, 0.65f, 0.85f);
 	mCamera.lookAt(glm::vec3(0.0f, 0.05f, 0.0f));
+}
+
+//--------------------------------------------------------------
+void ofApp::showScene()
+{
+	const SceneSettings::View* view = mScene->view();
+	if (view == nullptr)
+	{
+		showStage();
+		return;
+	}
+
+	const glm::vec3 target(view->mTarget.x(), view->mTarget.y(), view->mTarget.z());
+	mCamera.setFov(view->mFieldOfView);
+	mCamera.setTarget(target);
+	mCamera.setPosition(view->mPosition.x(), view->mPosition.y(), view->mPosition.z());
+	mCamera.lookAt(target, glm::vec3(0.0f, 1.0f, 0.0f));
+	if (!view->mFollow.empty()) mFollowedPosition = Creature(view->mFollow).center();
+}
+
+//--------------------------------------------------------------
+void ofApp::followCreature()
+{
+	if (mScene == nullptr || mScene->view() == nullptr) return;
+	const std::string& name = mScene->view()->mFollow;
+	if (name.empty() || BodySimulation::get().bodySegment(name) == nullptr) return;
+
+	const Vectorf<3> position = Creature(name).center();
+	const glm::vec3 movement(position.x() - mFollowedPosition.x(), 0.0f, position.z() - mFollowedPosition.z());
+	mFollowedPosition = position;
+	// the camera controls the position itself while a mouse button is pressed
+	if (!std::isfinite(glm::length(movement)) || ofGetMousePressed()) return;
+
+	const glm::quat orientation = mCamera.getOrientationQuat();
+	mCamera.setTarget(mCamera.getTarget().getPosition() + movement);
+	mCamera.setPosition(mCamera.getPosition() + movement);
+	mCamera.setOrientation(orientation);
 }
 
 //--------------------------------------------------------------
@@ -612,61 +636,8 @@ void ofApp::openNextCreature()
 //--------------------------------------------------------------
 void ofApp::openNextBody()
 {
-	mBodyIndex = (mBodyIndex + 1) % 4;
-	if (mBodyIndex == 3) openWalker();
-	else openBody();
-}
-
-//--------------------------------------------------------------
-void ofApp::openWalker()
-{
-	removeCreatures();
-
-	SpringSimulation3D& simulation = SpringSimulation3D::get();
-	mPreviousMedium = simulation.medium();
-	mPreviousDrag = simulation.drag();
-	mPreviousGround = simulation.ground();
-	mPreviousGravity = simulation.gravity();
-	mWalkerOpen = true;
-
-	// nearly no resistance, as in air
-	simulation.setMedium(Medium::Physical);
-	simulation.setDrag(0.05f);
-	simulation.ground() = Ground();
-
-	// another box, with a floor and walls that have friction
-	const Boundary* box = BodySimulation::get().boundary("box");
-	mPreviousBox.reset(box != nullptr ? new Boundary(*box) : nullptr);
-	BodySimulation::get().addBoundary(WalkerBuilder::box("box", 0.0f));
-	applyGravity();
-
-	BodyVisualization::get().defaultSegmentStyle().mWidthScale = 1.0f;
-	WalkerBuilder::buildBody("creature0_", 0.0f);
-	WalkerBuilder::buildGait("creature0_");
-	BodySimulation::get().addBoundaryAssignment("box");
-	mWalkerPosition = Creature("creature0_segment0").center();
-
-	mCamera.setTarget(glm::vec3(0.0f, 0.0f, 0.0f));
-	mCamera.setPosition(0.25f, 0.2f, 0.4f);
-	mCamera.lookAt(glm::vec3(0.0f, 0.0f, 0.0f));
-	mMessage = "this body walks in a box with a simple gait. Press v to let it evolve, and m before that to choose what it should achieve.";
-}
-
-//--------------------------------------------------------------
-void ofApp::followWalker()
-{
-	if (!mWalkerOpen || BodySimulation::get().bodySegment("creature0_segment0") == nullptr) return;
-
-	const Vectorf<3> position = Creature("creature0_segment0").center();
-	const glm::vec3 movement(position.x() - mWalkerPosition.x(), 0.0f, position.z() - mWalkerPosition.z());
-	mWalkerPosition = position;
-	// the camera controls the position itself while a mouse button is pressed
-	if (!std::isfinite(glm::length(movement)) || ofGetMousePressed()) return;
-
-	const glm::quat orientation = mCamera.getOrientationQuat();
-	mCamera.setTarget(mCamera.getTarget().getPosition() + movement);
-	mCamera.setPosition(mCamera.getPosition() + movement);
-	mCamera.setOrientation(orientation);
+	mBodyIndex = (mBodyIndex + 1) % 3;
+	openBody();
 }
 
 //--------------------------------------------------------------
@@ -839,7 +810,7 @@ void ofApp::update()
 		while (mFastEvolution && evolution.active() && ofGetElapsedTimef() - startTime < 0.02f); // leaves time for drawing
 		mComManager.send();
 	}
-	followWalker();
+	followCreature();
 
 	BodyVisualization::get().update();
 	mRenderer.update(BodyVisualization::get());
@@ -1039,7 +1010,6 @@ void ofApp::keyPressed(int key)
 			if (boundary != nullptr) boundary->setActive(false);
 		}
 	}
-	else if (key == 'u' && mBodyIndex == 3) mMessage = "this body always has angled springs";
 	else if (key == 'u' && mBodyIndex >= 0 && !EvolutionManager::get().active())
 	{
 		mBodySpringType = mBodySpringType == SpringType::Angled ? SpringType::Directed : SpringType::Angled;

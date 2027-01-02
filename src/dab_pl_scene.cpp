@@ -14,6 +14,7 @@
 #include "dab_pl_scene_rain.h"
 #include "dab_pl_scene_small_strings.h"
 #include "dab_pl_scene_strings.h"
+#include "dab_pl_scene_walker.h"
 #include "dab_pl_serialize_tools.h"
 #include "dab_pl_sim_body_segment.h"
 #include "dab_pl_sim_body_simulation.h"
@@ -49,6 +50,8 @@ Scene::build()
 
     mSettings.build();
     buildScene();
+
+    if (view() != nullptr && !view()->mFollow.empty() && simulation.bodySegment(view()->mFollow) == nullptr) throw SerializeException("View.Follow is not a body segment of this scene: " + view()->mFollow);
 }
 
 std::string
@@ -115,6 +118,7 @@ Scene::all()
     scenes.push_back(std::make_unique<RainScene>());
     scenes.push_back(std::make_unique<LettersScene>());
     scenes.push_back(std::make_unique<MonsterScene>());
+    scenes.push_back(std::make_unique<WalkerScene>());
 
     return scenes;
 }

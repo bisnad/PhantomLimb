@@ -7,7 +7,7 @@ simulation, and the best ones become the parents of the next generation.
 
 | Key | |
 |---|---|
-| z | next body: worm, six legs, star (all without a network), and a walker (see below) |
+| z | next body: worm, six legs, star (all without a network). For the walker, see below |
 | n | next creature with a network, or drop a creature file on the window |
 | u | directed or angled springs for these bodies |
 | m | what the creature should achieve (only before the start) |
@@ -123,22 +123,22 @@ A body without a network gets one at the end of each segment if the ground is on
 
 ### The walker
 
-Press `z` four times to get a creature with six legs that stands in a box with friction, 1.2 wide and deep. It also switches on gravity and
-a physical medium with little resistance, and the camera follows it. The next creature gets the previous settings back.
-`simulations/walker.json` contains the same.
+The scene `walker` (`/SelectScene walker`, or key `d`) is a creature with six legs in a box with friction, 1.2 wide and deep.
+The settings file `scenes/walker.json` contains everything that belongs to it: gravity, a physical medium with little resistance, the box,
+and the camera, which follows the creature. Its body and gait are in `creatures/walkers/walker.json`. The next scene or creature
+gets the previous settings back. `simulations/walker.json` contains the same as a complete simulation.
 
 It walks with a simple gait from the beginning, about 4 times the length of its trunk in 8 seconds. Like an insect, it
 stands on three legs while the other three move forward. The gait comes from only eight neurons: one clock for
 each group of legs on each side, and one neuron that lifts them. If the clocks of one side are inhibited, the walker turns
 to this side. The feet have touch sensors, and so have the
 two antennae at its front, which feel walls but not the floor. They have no effect on the gait until evolution finds a
-use for them. Key `v` starts an evolution with variations of this gait. See
-`WalkerBuilder` in the source code.
+use for them. Key `v` starts an evolution with variations of this gait. `WalkerBuilder` in the source code created it.
 
 ### Walking around in the box
 
 The box is small, so that the walker often gets to a wall. This limits the distance it can walk. To evolve a fast walker,
-use a larger box (`WalkerBuilder::box("box", 0.0f, 10.0f)`) or the endless ground.
+use a larger box (`Area` and `Depth` of `box` in `scenes/walker.json`) or the endless ground.
 
 With the fitness "(new area + forward) * ground contact^4" (key `m`), the walker has to turn when it gets to a wall. In the app, each network
 is then tried out in three directions for 24 seconds each, and the average counts. The directions change with each

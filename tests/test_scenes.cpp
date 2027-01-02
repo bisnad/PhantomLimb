@@ -4,6 +4,8 @@
 
 #include "doctest.h"
 #include "dab_pl_creature_settings.h"
+#include "dab_pl_evo_creature.h"
+#include "dab_pl_evo_walker_builder.h"
 #include "dab_pl_scene.h"
 #include "dab_pl_scene_flock_forks.h"
 #include "dab_pl_scene_flock_poles.h"
@@ -18,6 +20,7 @@
 #include "dab_pl_scene_settings.h"
 #include "dab_pl_scene_small_strings.h"
 #include "dab_pl_scene_strings.h"
+#include "dab_pl_scene_walker.h"
 #include "dab_pl_serialize_exception.h"
 #include "dab_pl_serialize_tools.h"
 #include "dab_pl_sim_body_segment.h"
@@ -135,7 +138,7 @@ TEST_CASE("all scenes can be built, stay stable, and share the stage")
             REQUIRE(boundary != nullptr);
             CHECK(!boundary->active());
         }
-        for (const char* name : { "boundary0", "boundary1", "boundary2" }) CHECK(world.body.boundary(name) != nullptr);
+        for (const char* name : { "boundary0", "boundary1", "boundary2" }) if (scene->view() == nullptr) CHECK(world.body.boundary(name) != nullptr);
 
         world.run(200);
         bool inside = true;
@@ -1227,6 +1230,9 @@ TEST_CASE("mistakes in settings files of scenes are explained")
     CHECK(message("My Scene", "") == "Name must not be empty");
     CHECK(message(", \"Type\": \"strings\"", "") == "Type is missing");
     CHECK(message("closed2", "Closed") == "States[2].Name is the same as that of another state: Closed");
+    CHECK(message("\"Damping\": 0.2,", "\"Medium\": \"Water\",") == "Simulation.Medium must be Original or Physical");
+    CHECK(message("\"Simulation\": { \"Damping\": 0.4 }", "\"Simulation\": { \"Medium\": \"Physical\" }") == "States[1].Simulation.Medium is unknown");
+    CHECK(message("\"Boundaries\"", "\"View\": { \"Position\": [ 0, 0, 1 ], \"Target\": [ 0, 0, 1 ] }, \"Boundaries\"") == "View.Target must not be the same as Position");
     CHECK(message("softSim2", "hardSim2").find("hardSim2.json") != std::string::npos);
     CHECK(message("\"States\"", "\"States\" 5").find("not a valid JSON text") == 0);
     CHECK(settings.states().size() == 3); // the previous ones
@@ -1234,6 +1240,66 @@ TEST_CASE("mistakes in settings files of scenes are explained")
     RainScene rain;
     CHECK_THROWS_AS(rain.build("does_not_exist"), SerializeException);
     CHECK(world.body.boundaries().empty());
+}
+
+TEST_CASE("the walker of the scene is the same as the one of the WalkerBuilder")
+{
+    SceneWorld world;
+    SpringSimulation& springs = SpringSimulation::get();
+    const auto walk = [&]
+    {
+        std::vector<Vec3> path;
+        for (int i = 0; i < 8; ++i)
+        {
+            world.run(50);
+            path.push_back(Creature("creature0_segment0").center());
+        }
+        return path;
+    };
+
+    // before the scene, because its simulation file changes the default values of new springs
+    springs.setMedium(Medium::Physical);
+    springs.setDrag(0.05f);
+    springs.setGravity(Vec3(0.0f, -0.001f, 0.0f));
+    springs.ground() = Ground();
+    world.body.addBoundary(WalkerBuilder::box("box", 0.0f));
+    WalkerBuilder::buildBody("creature0_", 0.0f);
+    WalkerBuilder::buildGait("creature0_");
+    world.body.addBoundaryAssignment("box");
+    const std::vector<Vec3> expected = walk();
+    CHECK(expected.back().x() - expected.front().x() > 0.2f);
+    world.clear();
+
+    WalkerScene scene;
+    scene.build(world.folder);
+    REQUIRE(scene.view() != nullptr);
+    CHECK(scene.view()->mFollow == "creature0_segment0");
+    CHECK(springs.medium() == Medium::Physical);
+    CHECK(springs.drag() == doctest::Approx(0.05f));
+    CHECK(springs.gravity().isApprox(Vec3(0.0f, -0.001f, 0.0f)));
+    CHECK(!springs.ground().active());
+    REQUIRE(world.body.boundary("box") != nullptr);
+    const Boundary box = *world.body.boundary("box");
+    const Boundary expectedBox = WalkerBuilder::box("box", 0.0f);
+    CHECK(box.friction() == expectedBox.friction());
+    CHECK(box.minDepth() == doctest::Approx(expectedBox.minDepth()));
+    CHECK(box.maxDepth() == doctest::Approx(expectedBox.maxDepth()));
+    REQUIRE(box.vertices().size() == expectedBox.vertices().size());
+    for (size_t i = 0; i < box.vertices().size(); ++i) CHECK((box.vertices()[i] - expectedBox.vertices()[i]).norm() < 1e-6f);
+    const std::vector<Vec3> path = walk();
+    CHECK(path.back().x() - path.front().x() > 0.2f);
+
+    for (size_t i = 0; i < path.size(); ++i)
+    {
+        CAPTURE(i);
+        CAPTURE((path[i] - expected[i]).norm());
+        CHECK((path[i] - expected[i]).norm() < 0.01f);
+    }
+
+    // the next scene has the original medium again
+    world.clear();
+    MonsterScene().build(world.folder);
+    CHECK(springs.medium() == Medium::Original);
 }
 
 TEST_CASE("poles keep their length while they change their movement")

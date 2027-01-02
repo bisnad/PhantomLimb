@@ -49,11 +49,22 @@ bool hasBoundary(const std::vector<Boundary>& pBoundaries, const std::string& pN
 }
 
 void
-readSimulation(const JsonReader& pParent, Simulation& pSimulation)
+readSimulation(const JsonReader& pParent, Simulation& pSimulation, bool pMedium)
 {
     if (!pParent.has("Simulation")) return;
     const JsonReader data = pParent.child("Simulation");
-    data.checkKeys({ "SpringStepSize", "SpringStepCount", "Gravity", "Damping", "ViscosityScale", "PropulsionScale" });
+    std::vector<std::string> keys = { "SpringStepSize", "SpringStepCount", "Gravity", "Damping", "ViscosityScale", "PropulsionScale", "Drag", "DragRatio" };
+    if (pMedium) keys.push_back("Medium");
+    data.checkKeys(keys);
+
+    if (data.has("Medium"))
+    {
+        const std::string medium = data.get<std::string>("Medium");
+        if (medium != "Original" && medium != "Physical") data.child("Medium").fail("must be Original or Physical");
+        pSimulation.mPhysicalMedium = medium == "Physical";
+    }
+    pSimulation.mDrag = readNumber(data, "Drag", pSimulation.mDrag, 0.0f);
+    pSimulation.mDragRatio = readNumber(data, "DragRatio", pSimulation.mDragRatio, 0.0f);
 
     pSimulation.mStepSize = readNumber(data, "SpringStepSize", pSimulation.mStepSize, 0.0f);
     pSimulation.mStepCount = readNumber(data, "SpringStepCount", pSimulation.mStepCount, 1.0f);
@@ -70,7 +81,7 @@ readBoundaries(const JsonReader& pParent, std::vector<Boundary>& pBoundaries, bo
     if (!pParent.has("Boundaries")) return;
     for (const JsonReader& data : pParent.children("Boundaries"))
     {
-        data.checkKeys({ "Name", "Area", "Depth", "Active", "OuterBoundary", "CollisionActive", "RepulsionActive", "WrapActive", "RepulsionDistance", "RepulsionAmount" });
+        data.checkKeys({ "Name", "Area", "Depth", "Active", "OuterBoundary", "CollisionActive", "RepulsionActive", "WrapActive", "RepulsionDistance", "RepulsionAmount", "Friction" });
 
         for (const std::string& name : data.oneOrMore<std::string>("Name"))
         {
@@ -101,6 +112,7 @@ readBoundaries(const JsonReader& pParent, std::vector<Boundary>& pBoundaries, bo
                 boundary.setWrapActive(data.get<bool>("WrapActive", boundary.wrapActive()));
                 boundary.setRepulsionDistance(readNumber(data, "RepulsionDistance", boundary.repulsionDistance(), 0.0f));
                 boundary.setRepulsionAmount(readNumber(data, "RepulsionAmount", boundary.repulsionAmount(), 0.0f));
+                boundary.setFriction(readNumber(data, "Friction", boundary.friction(), 0.0f));
             }
         }
     }
@@ -116,11 +128,7 @@ readCreatures(const JsonReader& pData, const std::string& pDataFolder)
     creatures.mCount = pData.get<int>("Count", creatures.mCount);
     if (creatures.mCount < 1) pData.child("Count").fail("is too small");
     creatures.mScale = readNumber(pData, "Scale", creatures.mScale, 0.000001f);
-    if (pData.has("Direction"))
-    {
-        creatures.mDirection = pData.vector<3>("Direction").normalized();
-        if (creatures.mDirection.norm() < 0.5f) pData.child("Direction").fail("must not be zero");
-    }
+    if (pData.has("Direction")) creatures.mDirection = pData.vector<3>("Direction").normalized(); // stays zero
 
     if (pData.has("Position") + pData.has("Line") + pData.has("Area") > 1) pData.fail("must contain only one of Position, Line and Area");
     if (pData.has("Position")) creatures.mStart = creatures.mEnd = pData.vector<2>("Position");
@@ -280,7 +288,7 @@ SceneSettings::deserialize(const std::string& pText, const std::string& pDataFol
 {
     const nlohmann::json json = JsonReader::parse(pText);
     const JsonReader data(json, "");
-    data.checkKeys({ "Name", "Type", "SimulationFile", "Simulation", "OutlinesAreObstacles", "Boundaries", "Creatures", "CreatureSettings", "Segments", "Special", "States" });
+    data.checkKeys({ "Name", "Type", "View", "SimulationFile", "Simulation", "OutlinesAreObstacles", "Boundaries", "Creatures", "CreatureSettings", "Segments", "Special", "States" });
 
     SceneSettings result;
     result.mHeader = readHeader(data);
@@ -294,7 +302,23 @@ SceneSettings::deserialize(const std::string& pText, const std::string& pDataFol
     start.mSimulation.mDamping = file.mDamping;
     start.mSimulation.mViscosityScale = file.mViscosityScale;
     start.mSimulation.mPropulsionScale = file.mPropulsionScale;
-    readSimulation(data, start.mSimulation);
+    start.mSimulation.mPhysicalMedium = file.mPhysicalMedium;
+    start.mSimulation.mDrag = file.mDrag;
+    start.mSimulation.mDragRatio = file.mDragRatio;
+    readSimulation(data, start.mSimulation, true);
+
+    if (data.has("View"))
+    {
+        const JsonReader view = data.child("View");
+        view.checkKeys({ "Position", "Target", "FieldOfView", "Follow" });
+        result.mHasView = true;
+        result.mView.mPosition = view.vector<3>("Position");
+        result.mView.mTarget = view.vector<3>("Target");
+        if (result.mView.mPosition == result.mView.mTarget) view.child("Target").fail("must not be the same as Position");
+        result.mView.mFieldOfView = readNumber(view, "FieldOfView", result.mView.mFieldOfView, 1.0f);
+        if (result.mView.mFieldOfView > 170.0f) view.child("FieldOfView").fail("is too large");
+        result.mView.mFollow = view.get<std::string>("Follow", "");
+    }
 
     start.mBoundaries = Scene::trackBoundaries(data.get<bool>("OutlinesAreObstacles", true));
     readBoundaries(data, start.mBoundaries, true);
@@ -325,7 +349,7 @@ SceneSettings::deserialize(const std::string& pText, const std::string& pDataFol
         {
             stateData.child("CreatureSettings").fail("is not in the list at the beginning of the file: " + state.mCreatureSettings);
         }
-        readSimulation(stateData, state.mSimulation);
+        readSimulation(stateData, state.mSimulation, false);
         readBoundaries(stateData, state.mBoundaries, false);
         readSegments(stateData, state, false);
         readSpecials(stateData, state.mSpecials, pSpecialKeys, false);
@@ -350,6 +374,9 @@ SceneSettings::build() const
     springs.setDamping(state.mSimulation.mDamping);
     springs.setViscosityScale(state.mSimulation.mViscosityScale);
     springs.setPropulsionScale(state.mSimulation.mPropulsionScale);
+    springs.setMedium(state.mSimulation.mPhysicalMedium ? Medium::Physical : Medium::Original);
+    springs.setDrag(state.mSimulation.mDrag);
+    springs.setDragRatio(state.mSimulation.mDragRatio);
 
     for (const Boundary& boundary : state.mBoundaries) simulation.addBoundary(boundary);
 }
@@ -368,6 +395,8 @@ SceneSettings::applyState(int pFromState, int pToState, float pMix) const
     number([](const State& s) { return s.mSimulation.mDamping; }, [&](float v) { springs.setDamping(v); });
     number([](const State& s) { return s.mSimulation.mViscosityScale; }, [&](float v) { springs.setViscosityScale(v); });
     number([](const State& s) { return s.mSimulation.mPropulsionScale; }, [&](float v) { springs.setPropulsionScale(v); });
+    number([](const State& s) { return s.mSimulation.mDrag; }, [&](float v) { springs.setDrag(v); });
+    number([](const State& s) { return s.mSimulation.mDragRatio; }, [&](float v) { springs.setDragRatio(v); });
     for (int axis = 0; axis < 3; ++axis)
     {
         number([axis](const State& s) { return s.mSimulation.mGravity[axis]; }, [&](float v)
@@ -390,6 +419,7 @@ SceneSettings::applyState(int pFromState, int pToState, float pMix) const
         onOff([index](const State& s) { return s.mBoundaries[index].wrapActive(); }, [&](bool v) { boundary->setWrapActive(v); });
         number([index](const State& s) { return s.mBoundaries[index].repulsionDistance(); }, [&](float v) { boundary->setRepulsionDistance(v); });
         number([index](const State& s) { return s.mBoundaries[index].repulsionAmount(); }, [&](float v) { boundary->setRepulsionAmount(v); });
+        number([index](const State& s) { return s.mBoundaries[index].friction(); }, [&](float v) { boundary->setFriction(v); });
 
         const auto vertices = [&](int pState) -> const std::vector<Vectorf<2>>& { return mStates[pState].mBoundaries[index].vertices(); };
         bool moves = false;

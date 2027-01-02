@@ -29,6 +29,8 @@ class BodySegment;
 ///   5 to 9 to the back. They are empty and switched off until a tracker sets them.
 /// - "boundary0" around the whole stage, "boundary1" around the front half, "boundary2" around the back half
 ///
+/// A scene can also have a camera of its own, see view(). Then, it doesn't need the boundaries around the stage.
+///
 /// The names of creatures start with "creature0_", "creature1_" and so on.
 class Scene
 {
@@ -42,6 +44,9 @@ public:
 
     virtual bool usesOutlines() const { return true; } ///< creatures react to the outlines of persons
     virtual bool usesSkeletons() const { return false; } ///< creatures are attached to persons
+
+    /// nullptr if the scene shows the stage.
+    const SceneSettings::View* view() const { return mSettings.view(); }
 
     /// How visible a body segment is, between 0 (not drawn) and 1.
     float segmentAlpha(const std::string& pSegmentName, int pState) const;

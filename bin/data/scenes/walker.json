@@ -1,0 +1,36 @@
+{
+  "Name": "walker",
+  "Type": "walker",
+
+  "View": {
+    "Position": [ 0.25, 0.2, 0.4 ],
+    "Target": [ 0.0, 0.0, 0.0 ],
+    "FieldOfView": 60.0,
+    "Follow": "creature0_segment0"
+  },
+
+  "SimulationFile": "simulations/softSim2.json",
+  "Simulation": {
+    "SpringStepSize": 0.05,
+    "SpringStepCount": 50,
+    "Gravity": [ 0.0, -0.001, 0.0 ],
+    "Medium": "Physical",
+    "Drag": 0.05,
+    "DragRatio": 2.0
+  },
+
+  "Boundaries": [
+    { "Name": "box", "Area": [ -0.6, 0.0, 0.6, 0.3 ], "Depth": [ -0.6, 0.6 ], "Friction": 0.8 }
+  ],
+
+  "Creatures": [
+    { "File": "creatures/walkers/walker.json", "Position": [ 0.0173050, 0.0265459 ], "Direction": [ 0.0, 0.0, 0.0 ] }
+  ],
+  "Segments": [
+    { "Name": "*", "Boundaries": [ "box" ] }
+  ],
+
+  "States": [
+    { "Name": "walking", "LineWidth": 0.145 }
+  ]
+}

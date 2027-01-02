@@ -34,6 +34,18 @@ public:
         float mDamping = 0.0f;
         float mViscosityScale = 0.0f;
         float mPropulsionScale = 0.0f;
+        bool mPhysicalMedium = false; ///< the same in all states
+        float mDrag = 0.0f; ///< this and the next one: only for the physical medium
+        float mDragRatio = 0.0f;
+    };
+
+    /// A camera, for scenes that don't show the flat stage. Here, y points upwards.
+    struct View
+    {
+        Vectorf<3> mPosition = Vectorf<3>::Zero();
+        Vectorf<3> mTarget = Vectorf<3>::Zero();
+        float mFieldOfView = 60.0f; ///< in degrees
+        std::string mFollow; ///< a body segment whose creature the camera follows. Empty: none
     };
 
     /// Creatures from the same file.
@@ -42,7 +54,7 @@ public:
         std::string mFile; ///< with the data folder
         int mCount = 1;
         float mScale = 1.0f;
-        Vectorf<3> mDirection = Vectorf<3>::UnitX();
+        Vectorf<3> mDirection = Vectorf<3>::UnitX(); ///< zero: as in the file
         Vectorf<2> mStart = Vectorf<2>::Zero(); ///< they are on a line from here to mEnd, or anywhere in this area
         Vectorf<2> mEnd = Vectorf<2>::Zero();
         bool mRandom = false;
@@ -114,6 +126,9 @@ public:
     const std::vector<Creatures>& creatures() const { return mCreatures; }
     const std::vector<State>& states() const { return mStates; } ///< at least one after loading
 
+    /// nullptr if the scene shows the stage.
+    const View* view() const { return mHasView ? &mView : nullptr; }
+
     /// Files of settings for creatures, with the data folder, see CreatureSettingsManager.
     const std::map<std::string, std::string>& creatureSettings() const { return mCreatureSettings; }
 
@@ -149,6 +164,8 @@ public:
 protected:
     Header mHeader;
     SimulationData mSimulationFile;
+    bool mHasView = false;
+    View mView;
     std::vector<Creatures> mCreatures;
     std::map<std::string, std::string> mCreatureSettings;
     std::vector<State> mStates;
