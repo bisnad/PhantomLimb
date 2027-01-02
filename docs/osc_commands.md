@@ -315,8 +315,8 @@ These messages are sent in each frame. If a segment is assigned to a boundary, x
 | /SetLightAmbientScale | **f** ambient | Strength of the light that is everywhere |
 | /SetLightSpecularScale | **f** specular | Strength of the highlights |
 | /SetLightSpecularPow | **f** power | Size of the highlights. Larger: smaller highlights |
-| /SetSegmentImageIndex | **i** image (0: the first one) | Selects the texture of body segments |
-| /SetWingImageIndex | **i** image (0: the first one) | Selects the texture of wings |
+| /SetSegmentImageIndex | **i** image (0: the first one) | Selects the texture of body segments. Only visible if the texture has an influence on the color or transparency |
+| /SetWingImageIndex | **i** image (0: the first one) | Selects the texture of wings. Only visible if the texture has an influence on the color or transparency |
 | /ToggleRenderBoundaries |  | Shows or hides the lines of the boundaries |
 | /ToggleRenderSkeletons |  | Shows or hides the skeletons |
 
@@ -326,19 +326,19 @@ These messages are sent in each frame. If a segment is assigned to a boundary, x
 | Command | Parameters | What it does |
 |---|---|---|
 | /SegmentColor | **f4** red green blue alpha, **t** segment | Color of body segments |
-| /SegmentTextureOffset | **f2** offset, **t** segment | Where the texture begins |
-| /SegmentTextureScale | **f2** scale, **t** segment | How quickly the texture changes along and across the segment |
+| /SegmentTextureOffset | **f2** offset, **t** segment | Where the texture begins. Only visible if the texture has an influence on the color or transparency |
+| /SegmentTextureScale | **f2** scale, **t** segment | How quickly the texture changes along and across the segment. Only visible if the texture has an influence on the color or transparency |
 | /SegmentTextureColorScale | **f** scale, **t** segment | Influence of the texture on the color. 0: none, 1: full |
-| /SegmentTextureAlphaScale | **f** scale, **t** segment | Influence of the texture on the transparency. 0: none, 1: full |
+| /SegmentTextureAlphaScale | **f** scale, **t** segment | Influence of the texture on the transparency. 0: none, 1: full. Dark parts of the texture become transparent |
 | /SegmentWidthScale | **f** scale, **t** segment | Width with which segments are drawn |
 | /SegmentTwistStripeScale | **f** scale, **t** segment | Visibility of the stripes that show the twist of AngleSprings. 0: none, 1: full |
 | /AddWing | **s*** segments (at least two) | Creates a wing, a surface between these segments |
 | /RemoveWing | **s*** segments | Removes the wing between these segments |
 | /WingColor | **f4** red green blue alpha, **i or s*** wing (index, -1 for all, the names of its segments, or `_reg_...` for one of them) | Color of wings |
-| /WingTextureOffset | **f2** offset, **i or s*** wing (index, -1 for all, the names of its segments, or `_reg_...` for one of them) | Where the texture begins |
-| /WingTextureScale | **f2** scale, **i or s*** wing (index, -1 for all, the names of its segments, or `_reg_...` for one of them) | How quickly the texture changes |
+| /WingTextureOffset | **f2** offset, **i or s*** wing (index, -1 for all, the names of its segments, or `_reg_...` for one of them) | Where the texture begins. Only visible if the texture has an influence on the color or transparency |
+| /WingTextureScale | **f2** scale, **i or s*** wing (index, -1 for all, the names of its segments, or `_reg_...` for one of them) | How quickly the texture changes. Only visible if the texture has an influence on the color or transparency |
 | /WingTextureColorScale | **f** scale, **i or s*** wing (index, -1 for all, the names of its segments, or `_reg_...` for one of them) | Influence of the texture on the color. 0: none, 1: full |
-| /WingTextureAlphaScale | **f** scale, **i or s*** wing (index, -1 for all, the names of its segments, or `_reg_...` for one of them) | Influence of the texture on the transparency. 0: none, 1: full |
+| /WingTextureAlphaScale | **f** scale, **i or s*** wing (index, -1 for all, the names of its segments, or `_reg_...` for one of them) | Influence of the texture on the transparency. 0: none, 1: full. Dark parts of the texture become transparent |
 
 ## Not supported yet
 

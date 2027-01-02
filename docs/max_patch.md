@@ -9,7 +9,7 @@
   values. The mouse over a button or field shows an explanation.
 - **Green switch** next to a button (auto): the command is sent at once when one of its numbers, switches or menus changes. A
   changed text is only sent with the button. At the beginning, these switches are on for the values that affect the whole
-  simulation or picture (pages Simulation and Look), and off for commands that affect particular objects.
+  simulation or picture (pages Simulation, Look and Styles), and off for commands that affect particular objects.
 - **segment, neuron, motor...** can be a name, `-1` for all, or a pattern such as `_reg_creature0`. Names with spaces must be in
   quotation marks in these fields. `_` can be used instead for scenes and states.
 - **send** at the top left switches the whole output on or off. `computer` and `port` are the destination, confirmed with return.
@@ -28,6 +28,15 @@ A preset contains all fields and switches of all pages.
 
 When the patch opens, it recalls preset 1 (`defaults`) without sending it. These are the values with which the app starts.
 Since a scene also has its own simulation and look, recall a preset after selecting a scene, not before.
+A recall then also replaces the colors and widths of the scene. To keep them, switch off the green switches on the page Styles first.
+
+## Styles
+
+- `-1` means all segments or wings. New ones also get the values.
+- A command sends all its values. If only the red of a color is changed, the green, blue and alpha of the patch are sent too.
+- Offset, scale and image of the texture are only visible if `/SegmentTextureColorScale` or `/SegmentTextureAlphaScale` is larger than 0.
+  With dark textures, a large influence on the transparency makes the segments disappear.
+- The commands for wings need a wing, which `/AddWing` creates. The scenes have none.
 
 ## Changes
 

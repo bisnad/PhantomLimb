@@ -199,23 +199,23 @@
 /SetLightAmbientScale | A | f ambient=0.2 ~0,2 | Strength of the light that is everywhere
 /SetLightSpecularScale | A | f specular=0.5 ~0,2 | Strength of the highlights
 /SetLightSpecularPow | A | f power=20 ~1,100 | Size of the highlights. Larger: smaller highlights
-/SetSegmentImageIndex | a | i image=0 (0: the first one) | Selects the texture of body segments
-/SetWingImageIndex | a | i image=0 (0: the first one) | Selects the texture of wings
+/SetSegmentImageIndex | A | i image=0 (0: the first one) | Selects the texture of body segments. Only visible if the texture has an influence on the color or transparency
+/SetWingImageIndex | A | i image=0 (0: the first one) | Selects the texture of wings. Only visible if the texture has an influence on the color or transparency
 /ToggleRenderBoundaries | - | | Shows or hides the lines of the boundaries
 /ToggleRenderSkeletons | - | | Shows or hides the skeletons
 
 == Styles | Appearance | 2
-/SegmentColor | a | f4 red green blue alpha=1,1,1,1; t segment=-1 | Color of body segments
-/SegmentTextureOffset | a | f2 offset=0,0; t segment=-1 | Where the texture begins
-/SegmentTextureScale | a | f2 scale=1,1; t segment=-1 | How quickly the texture changes along and across the segment
-/SegmentTextureColorScale | a | f scale=1 ~0,1; t segment=-1 | Influence of the texture on the color. 0: none, 1: full
-/SegmentTextureAlphaScale | a | f scale=1 ~0,1; t segment=-1 | Influence of the texture on the transparency. 0: none, 1: full
-/SegmentWidthScale | a | f scale=1 ~0,10; t segment=-1 | Width with which segments are drawn
-/SegmentTwistStripeScale | a | f scale=0.8 ~0,1; t segment=-1 | Visibility of the stripes that show the twist of AngleSprings. 0: none, 1: full
+/SegmentColor | A | f4 red green blue alpha=0.6,0.85,1,1; t segment=-1 | Color of body segments
+/SegmentTextureOffset | A | f2 offset=0,0; t segment=-1 | Where the texture begins. Only visible if the texture has an influence on the color or transparency
+/SegmentTextureScale | A | f2 scale=0.05,0.1667; t segment=-1 | How quickly the texture changes along and across the segment. Only visible if the texture has an influence on the color or transparency
+/SegmentTextureColorScale | A | f scale=0 ~0,1; t segment=-1 | Influence of the texture on the color. 0: none, 1: full
+/SegmentTextureAlphaScale | A | f scale=0 ~0,1; t segment=-1 | Influence of the texture on the transparency. 0: none, 1: full. Dark parts of the texture become transparent
+/SegmentWidthScale | A | f scale=1 ~0,10; t segment=-1 | Width with which segments are drawn
+/SegmentTwistStripeScale | A | f scale=0.8 ~0,1; t segment=-1 | Visibility of the stripes that show the twist of AngleSprings. 0: none, 1: full
 /AddWing | - | l s* segments=arm hand (at least two) | Creates a wing, a surface between these segments
 /RemoveWing | - | l s* segments=arm hand | Removes the wing between these segments
-/WingColor | a | f4 red green blue alpha=1,1,1,1; w wing=-1 | Color of wings
-/WingTextureOffset | a | f2 offset=0,0; w wing=-1 | Where the texture begins
-/WingTextureScale | a | f2 scale=1,1; w wing=-1 | How quickly the texture changes
-/WingTextureColorScale | a | f scale=1 ~0,1; w wing=-1 | Influence of the texture on the color. 0: none, 1: full
-/WingTextureAlphaScale | a | f scale=1 ~0,1; w wing=-1 | Influence of the texture on the transparency. 0: none, 1: full
+/WingColor | A | f4 red green blue alpha=0.3,0.5,1,0.5; w wing=-1 | Color of wings
+/WingTextureOffset | A | f2 offset=0,0; w wing=-1 | Where the texture begins. Only visible if the texture has an influence on the color or transparency
+/WingTextureScale | A | f2 scale=0.125,0.0156; w wing=-1 | How quickly the texture changes. Only visible if the texture has an influence on the color or transparency
+/WingTextureColorScale | A | f scale=0 ~0,1; w wing=-1 | Influence of the texture on the color. 0: none, 1: full
+/WingTextureAlphaScale | A | f scale=0 ~0,1; w wing=-1 | Influence of the texture on the transparency. 0: none, 1: full. Dark parts of the texture become transparent

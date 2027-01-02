@@ -374,13 +374,13 @@
       0.5
      ],
      "Look::SetSegmentImageIndex_auto" : [
-      0
+      1
      ],
      "Look::SetSegmentImageIndex_image" : [
       0
      ],
      "Look::SetWingImageIndex_auto" : [
-      0
+      1
      ],
      "Look::SetWingImageIndex_image" : [
       0
@@ -1754,13 +1754,13 @@
       "arm hand"
      ],
      "Styles::SegmentColor_auto" : [
-      0
+      1
      ],
      "Styles::SegmentColor_red_green_blue_alpha1" : [
-      1
+      0.6
      ],
      "Styles::SegmentColor_red_green_blue_alpha2" : [
-      1
+      0.85
      ],
      "Styles::SegmentColor_red_green_blue_alpha3" : [
       1
@@ -1772,25 +1772,25 @@
       "-1"
      ],
      "Styles::SegmentTextureAlphaScale_auto" : [
-      0
+      1
      ],
      "Styles::SegmentTextureAlphaScale_scale" : [
-      1
+      0
      ],
      "Styles::SegmentTextureAlphaScale_segment" : [
       "-1"
      ],
      "Styles::SegmentTextureColorScale_auto" : [
-      0
+      1
      ],
      "Styles::SegmentTextureColorScale_scale" : [
-      1
+      0
      ],
      "Styles::SegmentTextureColorScale_segment" : [
       "-1"
      ],
      "Styles::SegmentTextureOffset_auto" : [
-      0
+      1
      ],
      "Styles::SegmentTextureOffset_offset1" : [
       0
@@ -1802,19 +1802,19 @@
       "-1"
      ],
      "Styles::SegmentTextureScale_auto" : [
-      0
+      1
      ],
      "Styles::SegmentTextureScale_scale1" : [
-      1
+      0.05
      ],
      "Styles::SegmentTextureScale_scale2" : [
-      1
+      0.1667
      ],
      "Styles::SegmentTextureScale_segment" : [
       "-1"
      ],
      "Styles::SegmentTwistStripeScale_auto" : [
-      0
+      1
      ],
      "Styles::SegmentTwistStripeScale_scale" : [
       0.8
@@ -1823,7 +1823,7 @@
       "-1"
      ],
      "Styles::SegmentWidthScale_auto" : [
-      0
+      1
      ],
      "Styles::SegmentWidthScale_scale" : [
       1
@@ -1832,43 +1832,43 @@
       "-1"
      ],
      "Styles::WingColor_auto" : [
-      0
+      1
      ],
      "Styles::WingColor_red_green_blue_alpha1" : [
-      1
+      0.3
      ],
      "Styles::WingColor_red_green_blue_alpha2" : [
-      1
+      0.5
      ],
      "Styles::WingColor_red_green_blue_alpha3" : [
       1
      ],
      "Styles::WingColor_red_green_blue_alpha4" : [
-      1
+      0.5
      ],
      "Styles::WingColor_wing" : [
       "-1"
      ],
      "Styles::WingTextureAlphaScale_auto" : [
-      0
+      1
      ],
      "Styles::WingTextureAlphaScale_scale" : [
-      1
+      0
      ],
      "Styles::WingTextureAlphaScale_wing" : [
       "-1"
      ],
      "Styles::WingTextureColorScale_auto" : [
-      0
+      1
      ],
      "Styles::WingTextureColorScale_scale" : [
-      1
+      0
      ],
      "Styles::WingTextureColorScale_wing" : [
       "-1"
      ],
      "Styles::WingTextureOffset_auto" : [
-      0
+      1
      ],
      "Styles::WingTextureOffset_offset1" : [
       0
@@ -1880,13 +1880,13 @@
       "-1"
      ],
      "Styles::WingTextureScale_auto" : [
-      0
+      1
      ],
      "Styles::WingTextureScale_scale1" : [
-      1
+      0.125
      ],
      "Styles::WingTextureScale_scale2" : [
-      1
+      0.0156
      ],
      "Styles::WingTextureScale_wing" : [
       "-1"

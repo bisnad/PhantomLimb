@@ -95999,7 +95999,7 @@
        {
         "box" : {
          "fontsize" : 10,
-         "hint" : "Selects the texture of body segments",
+         "hint" : "Selects the texture of body segments. Only visible if the texture has an influence on the color or transparency",
          "id" : "obj-285",
          "maxclass" : "textbutton",
          "numinlets" : 1,
@@ -96303,7 +96303,7 @@
        {
         "box" : {
          "fontsize" : 10,
-         "hint" : "Selects the texture of wings",
+         "hint" : "Selects the texture of wings. Only visible if the texture has an influence on the color or transparency",
          "id" : "obj-299",
          "maxclass" : "textbutton",
          "numinlets" : 1,
@@ -101457,7 +101457,7 @@
        {
         "box" : {
          "fontsize" : 10,
-         "hint" : "Where the texture begins",
+         "hint" : "Where the texture begins. Only visible if the texture has an influence on the color or transparency",
          "id" : "obj-28",
          "maxclass" : "textbutton",
          "numinlets" : 1,
@@ -101915,7 +101915,7 @@
        {
         "box" : {
          "fontsize" : 10,
-         "hint" : "How quickly the texture changes along and across the segment",
+         "hint" : "How quickly the texture changes along and across the segment. Only visible if the texture has an influence on the color or transparency",
          "id" : "obj-48",
          "maxclass" : "textbutton",
          "numinlets" : 1,
@@ -102811,7 +102811,7 @@
        {
         "box" : {
          "fontsize" : 10,
-         "hint" : "Influence of the texture on the transparency. 0: none, 1: full",
+         "hint" : "Influence of the texture on the transparency. 0: none, 1: full. Dark parts of the texture become transparent",
          "id" : "obj-87",
          "maxclass" : "textbutton",
          "numinlets" : 1,
@@ -105055,7 +105055,7 @@
        {
         "box" : {
          "fontsize" : 10,
-         "hint" : "Where the texture begins",
+         "hint" : "Where the texture begins. Only visible if the texture has an influence on the color or transparency",
          "id" : "obj-184",
          "maxclass" : "textbutton",
          "numinlets" : 1,
@@ -105513,7 +105513,7 @@
        {
         "box" : {
          "fontsize" : 10,
-         "hint" : "How quickly the texture changes",
+         "hint" : "How quickly the texture changes. Only visible if the texture has an influence on the color or transparency",
          "id" : "obj-204",
          "maxclass" : "textbutton",
          "numinlets" : 1,
@@ -106409,7 +106409,7 @@
        {
         "box" : {
          "fontsize" : 10,
-         "hint" : "Influence of the texture on the transparency. 0: none, 1: full",
+         "hint" : "Influence of the texture on the transparency. 0: none, 1: full. Dark parts of the texture become transparent",
          "id" : "obj-243",
          "maxclass" : "textbutton",
          "numinlets" : 1,
