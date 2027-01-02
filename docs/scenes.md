@@ -10,6 +10,7 @@ in the app opens the next one. The next creature (`n`) gets the previous setting
 | pole dance | Scene16_PoleDance | 8 poles between the joints of a dancer, which continue as flexible strings |
 | hand | Scene3_Hand, Scene21_TwoHand (same setup) | A swimming creature with six fingers that becomes the left hand of a dancer |
 | humanoid | Scene19_Humanoid | A human shape that grows from a small point, follows a dancer, and then moves on its own |
+| jelly | Scene9_Jelly | A jellyfish with 24 tentacles that breaks into small ones, which gather at a dancer |
 
 ## The stage
 
@@ -132,6 +133,26 @@ Differences from the original:
   the spine around. In the original software, this was done with `/SetBodySegmentDirection`.
 - The springs keep their lengths with a stiffness of 1 instead of 0.1 in the states 1 to 3, and very short springs are kept
   straight during growth. Otherwise, joints overtake each other and stay folded.
+
+## Jelly
+
+One neuron sends regular pulses along the spine, so the tentacles beat one after the other. The height of the dancer's left hand
+bends the spine. The states follow the stages of the original control patch (`Scene9_Jelly_control`):
+
+| State | Name in the patch | Fade | Creature |
+| --- | --- | --- | --- |
+| 1 jellyfish | Center Creature | 1 s | begins in the middle of the front half, and swims there |
+| 2 broken | Fracture Creature | 0.5 s | the spine breaks into six small jellyfish with four tentacles each, and a short piece |
+| 3 foot | Foot Attachment | 1 s | all tentacles continue the left lower leg |
+| 4 hand | Hand Attachment | 1 s | the left lower arm |
+| 5 head | Head Attachment | 1 s | the neck |
+
+- The patch doesn't say which foot and hand it used, so the left ones are a guess. The fade times are new. The patch names
+  5 seconds for the states 3 to 5, which probably means how long they lasted.
+- Damping, propulsion and viscosity are from the two presets of the patch. It doesn't say when they were used. Here, the first one
+  belongs to state 1, and the second one to all others.
+- From the other states, state 1 joins the parts again. The original creature stayed broken.
+- The short piece of the spine has no tentacles. It stays behind when the others gather at the dancer, as in the original.
 
 ## Adding a scene
 

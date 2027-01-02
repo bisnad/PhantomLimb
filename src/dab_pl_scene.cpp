@@ -5,11 +5,13 @@
 #include "dab_pl_scene_hair.h"
 #include "dab_pl_scene_hand.h"
 #include "dab_pl_scene_humanoid.h"
+#include "dab_pl_scene_jelly.h"
 #include "dab_pl_scene_pole_dance.h"
 #include "dab_pl_scene_strings.h"
 #include "dab_pl_sim_body_segment.h"
 #include "dab_pl_sim_body_simulation.h"
 #include "dab_pl_sim_length_motor.h"
+#include "dab_pl_sim_mass_point.h"
 
 using namespace dab;
 using namespace dab::pl;
@@ -47,6 +49,7 @@ Scene::all()
     scenes.push_back(std::make_unique<PoleDanceScene>());
     scenes.push_back(std::make_unique<HandScene>());
     scenes.push_back(std::make_unique<HumanoidScene>());
+    scenes.push_back(std::make_unique<JellyScene>());
 
     return scenes;
 }
@@ -68,6 +71,21 @@ Scene::setMaxMotorLength(BodySegment& pSegment, float pMaxLength)
     {
         LengthMotor* lengthMotor = dynamic_cast<LengthMotor*>(motor);
         if (lengthMotor != nullptr) lengthMotor->setMaxLength(pMaxLength);
+    }
+}
+
+void
+Scene::straighten(const BodySegment& pSegment, float pMaxRestLength)
+{
+    for (MotorNeuron* motor : pSegment.motorNeurons()) motor->update(); // springs can still have older directions and lengths
+    for (DirSpring* spring : pSegment.springs())
+    {
+        if (spring->restLength() > pMaxRestLength) continue;
+
+        spring->update(); // the direction depends on the spring before
+        spring->massPoint2()->setPosition(spring->massPoint1()->position() + spring->worldRestDir() * spring->restLength());
+        spring->massPoint2()->setVelocity(spring->massPoint1()->velocity());
+        spring->update();
     }
 }
 

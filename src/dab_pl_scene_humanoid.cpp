@@ -9,7 +9,6 @@
 #include "dab_pl_sim_dir_motor.h"
 #include "dab_pl_sim_dir_sensor.h"
 #include "dab_pl_sim_length_motor.h"
-#include "dab_pl_sim_mass_point.h"
 #include "dab_pl_sim_skeleton_attachment.h"
 #include "dab_pl_sim_spring_simulation.h"
 
@@ -140,27 +139,6 @@ void turnUpsideDown()
     }
 }
 
-/// Moves the ends of very short springs to where the springs want them. Otherwise, joints can overtake each other during
-/// growth, and a spring that points exactly backwards would stay like this. The movements are too small to be visible.
-void straightenShortSprings()
-{
-    for (int segmentIndex = 0; segmentIndex < sSegmentCount; ++segmentIndex)
-    {
-        const BodySegment* segment = BodySimulation::get().bodySegment(sCreature + "_segment" + std::to_string(segmentIndex));
-        if (segment == nullptr) continue;
-        for (MotorNeuron* motor : segment->motorNeurons()) motor->update(); // springs can still have older directions and lengths
-        for (DirSpring* spring : segment->springs())
-        {
-            if (spring->restLength() > 0.01f) continue;
-
-            spring->update(); // the direction depends on the spring before
-            spring->massPoint2()->setPosition(spring->massPoint1()->position() + spring->worldRestDir() * spring->restLength());
-            spring->massPoint2()->setVelocity(spring->massPoint1()->velocity());
-            spring->update();
-        }
-    }
-}
-
 } // namespace
 
 int HumanoidScene::stateCount() const { return static_cast<int>(sizeof(sStates) / sizeof(sStates[0])); }
@@ -195,7 +173,14 @@ HumanoidScene::applyState(int pFromState, int pToState, float pMix) const
     // shrinks in the opposite order
     const float progress = from.mGrown == to.mGrown ? (to.mGrown ? 1.0f : 0.0f) : (to.mGrown ? pMix : 1.0f - pMix);
     setLengths(progress * sGrowTime);
-    if (to.mGrown && !from.mGrown) straightenShortSprings();
+
+    // Keeps very short springs straight. Otherwise, joints can overtake each other during growth, and a spring that points
+    // exactly backwards would stay like this. The movements are too small to be visible.
+    for (int segmentIndex = 0; segmentIndex < sSegmentCount && to.mGrown && !from.mGrown; ++segmentIndex)
+    {
+        const BodySegment* segment = simulation.bodySegment(segmentName(0, segmentIndex));
+        if (segment != nullptr) straighten(*segment, 0.01f);
+    }
 
     for (int index = 0; index < attachmentCount(); ++index)
     {

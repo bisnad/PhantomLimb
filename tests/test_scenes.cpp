@@ -7,6 +7,7 @@
 #include "dab_pl_scene_hair.h"
 #include "dab_pl_scene_hand.h"
 #include "dab_pl_scene_humanoid.h"
+#include "dab_pl_scene_jelly.h"
 #include "dab_pl_scene_pole_dance.h"
 #include "dab_pl_scene_strings.h"
 #include "dab_pl_serialize_exception.h"
@@ -511,6 +512,89 @@ TEST_CASE("a humanoid grows, follows a dancer, and moves on its own")
     {
         for (const DirSpring* spring : segment->springs()) CHECK(spring->direction().dot(spring->worldRestDir()) > 0.5f);
     }
+}
+
+TEST_CASE("a jellyfish beats its tentacles, breaks, and gathers at a dancer")
+{
+    SceneWorld world;
+    const JellyScene scene;
+    scene.build(world.folder);
+    REQUIRE(scene.stateCount() == 5);
+    REQUIRE(world.body.bodySegments().size() == 25);
+
+    const auto spring = [&](int pTentacle, int pSpring) { return world.body.bodySegment(JellyScene::tentacleName(pTentacle))->springs()[pSpring]; };
+    const auto run = [&](int pSteps)
+    {
+        for (int step = 0; step < pSteps; ++step)
+        {
+            world.dance(0.5f);
+            world.run(1);
+        }
+    };
+    const auto fade = [&](int pFrom, int pTo)
+    {
+        const int steps = static_cast<int>(33 * scene.fadeTime(pTo));
+        for (int step = 1; step <= steps; ++step)
+        {
+            scene.applyState(pFrom, pTo, static_cast<float>(step) / steps);
+            run(1);
+        }
+    };
+    /// How far the motors bend each tentacle, and whether everything stays in the front half.
+    const auto checkBeat = [&](int pSteps)
+    {
+        float smallest = 1e6f;
+        std::vector<Vec3> low(24, Vec3(9.0f, 9.0f, 9.0f)), high(24, Vec3(-9.0f, -9.0f, -9.0f));
+        Vec3 left(9.0f, 9.0f, 9.0f), right(-9.0f, -9.0f, -9.0f);
+        for (int step = 0; step < pSteps; ++step)
+        {
+            run(1);
+            for (int i = 0; i < 24; ++i)
+            {
+                Vec3 bend = Vec3::Zero(); // relative to the spring before
+                for (int s = 1; s < 4; ++s) bend += spring(i, s)->restDir();
+                low[i] = low[i].cwiseMin(bend);
+                high[i] = high[i].cwiseMax(bend);
+                left = left.cwiseMin(spring(i, 3)->massPoint2()->position());
+                right = right.cwiseMax(spring(i, 3)->massPoint2()->position());
+            }
+        }
+        for (int i = 0; i < 24; ++i) smallest = std::min(smallest, (high[i] - low[i]).norm());
+        CHECK(smallest > 0.1f);
+        CHECK(left.x() > -0.01f);
+        CHECK(right.x() < 1.01f);
+    };
+
+    for (int i = 0; i < 24; ++i) CHECK((spring(i, 0)->massPoint1()->position() - Vec3(0.5f, 0.5f, 0.0f)).norm() < 0.3f);
+    checkBeat(500);
+    CHECK(world.body.bodySegment(JellyScene::spineName())->springs().size() == 8);
+
+    fade(0, 1);
+    CHECK(world.body.bodySegments().size() == 24u + JellyScene::spinePartCount());
+    CHECK(world.body.segmentBoundaries(JellyScene::spineName(3)).size() == 1);
+    CHECK(spring(0, 0)->massPoint1() != spring(4, 0)->massPoint1()); // tentacles of different parts
+    CHECK(spring(0, 0)->massPoint1() == spring(3, 0)->massPoint1()); // and of the same one
+    checkBeat(500);
+
+    const SkeletonJoint joints[] = { SkeletonJoint::LeftFoot, SkeletonJoint::LeftHand, SkeletonJoint::Head };
+    for (int state = 2; state < 5; ++state)
+    {
+        CAPTURE(state);
+        fade(state - 1, state);
+        run(33);
+        CHECK(world.body.skeletonAttachments().size() == 24);
+        const Vec3 joint = world.body.skeleton(0)->jointPosition(joints[state - 2]);
+        for (int i = 0; i < 24; ++i) CHECK((spring(i, 1)->massPoint1()->position() - joint).norm() < 0.01f);
+    }
+
+    // one jellyfish again
+    fade(4, 0);
+    CHECK(world.body.skeletonAttachments().empty());
+    CHECK(world.body.bodySegments().size() == 25);
+    CHECK(world.body.bodySegment(JellyScene::spineName())->springs().size() == 8);
+    run(200);
+    for (const DirSpring* part : world.body.bodySegment(JellyScene::spineName())->springs()) CHECK(part->length() < 1.3f * part->restLength());
+    checkBeat(500);
 }
 
 TEST_CASE("poles keep their length while they change their movement")

@@ -75,6 +75,9 @@ protected:
     /// For all length motors of a segment. The rest length of a spring is the maximum multiplied with the activity of the
     /// motor, which is 0.5 if its neuron gets no input.
     static void setMaxMotorLength(BodySegment& pSegment, float pMaxLength);
+
+    /// Moves the end of each spring to where the spring wants it, beginning at the root. Longer springs are left out.
+    static void straighten(const BodySegment& pSegment, float pMaxRestLength = 1e6f);
 };
 
 } // namespace pl
