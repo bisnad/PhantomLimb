@@ -17,10 +17,10 @@
 - The names in the fields are examples. They fit together: `/AddBodySegment` creates the segment `arm`, `/CreateNeuron` the neuron
   `neuron0`, and `/CreateDirMotor` connects them.
 
-- The menus next to `/RestoreSimulation` and `/RestoreVisualization` show the files in `configs/simulations`,
-  `configs/visualizations` and `configs/saved`. They are searched when the patch opens, and after `/SaveSimulation` and
-  `/SaveVisualization`. This needs the file `max/file_menu.js`, and the patch in its place in the project. Otherwise, the menus
-  show the files that existed when the patch was generated.
+- The menus for scenes, states, creatures, simulations and visualizations show what is in the folder `configs`, including your own
+  scenes and the suitable files in `configs/saved`. The folder is searched when the patch opens, and after the commands that save
+  something. This needs the file `max/file_menu.js`, and the patch in its place in the project. Otherwise, the menus
+  show what existed when the patch was generated.
 
 ## Presets
 

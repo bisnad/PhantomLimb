@@ -22,11 +22,13 @@ my $gap = 6;
 my $pageWidth = 1260;
 my $pageTop = 92;
 
-# Menus that the patch fills itself when it is opened, and after a file was saved: folder, text in the files, and command that
-# saves such a file. See file_menu.js.
+# Menus that the patch fills itself when it is opened, and after one of these commands has saved a file. See file_menu.js.
 my %fileMenus = (
-    simulations => ["SimulationSettings", "/SaveSimulation"],
-    visualizations => ["GLPanelSettings", "/SaveVisualization"]);
+    simulations => [qw(/SaveSimulation /SaveScene /SaveSceneState)],
+    visualizations => [qw(/SaveVisualization /SaveScene /SaveSceneState)],
+    creatures => [qw(/SaveCreature /SaveScene /SaveSceneState)],
+    scenes => [qw(/SaveScene)],
+    states => [qw(/SaveScene /SaveSceneState)]);
 
 sub configFiles { my $kind = shift; return map { "$kind/" . basename($_) } sort glob("$folder/../../configs/$kind/*.json"); }
 
@@ -311,20 +313,7 @@ sub addCommand
                 my $set = addObject($patcher, "prepend set", 1, 1, $pfx, $py + 155);
                 connectBoxes($patcher, $menu, 1, $set, 0);
                 connectBoxes($patcher, $set, 0, $box, 0);
-                if (my $fileMenu = $fileMenus{$p->{listName}})
-                {
-                    my ($marker, $saveCommand) = @$fileMenu;
-                    my $receive = addObject($patcher, "r $sendName", 0, 1, $pfx + 120, $py + 30);
-                    my $saved = addObject($patcher, "route $saveCommand", 2, 2, $pfx + 120, $py + 55);
-                    my $bang = addObject($patcher, "t b", 1, 1, $pfx + 120, $py + 80);
-                    my $wait = addObject($patcher, "delay 1000", 2, 1, $pfx + 120, $py + 105); # until the app has written it
-                    my $files = addObject($patcher, "js file_menu.js $p->{listName} $marker", 1, 1, $pfx + 120, $py + 130);
-                    connectBoxes($patcher, $receive, 0, $saved, 0);
-                    connectBoxes($patcher, $saved, 0, $bang, 0);
-                    connectBoxes($patcher, $bang, 0, $wait, 0);
-                    connectBoxes($patcher, $wait, 0, $files, 0);
-                    connectBoxes($patcher, $files, 0, $menu, 0);
-                }
+                fillMenu($patcher, $menu, $p->{listName}, $pfx + 120, $py + 30);
             }
             $pfx += 110;
         }
@@ -425,6 +414,23 @@ sub createPage
     return ($patcher, $y);
 }
 
+# Connects a menu with the script that fills it. Does nothing for menus whose content is fixed.
+sub fillMenu
+{
+    my ($patcher, $menu, $kind, $x, $y) = @_;
+    my $commands = $fileMenus{$kind} or return;
+    my $receive = addObject($patcher, "r $sendName", 0, 1, $x, $y);
+    my $saved = addObject($patcher, "route @$commands", @$commands + 1, @$commands + 1, $x, $y + 25);
+    my $bang = addObject($patcher, "t b", 1, 1, $x, $y + 50);
+    my $wait = addObject($patcher, "delay 1000", 2, 1, $x, $y + 75); # until the app has written the file
+    my $files = addObject($patcher, "js file_menu.js $kind", 1, 1, $x, $y + 100);
+    connectBoxes($patcher, $receive, 0, $saved, 0);
+    connectBoxes($patcher, $saved, $_, $bang, 0) for 0 .. $#$commands;
+    connectBoxes($patcher, $bang, 0, $wait, 0);
+    connectBoxes($patcher, $wait, 0, $files, 0);
+    connectBoxes($patcher, $files, 0, $menu, 0);
+}
+
 # a menu with all states of the scenes of the project
 sub addScenePicker
 {
@@ -451,6 +457,7 @@ sub addScenePicker
     connectBoxes($patcher, $menu, 1, $split, 0);
     connectBoxes($patcher, $split, 0, $prepend, 0);
     connectBoxes($patcher, $prepend, 0, $send, 0);
+    fillMenu($patcher, $menu, "states", 1200, 40);
     return $y + $rowHeight;
 }
 

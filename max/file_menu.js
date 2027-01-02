@@ -1,15 +1,20 @@
 // Fills a menu with the config files of PhantomLimb, for max/PhantomLimb_control.maxpat.
 //
-// Arguments: folder in "configs", and a text that all suitable files contain. The folder "saved" is also searched, where
-// files of all kinds are. The menu doesn't change if there are no files, such as on another computer.
+// Argument: what the menu contains
+//   simulations, visualizations, creatures: files in this folder of "configs", and files of this kind in "configs/saved"
+//   scenes: names of the scenes
+//   states: the name of a scene and of one of its states
+// The menu doesn't change if nothing is found, such as on another computer.
 // bang: searches again
 
 autowatch = 0;
 inlets = 1;
 outlets = 1;
 
-var folderName = jsarguments[1];
-var marker = jsarguments[2];
+var kind = jsarguments[1];
+
+// The folder "saved" contains files of all kinds. Simulations also contain creatures.
+var markers = { simulations: "SimulationSettings", visualizations: "GLPanelSettings", creatures: "BodyNodes" };
 
 function loadbang() { bang(); }
 
@@ -18,16 +23,13 @@ function bang()
     var configs = configFolder();
     if (configs === "") return;
 
-    var files = findFiles(configs, folderName).concat(findFiles(configs, "saved"));
-    var suitable = [];
-    for (var i = 0; i < files.length; ++i)
-    {
-        if (contains(configs + "/" + files[i], marker)) suitable.push(files[i]);
-    }
-    if (suitable.length === 0) return;
+    var items = [];
+    if (kind === "scenes" || kind === "states") items = sceneItems(configs);
+    else items = savedFiles(configs).concat(findFiles(configs, kind));
+    if (items.length === 0) return;
 
     outlet(0, "clear");
-    for (var s = 0; s < suitable.length; ++s) outlet(0, "append", suitable[s]);
+    for (var i = 0; i < items.length; ++i) outlet(0, "append", items[i]);
 }
 
 // "configs" is next to the folder of the patch
@@ -40,42 +42,90 @@ function configFolder()
     return parts.slice(0, parts.length - 2).join("/") + "/configs";
 }
 
-// Paths relative to "configs", including subfolders, in alphabetical order.
-function findFiles(configs, path)
+// The files in a folder and the folders in it, both in alphabetical order.
+function list(path)
 {
-    var files = [];
-    var folders = [];
-    var folder = new Folder(configs + "/" + path);
+    var content = { files: [], folders: [] };
+    var folder = new Folder(path);
     while (!folder.end)
     {
         var name = folder.filename;
-        if (folder.filetype === "fold") folders.push(path + "/" + name);
-        else if (/\.json$/i.test(name)) files.push(path + "/" + name);
+        if (folder.filetype === "fold") content.folders.push(name);
+        else if (/\.json$/i.test(name)) content.files.push(name);
         folder.next();
     }
     folder.close();
-
-    files.sort();
-    folders.sort();
-    for (var i = 0; i < folders.length; ++i) files = files.concat(findFiles(configs, folders[i]));
-    return files;
+    content.files.sort();
+    content.folders.sort();
+    return content;
 }
 
-function contains(path, text)
+// Paths relative to "configs", including subfolders. The large collection in "originals" comes last.
+function findFiles(configs, path)
+{
+    var content = list(configs + "/" + path);
+    var files = [];
+    var last = [];
+    for (var i = 0; i < content.files.length; ++i) files.push(path + "/" + content.files[i]);
+    for (var f = 0; f < content.folders.length; ++f)
+    {
+        var found = findFiles(configs, path + "/" + content.folders[f]);
+        if (content.folders[f] === "originals") last = found;
+        else files = files.concat(found);
+    }
+    return files.concat(last);
+}
+
+function savedFiles(configs)
+{
+    var files = findFiles(configs, "saved");
+    var suitable = [];
+    for (var i = 0; i < files.length; ++i)
+    {
+        var text = read(configs + "/" + files[i]);
+        if (text.indexOf(markers[kind]) < 0) continue;
+        if (kind === "creatures" && text.indexOf(markers.simulations) >= 0) continue;
+        suitable.push(files[i]);
+    }
+    return suitable;
+}
+
+function sceneItems(configs)
+{
+    var files = list(configs + "/scenes").files;
+    var items = [];
+    for (var i = 0; i < files.length; ++i)
+    {
+        if (kind === "scenes")
+        {
+            items.push(files[i].replace(/\.json$/i, ""));
+            continue;
+        }
+        try
+        {
+            var scene = JSON.parse(read(configs + "/scenes/" + files[i]));
+            for (var s = 0; s < scene.States.length; ++s) items.push(oneWord(scene.Name) + " " + oneWord(scene.States[s].Name));
+        }
+        catch (error) {} // a file with a mistake, which the app reports when it is opened
+    }
+    return items;
+}
+
+// the app accepts "_" instead of spaces
+function oneWord(name) { return String(name).replace(/ /g, "_"); }
+
+function read(path)
 {
     var file = new File(path, "read");
-    if (!file.isopen) return false;
+    if (!file.isopen) return "";
 
-    var found = false;
-    var rest = "";
-    while (!found && file.position < file.eof)
+    var parts = [];
+    while (file.position < file.eof)
     {
         var part = file.readstring(16000);
         if (!part) break;
-        part = rest + part;
-        found = part.indexOf(text) >= 0;
-        rest = part.slice(-text.length); // the text can be in two parts
+        parts.push(part);
     }
     file.close();
-    return found;
+    return parts.join("");
 }
