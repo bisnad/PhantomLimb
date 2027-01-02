@@ -9,6 +9,7 @@ in the app opens the next one. The next creature (`n`) gets the previous setting
 | hair | Scene13_Hair | 15 hairs in the front half that grow up from the floor like grass. Persons push them aside |
 | pole dance | Scene16_PoleDance | 8 poles between the joints of a dancer, which continue as flexible strings |
 | hand | Scene3_Hand, Scene21_TwoHand (same setup) | A swimming creature with six fingers that becomes the left hand of a dancer |
+| humanoid | Scene19_Humanoid | A human shape that grows from a small point, follows a dancer, and then moves on its own |
 
 ## The stage
 
@@ -103,6 +104,34 @@ state 1 is new too. The fingers were attached with a stiffness that increased ov
 ```
 
 The patch also contained commands that attach single fingers to other joints. They are not part of the states.
+
+## Humanoid
+
+The creature consists of a spine, two arms and two legs. In the original control patch (`Scene19_Humanoid_control`), each
+step was started by hand, and two presets contained the values for a still and a swimming humanoid. Here, the steps are states
+with the keys `1` to `6`:
+
+| State | Fade | Creature |
+| --- | --- | --- |
+| 1 seed | 1 s | a small point |
+| 2 growing | 7 s | first the spine grows from the head downwards, then arms and legs, with the times of the patch |
+| 3 dancer | 2 s | 15 points follow the joints of the dancer |
+| 4 calm | 2 s | moves on its own in the front half, with the settings of an evolved creature |
+| 5 lively | 2 s | the same with more movement |
+| 6 wild | 2 s | the same with the most movement. In 2 of 8 tests it came to rest after state 3, but never (24 tests) after state 4 or 5 |
+
+The patch has no times for the states 1 and 3 to 6, so these are new.
+
+`humanoid_base_soft.json` was still in the old project. The evolved files of the original scene are lost. The new ones in
+`bin/data/scenes/humanoids` are from another evolution in the old project (`humanoid_evo_tmp`). They are called `settings1` to
+`settings3`, and `settings0` is the creature without evolution.
+
+Differences from the original:
+
+- The creatures in the files stand on their heads, because y points downwards on the stage. The scene turns the first spring of
+  the spine around. In the original software, this was done with `/SetBodySegmentDirection`.
+- The springs keep their lengths with a stiffness of 1 instead of 0.1 in the states 1 to 3, and very short springs are kept
+  straight during growth. Otherwise, joints overtake each other and stay folded.
 
 ## Adding a scene
 

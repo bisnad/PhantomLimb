@@ -30,6 +30,19 @@ using namespace dab::pl;
 namespace
 {
 
+/// Whether a segment has a motor of this type for a spring that fulfills the condition.
+template<typename Motor, typename Condition>
+bool controls(const BodySegment& pSegment, const DirSpring* pSpring, Condition pCondition)
+{
+    for (const MotorNeuron* motor : pSegment.motorNeurons())
+    {
+        const Motor* typed = motor->spring() == pSpring ? dynamic_cast<const Motor*>(motor) : nullptr;
+        if (typed != nullptr && typed->neuron() != nullptr && typed->effectScale() > 0.0f && pCondition(*typed)) return true;
+    }
+
+    return false;
+}
+
 bool isSkeletonName(const std::string& pName) { return pName.compare(0, 8, "Skeleton") == 0; }
 
 /// The name of a part of the creature.
@@ -227,8 +240,17 @@ void applyData(const CreatureData& pData, const std::string& pCreatureName)
         {
             const SpringData& data = pData.mSprings[segmentData.mSprings[sI]];
             DirSpring* spring = segment->springs()[sI];
-            spring->setRestLength(data.mRestLength);
-            if (data.mRestDirection.norm() > 1e-6f) spring->setRestDir(data.mRestDirection); // opposite directions can cancel each other out
+            // motors change these values in each step. Otherwise, springs would become shorter while settings are mixed
+            if (!controls<LengthMotor>(*segment, spring, [](const LengthMotor& pMotor) { return pMotor.minLength() != pMotor.maxLength(); })) spring->setRestLength(data.mRestLength);
+            const bool directed = controls<DirMotor>(*segment, spring, [&data](const DirMotor& pMotor)
+            {
+                for (int d = 0; d < 3; ++d)
+                {
+                    if (pMotor.minDirection()[d] == pMotor.maxDirection()[d] && std::abs(data.mRestDirection[d]) > 1e-6f) return false; // the motor ignores this axis
+                }
+                return true;
+            });
+            if (!directed && data.mRestDirection.norm() > 1e-6f) spring->setRestDir(data.mRestDirection); // opposite directions can cancel each other out
             spring->setStiffness(data.mStiffness);
             spring->setDirStiffness(data.mDirStiffness);
             spring->setDamping(data.mDamping);

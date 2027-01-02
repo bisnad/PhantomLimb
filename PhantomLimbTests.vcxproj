@@ -117,6 +117,7 @@
     <ClCompile Include="src\dab_pl_evo_walker_builder.cpp" />
     <ClCompile Include="src\dab_pl_scene_hair.cpp" />
     <ClCompile Include="src\dab_pl_scene_hand.cpp" />
+    <ClCompile Include="src\dab_pl_scene_humanoid.cpp" />
     <ClCompile Include="src\dab_pl_scene_pole_dance.cpp" />
     <ClCompile Include="src\dab_pl_scene_strings.cpp" />
     <ClCompile Include="src\dab_pl_scene.cpp" />
@@ -126,6 +127,7 @@
     <ClInclude Include="src\dab_pl_evo_walker_builder.h" />
     <ClInclude Include="src\dab_pl_scene_hair.h" />
     <ClInclude Include="src\dab_pl_scene_hand.h" />
+    <ClInclude Include="src\dab_pl_scene_humanoid.h" />
     <ClInclude Include="src\dab_pl_scene_pole_dance.h" />
     <ClInclude Include="src\dab_pl_scene_strings.h" />
     <ClInclude Include="src\dab_pl_scene.h" />

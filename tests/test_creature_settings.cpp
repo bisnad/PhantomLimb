@@ -118,7 +118,19 @@ TEST_CASE_FIXTURE(SettingsWorld, "a creature gets all values of a file, and stay
     compare(after.mSensors, target.mSensors);
     for (size_t i = 0; i < target.mSprings.size(); ++i)
     {
-        wrong += after.mSprings[i].mRestLength != target.mSprings[i].mRestLength || !after.mSprings[i].mRestDirection.isApprox(target.mSprings[i].mRestDirection.normalized(), 1e-4f);
+        // values that are controlled by motors don't change before the next step
+        bool lengthMotor = false;
+        bool dirMotor = false;
+        for (const ActuatorData& data : target.mMotors)
+        {
+            const auto segment = std::find_if(target.mSegments.begin(), target.mSegments.end(), [&data](const SegmentData& pSegment) { return pSegment.mName == data.mSegment; });
+            if (segment == target.mSegments.end() || segment->mSprings.at(data.mSpring) != static_cast<int>(i)) continue;
+            lengthMotor = lengthMotor || data.mType == ActuatorData::Type::Length;
+            dirMotor = dirMotor || data.mType == ActuatorData::Type::Direction;
+        }
+        const SpringData& length = lengthMotor ? before.mSprings[i] : target.mSprings[i];
+        const SpringData& direction = dirMotor ? before.mSprings[i] : target.mSprings[i];
+        wrong += after.mSprings[i].mRestLength != length.mRestLength || !after.mSprings[i].mRestDirection.normalized().isApprox(direction.mRestDirection.normalized(), 1e-4f);
     }
     CHECK(wrong == 0);
 

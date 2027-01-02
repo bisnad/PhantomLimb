@@ -6,6 +6,7 @@
 #include "dab_pl_scene.h"
 #include "dab_pl_scene_hair.h"
 #include "dab_pl_scene_hand.h"
+#include "dab_pl_scene_humanoid.h"
 #include "dab_pl_scene_pole_dance.h"
 #include "dab_pl_scene_strings.h"
 #include "dab_pl_serialize_exception.h"
@@ -418,6 +419,129 @@ TEST_CASE("a creature swims, and becomes the hand of a dancer")
         last = root(1);
     }
     CHECK(path > 1.0f);
+}
+
+TEST_CASE("a humanoid grows, follows a dancer, and moves on its own")
+{
+    SceneWorld world;
+    const HumanoidScene scene;
+    scene.build(world.folder);
+    REQUIRE(scene.stateCount() == 6);
+    REQUIRE(world.body.bodySegments().size() == 5);
+
+    const auto point = [&](int pSegment, int pPoint) { return world.body.bodySegment(Scene::segmentName(0, pSegment))->massPoint(pPoint)->position(); };
+    const auto run = [&](int pSteps)
+    {
+        for (int step = 0; step < pSteps; ++step)
+        {
+            world.dance(0.5f);
+            world.run(1);
+        }
+    };
+    const auto fade = [&](int pFrom, int pTo, float pStart = 0.0f, float pEnd = 1.0f)
+    {
+        const int steps = static_cast<int>(33 * scene.fadeTime(pTo));
+        for (int step = static_cast<int>(steps * pStart) + 1; step <= static_cast<int>(steps * pEnd); ++step)
+        {
+            scene.applyState(pFrom, pTo, static_cast<float>(step) / steps);
+            run(1);
+        }
+    };
+    const auto length = [&](int pSegment)
+    {
+        float result = 0.0f;
+        for (const DirSpring* spring : world.body.bodySegment(Scene::segmentName(0, pSegment))->springs()) result += (spring->massPoint2()->position() - spring->massPoint1()->position()).norm();
+        return result;
+    };
+
+    run(33);
+    for (int segment = 0; segment < 5; ++segment) CHECK(length(segment) < 0.02f);
+
+    // first the spine, then arms and legs
+    fade(0, 1, 0.0f, 0.43f);
+    CHECK(length(0) > 0.2f);
+    for (int segment = 1; segment < 5; ++segment) CHECK(length(segment) < 0.03f);
+    fade(0, 1, 0.43f, 1.0f);
+    run(33);
+    CHECK(length(0) == doctest::Approx(0.262f).epsilon(0.05));
+    CHECK(length(1) == doctest::Approx(0.252f).epsilon(0.05));
+    CHECK(length(4) == doctest::Approx(0.282f).epsilon(0.05));
+    CHECK(point(0, 0).y() < point(0, 4).y()); // stands upright: the head is above the hips, and these are above the feet
+    CHECK(point(0, 4).y() < point(3, 3).y());
+    CHECK(point(0, 4).y() < point(4, 3).y());
+
+    // takes over the posture of the dancer
+    fade(1, 2);
+    run(33);
+    CHECK(world.body.skeletonAttachments().size() == static_cast<size_t>(HumanoidScene::attachmentCount()));
+    const Skeleton& skeleton = *world.body.skeleton(0);
+    CHECK((point(0, 0) - skeleton.jointPosition(SkeletonJoint::Head)).norm() < 0.01f);
+    CHECK((point(1, 3) - skeleton.jointPosition(SkeletonJoint::LeftHand)).norm() < 0.01f);
+    CHECK((point(4, 3) - skeleton.jointPosition(SkeletonJoint::RightFoot)).norm() < 0.01f);
+
+    // evolved movements. Keeps its size, and stays in the front half
+    for (int state = 3; state < scene.stateCount(); ++state)
+    {
+        CAPTURE(state);
+        fade(state - 1, state);
+        CHECK(world.body.skeletonAttachments().empty());
+        run(66);
+        float path = 0.0f;
+        Vec3 last = point(1, 3) - point(0, 2);
+        for (int step = 0; step < 330; ++step)
+        {
+            run(1);
+            const Vec3 hand = point(1, 3) - point(0, 2);
+            path += (hand - last).norm();
+            last = hand;
+            CHECK(point(0, 2).x() > 0.0f);
+            CHECK(point(0, 2).x() < 1.0f);
+        }
+        CHECK(path > (state == 3 ? 1.0f : 0.2f)); // the others move more, but can have slow phases
+        CHECK(length(0) == doctest::Approx(0.262f).epsilon(0.1));
+    }
+
+    // back to the beginning. Grows again without any joint that points backwards
+    fade(5, 0);
+    run(33);
+    for (int segment = 0; segment < 5; ++segment) CHECK(length(segment) < 0.03f);
+    fade(0, 1);
+    run(33);
+    for (const BodySegment* segment : world.body.bodySegments())
+    {
+        for (const DirSpring* spring : segment->springs()) CHECK(spring->direction().dot(spring->worldRestDir()) > 0.5f);
+    }
+}
+
+TEST_CASE("poles keep their length while they change their movement")
+{
+    SceneWorld world;
+    const PoleDanceScene scene;
+    scene.build(world.folder);
+    const auto length = [&]
+    {
+        float result = 0.0f;
+        for (const DirSpring* spring : world.body.bodySegment(Scene::segmentName(0, 1))->springs()) result += (spring->massPoint2()->position() - spring->massPoint1()->position()).norm();
+        return result;
+    };
+    const auto run = [&]
+    {
+        world.dance(0.5f);
+        world.run(1);
+    };
+
+    for (int step = 0; step < 33; ++step) run();
+    for (int state = 1; state < scene.stateCount(); ++state)
+    {
+        CAPTURE(state);
+        const float before = length();
+        for (int step = 1; step <= 66; ++step)
+        {
+            scene.applyState(state - 1, state, step / 66.0f);
+            run();
+            CHECK(length() > 0.8f * before);
+        }
+    }
 }
 
 TEST_CASE("poles move like evolved ones while the dancer stands still")
